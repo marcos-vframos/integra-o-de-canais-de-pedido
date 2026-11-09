@@ -25,6 +25,14 @@ Escopo: **Gestor → Configurações → Integrações → Painel Mestre de Anal
 - `bash scripts/test-analytics-connector.sh /caminho/metric-analytics`: executa o servidor HTTP real do Analytics com SQLite novo e duas empresas fictícias. Verifica autorização administrativa, código inválido, não autorizado, expirado e usado, token revogado, divergência, deduplicação, lote acima de 500 e conciliação no banco. A camada de persistência e autenticação do Gestor usa fixtures nesse teste; ele não depende do banco de produção.
 - Referência do contrato validada: Analytics commit `128a1331bd36b5751a76a1fadc4b6c8321ac487d`.
 
+## Evidência local
+
+- Builds da Landing e do Gestor: 149 testes aprovados, sem falhas; o teste HTTP foi executado à parte, com o Analytics de referência.
+- Conector com servidor HTTP do Analytics e base SQLite descartável: três testes aprovados. Cada empresa fictícia ficou com 1 pedido, 1 evento e 2.500 centavos em itens; o reenvio idêntico não gravou cópias.
+- Chromium em viewport móvel (390 px): seção oculta para caixa; proprietário gerou e copiou o código, recarregou, concluiu, enviou o teste e desconectou. Auth e transporte externos simulados nesse teste de interface.
+- Migração executada em PostgreSQL local: acesso negado para `anon` e `authenticated`, restrição de consistência da credencial aplicada e remoção da credencial validada.
+- A prévia automática do projeto existente foi cancelada pela regra de branches do Vercel. A integração não está ativa na loja ou no Gestor publicado. Falta executar a homologação em um Supabase separado e em um Analytics de testes com HTTPS.
+
 ## Depois da homologação hospedada
 
 A carga histórica deve operar com mapeamento de produtos revisado por empresa, snapshot imutável de cada pedido elegível e checkpoint de leitura estável. Avance o checkpoint apenas após o Analytics aceitar o lote de até 500; depois publique seus eventos. Para o envio automático, grave o trabalho em uma fila persistente, execute de forma assíncrona, preserve as mesmas chaves e pause quando houver recusa de autorização ou divergência de conteúdo. Mantenha a execução desligada até a homologação.
