@@ -444,3 +444,25 @@ export async function customerPortalRequest<T=any>(action:string,data:Record<str
  if(operator)await ensureOperatorSession()
  return request('/functions/v1/customer-whatsapp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tenantId,action,data,token})},operator)
 }
+
+export interface AnalyticsConnectionStatus {
+ state:'disconnected'|'pending'|'connected'|'error'
+ hasConnection:boolean
+ hasPendingCode:boolean
+ lastSync:string|null
+ counts:Partial<Record<'orders'|'events',{inserted:number;duplicates:number}>>|null
+ error:string|null
+ code?:string
+ revokeRemotely?:boolean
+}
+
+export async function analyticsConnectionRequest(
+ action:'status'|'generate'|'claim'|'test'|'disconnect',
+ data:{companyId?:string;productId?:string}={},
+):Promise<AnalyticsConnectionStatus>{
+ await ensureOperatorSession()
+ return request('/functions/v1/analytics-connector',{
+  method:'POST', headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({tenantId,action,...data}),
+ },true)
+}
