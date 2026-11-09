@@ -1,3 +1,4 @@
+import AnalyticsSettings from '@/components/AnalyticsSettings'
 import WhatsAppSettings from '@/components/WhatsAppSettings'
 import PilotActivationCard from '@/components/PilotActivationCard'
 import SourceCodeDownload from '@/components/SourceCodeDownload'
@@ -315,6 +316,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
           </div>
         </div>
 
+        {!panel && import.meta.env.MODE === 'gestao' && user?.role === 'owner' && <AnalyticsSettings/>}
         <WhatsAppSettings/>
         {/* Instalação integrada dentro da área acessada pela engrenagem */}
         <div className="sc-card space-y-4">
