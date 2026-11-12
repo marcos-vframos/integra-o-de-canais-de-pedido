@@ -1655,7 +1655,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       {/* 5. Modal de Confirmação Pós-Envio */}
       {confirmedOrder && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div role="dialog" aria-modal="true" aria-label="Pedido recebido" className="relative max-h-[92dvh] overflow-y-auto w-full max-w-sm bg-[#121215] border border-[#27272A] rounded-2xl p-6 text-center shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div role="dialog" aria-modal="true" aria-label="Pedido recebido" className="order-confirmation-scroll relative max-h-[92dvh] overflow-y-auto w-full max-w-sm bg-[#121215] border border-[#27272A] rounded-2xl p-6 text-center shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <button type="button" aria-label="Fechar confirmação do pedido" onClick={()=>setConfirmedOrder(null)} className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-black/20 text-zinc-300 hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2"><X size={17}/></button>
             <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mx-auto flex items-center justify-center">
               <CheckCircle2 size={32} />

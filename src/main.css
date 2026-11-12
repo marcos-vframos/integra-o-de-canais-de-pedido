@@ -1511,3 +1511,7 @@ div:has(> a[href*='goskip.dev']) {
   height: 38px; min-height: 38px; max-height: 38px; flex: 0 0 50px;
 }
 .order-ingredient-row .sc-check-row { min-width: 0; gap: 10px; }
+
+/* Hide the confirmation scrollbar while preserving touch and wheel scrolling. */
+.order-confirmation-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+.order-confirmation-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
