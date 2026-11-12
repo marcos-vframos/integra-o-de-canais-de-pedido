@@ -1,3 +1,4 @@
+import {WhatsAppOrderFollow} from '@/components/WhatsAppOrderFollow'
 import {getCustomerToken,rememberTrackedOrder} from '@/lib/customerPortal'
 import {usePilotRuntime} from '@/context/PilotRuntimeContext'
 import {useBusinessProfile} from '@/context/BusinessProfileContext'
@@ -1654,7 +1655,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       {/* 5. Modal de Confirmação Pós-Envio */}
       {confirmedOrder && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-[#121215] border border-[#27272A] rounded-2xl p-6 text-center shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+          <div role="dialog" aria-modal="true" aria-label="Pedido recebido" className="relative max-h-[92dvh] overflow-y-auto w-full max-w-sm bg-[#121215] border border-[#27272A] rounded-2xl p-6 text-center shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-150">
+            <button type="button" aria-label="Fechar confirmação do pedido" onClick={()=>setConfirmedOrder(null)} className="absolute right-3 top-3 p-1.5 rounded-full text-zinc-500 hover:text-white focus-visible:outline focus-visible:outline-2"><X size={17}/></button>
             <div className="w-14 h-14 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 mx-auto flex items-center justify-center">
               <CheckCircle2 size={32} />
             </div>
@@ -1697,17 +1699,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
             </div>
 
             <div className="space-y-2 pt-1">
-              <a
-                href={whatsappContactUrl(contactPhone,BUSINESS_INFO.whatsappUrl,
-                  `Olá! Acabei de enviar o pedido ${padTicket(confirmedOrder.ticketNumber)} no app do Loyola's Lanches em nome de ${confirmedOrder.customerName} (${fmtBRL(confirmedOrder.total)}).`,
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow"
-              >
-                <Share2 size={13} />
-                <span>Enviar aviso no WhatsApp</span>
-              </a>
+              <WhatsAppOrderFollow key={confirmedOrder.id} order={confirmedOrder}/>
 
               <button
                 type="button"

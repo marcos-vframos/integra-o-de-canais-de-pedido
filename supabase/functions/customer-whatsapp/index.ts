@@ -83,9 +83,11 @@ Deno.serve(async(req:Request)=>{
    if(!/^\d{6}$/.test(data.code||'')||!/^[-0-9a-f]{36}$/i.test(data.challengeId||'')||typeof data.name!=='string'||data.name.trim().length<2)throw Error('Informe seu nome e os seis dígitos do código')
    return reply(200,await rpc('verify_otp',{challengeId:data.challengeId,code:data.code,name:data.name}))
   }
-  const actions:Record<string,string>={account:'account',profile:'profile',logout:'logout',delete:'delete',track:'track'}
+  const actions:Record<string,string>={account:'account',profile:'profile',logout:'logout',delete:'delete',track:'track',followOrder:'follow_order'}
   if(!actions[action])return reply(400,{error:'Ação inválida'})
-  return reply(200,await rpc(actions[action],data,token))
+  const result=await rpc(actions[action],data,token)
+  if(action==='followOrder'){const cfg=await rpc('webhook_config');if(validConnection(cfg))await sendQueue(cfg)}
+  return reply(200,result)
  }catch(error){
   const message=error instanceof Error?error.message:'Falha na solicitação'
   const safe=/^(Conecte |Informe |Limite |Aguarde |Código |Sessão |Data |Confirme |Apenas |Preencha |A Meta |Modelo |Pedido indisponível|Acesso inválido)/.test(message)?message:'Não foi possível concluir. Tente novamente.'

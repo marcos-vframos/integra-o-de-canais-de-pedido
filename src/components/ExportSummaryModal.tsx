@@ -1,11 +1,14 @@
 import React from 'react'
+import {PeriodChart} from './PeriodChart'
+import {businessDay} from '@/lib/orderHistory'
 import { X, Download, Printer } from 'lucide-react'
 import type { ClosureRecord } from '@/types/loyolas'
 import { fmtBRL, PAYMENTS } from '@/lib/seeds'
 
 interface ExportSummaryModalProps {
-  type: 'day' | 'month'
+  type: 'day' | 'month' | 'all'
   selectedDate: string // YYYY-MM-DD or YYYY-MM
+  firstRecord?: string
   closures: ClosureRecord[]
   onClose: () => void
   onDownloadCSV: () => void
@@ -13,6 +16,7 @@ interface ExportSummaryModalProps {
 
 export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
   type,
+  firstRecord,
   selectedDate,
   closures,
   onClose,
@@ -51,6 +55,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
 
   // Title formatting
   const formattedTitle = () => {
+    if (type === 'all') return 'Resumo de todo o período'
     if (type === 'day') {
       const [y, m, d] = selectedDate.split('-')
       return `Resumo do Dia — ${d}/${m}/${y}`
@@ -67,13 +72,14 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
       <div
         className="sc-modal max-w-lg"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: 540 }}
+        style={{ maxWidth: 920, width: '100%', maxHeight: '90dvh', overflowY: 'auto' }}
       >
         <div className="sc-modal-header">
           <div>
             <div className="sc-modal-title">{formattedTitle()}</div>
             <p className="sc-sub" style={{ margin: '3px 0 0' }}>
-              {closures.length} fechamento(s) incluído(s)
+              {closures.filter(c=>!c.id.startsWith('open:')).length} fechamento(s) · {closures.filter(c=>c.id.startsWith('open:')).length} pedido(s) ainda abertos
+              {type==='all' && firstRecord && <> · Desde {businessDay(firstRecord).split('-').reverse().join('/')}</>}
             </p>
           </div>
           <button className="sc-icon-btn" onClick={onClose} aria-label="Fechar">
@@ -82,9 +88,11 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
         </div>
 
         {closures.length === 0 ? (
-          <p className="sc-empty">Nenhum fechamento encontrado para este período.</p>
+          <p className="sc-empty">Nenhum movimento encontrado para este período.</p>
         ) : (
           <div className="space-y-4">
+            <PeriodChart records={closures} type={type}/>
+            <p className="text-xs text-[var(--muted)]">Valores de vendas, não lucro. Fechamentos e pedidos ainda abertos são somados sem duplicação. Descontos de fechamento são apresentados separadamente.</p>
             {/* Totais Gerais */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               <div className="sc-pay-pill">
@@ -100,7 +108,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
                 <b className="sc-tabular text-amber-400">{fmtBRL(discountTotal)}</b>
               </div>
               <div className="sc-pay-pill">
-                Líquido
+                Líquido de vendas
                 <b className="sc-tabular text-emerald-400">{fmtBRL(netTotal)}</b>
               </div>
             </div>
@@ -149,7 +157,7 @@ export const ExportSummaryModal: React.FC<ExportSummaryModalProps> = ({
 
             {/* Fechamentos detalhados */}
             <div>
-              <div className="sc-group-title">Fechamentos do Período</div>
+              <div className="sc-group-title">Movimentos do período</div>
               <div className="max-h-40 overflow-y-auto space-y-1.5 pr-1">
                 {closures.map((c) => (
                   <div

@@ -1,3 +1,4 @@
+import {businessDay,periodIncludes,reportRecords} from '@/lib/orderHistory'
 import React, { useState } from 'react'
 import { Printer, Download, Calendar, FileText, Trash2, Store, Bike } from 'lucide-react'
 import type { OrderRecord, ClosureRecord } from '@/types/loyolas'
@@ -27,9 +28,9 @@ export const TabCaixa: React.FC<TabCaixaProps> = ({
   const [deleteOrderConfirmId, setDeleteOrderConfirmId] = useState<string | null>(null)
   const [isDeletingOrderId, setIsDeletingOrderId] = useState<string | null>(null)
 
-  const [exportModalType, setExportModalType] = useState<'day' | 'month' | null>(null)
-  const todayStr = new Date().toISOString().slice(0, 10)
-  const currentMonthStr = new Date().toISOString().slice(0, 7)
+  const [exportModalType, setExportModalType] = useState<'day' | 'month' | 'all' | null>(null)
+  const todayStr = businessDay(new Date())
+  const currentMonthStr = businessDay(new Date()).slice(0,7)
   const [selectedDay, setSelectedDay] = useState<string>(todayStr)
   const [selectedMonth, setSelectedMonth] = useState<string>(currentMonthStr)
   const lastClosureTime = closures.length ? closures[closures.length - 1].closedAt : null
@@ -74,17 +75,8 @@ export const TabCaixa: React.FC<TabCaixaProps> = ({
     return acc
   }, {})
 
-  const filteredClosuresForExport = closures.filter((c) => {
-    if (!c.closedAt) return false
-    const isoDate = new Date(c.closedAt).toISOString()
-    if (exportModalType === 'day') {
-      return isoDate.startsWith(selectedDay)
-    }
-    if (exportModalType === 'month') {
-      return isoDate.startsWith(selectedMonth)
-    }
-    return true
-  })
+  const allReportRecords = reportRecords(closures, orders)
+  const filteredClosuresForExport = allReportRecords.filter(c => periodIncludes(c.closedAt, exportModalType || 'all', exportModalType === 'day' ? selectedDay : selectedMonth))
 
   // Download CSV com colunas de balcão e online
   const handleDownloadCSV = () => {
@@ -92,7 +84,7 @@ export const TabCaixa: React.FC<TabCaixaProps> = ({
     if (list.length === 0) return
 
     const isDay = exportModalType === 'day'
-    const periodLabel = isDay ? `dia_${selectedDay}` : `mes_${selectedMonth}`
+    const periodLabel = exportModalType === 'all' ? 'todo_periodo' : isDay ? `dia_${selectedDay}` : `mes_${selectedMonth}`
     const filename = `fechamentos_${periodLabel}.csv`
 
     const headers = [
@@ -367,7 +359,7 @@ export const TabCaixa: React.FC<TabCaixaProps> = ({
         Fechar caixa
       </button>
 
-      {closures.length > 0 && (
+      {(closures.length > 0 || orders.length > 0) && (
         <div style={{ marginTop: 22 }} className="pt-4 border-t border-[var(--line)]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div>
@@ -380,6 +372,7 @@ export const TabCaixa: React.FC<TabCaixaProps> = ({
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
+              <button className="sc-btn-small flex items-center gap-1.5" onClick={() => setExportModalType('all')}><FileText size={13}/> Resumo de todo o período</button>
               <button
                 className="sc-btn-small flex items-center gap-1.5"
                 onClick={() => setExportModalType('day')}
@@ -517,6 +510,7 @@ export const TabCaixa: React.FC<TabCaixaProps> = ({
           type={exportModalType}
           selectedDate={exportModalType === 'day' ? selectedDay : selectedMonth}
           closures={filteredClosuresForExport}
+          firstRecord={allReportRecords.map(c=>c.closedAt).filter(Boolean).sort()[0]}
           onClose={() => setExportModalType(null)}
           onDownloadCSV={handleDownloadCSV}
         />

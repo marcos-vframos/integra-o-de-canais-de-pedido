@@ -1,7 +1,13 @@
+import {Calendar as DateCalendar} from '@/components/ui/calendar'
+import type {DateRange} from 'react-day-picker'
+import {ptBR} from 'date-fns/locale'
+import {businessDay,groupOrdersByDay} from '@/lib/orderHistory'
 import {customerOrderStatus} from '@/lib/customerPortal'
 import React, { useState, useEffect } from 'react'
 import {
   Inbox,
+  CalendarDays,
+  ChevronDown,
   CheckCircle2,
   Clock,
   Printer,
@@ -42,6 +48,9 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
 }) => {
   const [filterStatus, setFilterStatus] = useState<OnlineFilterStatus>('todos')
   const [searchQuery, setSearchQuery] = useState('')
+  const [calendarOpen,setCalendarOpen]=useState(false)
+  const [range,setRange]=useState<DateRange|undefined>()
+  const localKey=(d:Date)=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
   const [rejectModalOrder, setRejectModalOrder] = useState<OrderRecord | null>(null)
   const [isProcessing, setIsProcessing] = useState<string | null>(null)
   const [motoboyModalOrder, setMotoboyModalOrder] = useState<OrderRecord | null>(null)
@@ -96,7 +105,9 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
       (order.customerAddress || '').toLowerCase().includes(q) ||
       (order.items || []).some((it) => it.name.toLowerCase().includes(q))
 
-    return matchesStatus && matchesSearch
+    const day=businessDay(order.created)
+    const matchesDate=!range?.from || (!!day && day>=localKey(range.from) && day<=localKey(range.to||range.from))
+    return matchesStatus && matchesSearch && matchesDate
   })
 
   // Atualizar status do pedido com suporte a atribuição de motoboy
@@ -339,9 +350,14 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
               <Store size={13} />
               <span>Ver Loja do Cliente</span>
             </a>
+            <button type="button" aria-label="Filtrar pedidos por calendário" aria-expanded={calendarOpen} className="sc-btn-ghost" onClick={()=>setCalendarOpen(v=>!v)}><CalendarDays size={17}/></button>
           </div>
         </div>
 
+        {calendarOpen&&<section className="mt-3 rounded-xl border border-[var(--line)] p-3 flex flex-wrap gap-4 items-start" aria-label="Calendário dos pedidos">
+          <DateCalendar mode="range" locale={ptBR} selected={range} onSelect={setRange} captionLayout="dropdown" startMonth={new Date(2020,0)} endMonth={new Date()} disabled={{after:new Date()}} className="bg-transparent"/>
+          <div className="space-y-3 text-xs"><p>Selecione um dia ou clique em duas datas para selecionar um período.</p><p aria-live="polite">{range?.from?`${range.from.toLocaleDateString('pt-BR')}${range.to?' até '+range.to.toLocaleDateString('pt-BR'):''}`:'Todos os dias'} · {filteredOrders.length} pedido(s)</p><button type="button" className="sc-btn-small" onClick={()=>setRange(undefined)}>Limpar período</button></div>
+        </section>}
         {/* Barra de Busca e Filtro de Status */}
         <div className="pt-3 flex flex-col md:flex-row items-center gap-3">
           <div className="relative flex-1 w-full">
@@ -411,7 +427,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredOrders.map((order) => {
+          {groupOrdersByDay(filteredOrders).map(group=><details key={group.day + (range?.from?.getTime()||'')} open={range?.from ? true : undefined} className="rounded-xl border border-[var(--line)] bg-[var(--surface)]"><summary className="cursor-pointer p-4 flex flex-wrap items-center gap-2 text-sm font-bold"><ChevronDown size={15}/><span>{group.day==='sem-data'?'Sem data':group.day.split('-').reverse().join('/')}</span><span className="text-xs text-[var(--muted)]">{group.orders.length} pedido(s)</span><span className="ml-auto sc-tabular">{fmtBRL(group.orders.filter(o=>!['recusado','cancelado'].includes(o.status||'')).reduce((n,o)=>n+o.total,0))}</span></summary><div className="space-y-3 p-2 sm:p-3 pt-0">{group.orders.map((order) => {
             const currentStatus = (order.status || 'pendente').toLowerCase()
             const isPendente = currentStatus === 'pendente'
             const isAceito = currentStatus === 'aceito'
@@ -682,7 +698,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
                 </div>
               </div>
             )
-          })}
+          })}</div></details>)}
         </div>
       )}
 

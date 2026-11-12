@@ -422,6 +422,10 @@ const pb={
     }
     if(path==='/backend/v1/delivery/lookup') opts={...opts,body:{...opts.body as object,action:'lookupNeighborhoods'}}
     if(path==='/backend/v1/vouchers/lookup') opts={...opts,body:{...opts.body as object,action:'lookupVoucher'}}
+    if(path==='/backend/v1/orders/edit'){
+      const {orderId,...payload}=opts.body as any
+      return toRow('orders',await storeOperation('edit_order',String(orderId||''),payload)) as T
+    }
     if(path==='/backend/v1/orders/assign-courier'){
       const body=opts.body as any
       return toRow('orders',await storeOperation('assign_courier',String(body?.orderId||''),{motoboyId:body?.motoboyId||null,expectedMotoboyId:body?.expectedMotoboyId||null})) as T

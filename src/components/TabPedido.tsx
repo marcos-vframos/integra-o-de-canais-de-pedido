@@ -1,3 +1,5 @@
+import {OrderSequence} from './OrderSequence'
+import type {OrderRecord} from '@/types/loyolas'
 import MenuSubcategoryTabs from '@/components/MenuSubcategoryTabs'
 import { currentMenuSubcategory, matchesMenuSubcategory } from '@/lib/menuSubcategories'
 import React, { useState } from 'react'
@@ -7,6 +9,9 @@ import { CATEGORIES, PAYMENTS, fmtBRL, padTicket } from '@/lib/seeds'
 import { lineUnitTotal, breadName, breadSurcharge, hasBread, extraUnitPrice } from '@/lib/orderCustomization'
 
 interface TabPedidoProps {
+  orders:OrderRecord[]
+  onOrderUpdated:(order:OrderRecord)=>void
+  onPrintOrderTicket:(order:OrderRecord)=>void
   menu: MenuItem[]
   stock: InventoryItem[]
   cart: CartLine[]
@@ -31,6 +36,7 @@ interface TabPedidoProps {
 }
 
 export const TabPedido: React.FC<TabPedidoProps> = ({
+  orders,onOrderUpdated,onPrintOrderTicket,
   menu,
   cart,
   ticketCounter,
@@ -162,7 +168,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
       </div>
 
       {/* Coluna Direita: Comanda */}
-      <div className="sc-card">
+      <div className="space-y-4 min-w-0"><div className="sc-card">
         <h2 className="sc-title">Comanda</h2>
         {isOffline ? (
           <div className="mb-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90">
@@ -408,7 +414,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         >
           <Printer size={14} /> Imprimir comanda
         </button>
-      </div>
+      </div><OrderSequence orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket}/></div>
     </div>
   )
 }

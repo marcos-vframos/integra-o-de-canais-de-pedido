@@ -1338,6 +1338,9 @@ export default function Gestao() {
 
         {currentTab === 'pedido' && (
           <TabPedido
+            orders={orders}
+            onPrintOrderTicket={printOrderTicket}
+            onOrderUpdated={(confirmed)=>{setOrders(prev=>prev.map(o=>o.id===confirmed.id?confirmed:o));void pb.collection('inventory').getFullList<InventoryItem>({sort:'name'}).then(setStock).catch(()=>{})}}
             menu={menu}
             stock={stock}
             cart={cart}
