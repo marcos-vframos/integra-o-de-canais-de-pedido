@@ -313,7 +313,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
     )
   }
 
-  const pendingCount = onlineOrders.filter((o) => (o.status || 'pendente') === 'pendente').length
+  const pendingCount = onlineOrders.filter((o) => customerOrderStatus(o) === 'pendente').length
 
   return (
     <div className="space-y-4">
@@ -428,7 +428,8 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
       ) : (
         <div className="space-y-3">
           {groupOrdersByDay(filteredOrders).map(group=><details key={group.day + (range?.from?.getTime()||'')} open={range?.from ? true : undefined} className="rounded-xl border border-[var(--line)] bg-[var(--surface)]"><summary className="cursor-pointer p-4 flex flex-wrap items-center gap-2 text-sm font-bold"><ChevronDown size={15}/><span>{group.day==='sem-data'?'Sem data':group.day.split('-').reverse().join('/')}</span><span className="text-xs text-[var(--muted)]">{group.orders.length} pedido(s)</span><span className="ml-auto sc-tabular">{fmtBRL(group.orders.filter(o=>!['recusado','cancelado'].includes(o.status||'')).reduce((n,o)=>n+o.total,0))}</span></summary><div className="space-y-3 p-2 sm:p-3 pt-0">{group.orders.map((order) => {
-            const currentStatus = (order.status || 'pendente').toLowerCase()
+            const rawStatus = (order.status || 'pendente').toLowerCase()
+            const currentStatus = ['pedido aberto','pending'].includes(rawStatus)?'pendente':rawStatus
             const isPendente = currentStatus === 'pendente'
             const isAceito = currentStatus === 'aceito'
             const isPreparo = currentStatus === 'em preparo'
