@@ -1,5 +1,5 @@
 import {OrderSequence} from './OrderSequence'
-import type {OrderRecord} from '@/types/loyolas'
+import type {OrderRecord,CounterDelivery} from '@/types/loyolas'
 import MenuSubcategoryTabs from '@/components/MenuSubcategoryTabs'
 import { currentMenuSubcategory, matchesMenuSubcategory } from '@/lib/menuSubcategories'
 import React, { useState } from 'react'
@@ -9,6 +9,8 @@ import { CATEGORIES, PAYMENTS, fmtBRL, padTicket } from '@/lib/seeds'
 import { lineUnitTotal, breadName, breadSurcharge, hasBread, extraUnitPrice } from '@/lib/orderCustomization'
 
 interface TabPedidoProps {
+  delivery:CounterDelivery
+  onDeliveryChange:(value:CounterDelivery)=>void
   orders:OrderRecord[]
   onOrderUpdated:(order:OrderRecord)=>void
   onPrintOrderTicket:(order:OrderRecord)=>void
@@ -36,7 +38,7 @@ interface TabPedidoProps {
 }
 
 export const TabPedido: React.FC<TabPedidoProps> = ({
-  orders,onOrderUpdated,onPrintOrderTicket,
+  orders,onOrderUpdated,onPrintOrderTicket,delivery,onDeliveryChange,
   menu,
   cart,
   ticketCounter,
@@ -59,6 +61,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
   resolveStockItem,
 }) => {
   const [searchOpen, setSearchOpen] = useState(false)
+  const [comandaOpen,setComandaOpen]=useState(true)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSubcategory, setSelectedSubcategory] = useState('')
 
@@ -169,7 +172,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
 
       {/* Coluna Direita: Comanda */}
       <div className="space-y-4 min-w-0"><div className="sc-card">
-        <h2 className="sc-title">Comanda</h2>
+        <div className="flex justify-between items-center gap-2"><h2 className="sc-title">Comanda</h2><button type="button" className="sc-icon-btn opacity-60 hover:opacity-100" aria-label={comandaOpen?'Recolher comanda':'Abrir comanda'} onClick={()=>setComandaOpen(v=>!v)}>{comandaOpen?<X size={14}/>:<Plus size={14}/>}</button></div><div hidden={!comandaOpen}>
         {isOffline ? (
           <div className="mb-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90">
             <div className="font-semibold text-amber-300 flex items-center gap-1.5">
@@ -387,6 +390,16 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           </div>
         )}
 
+        <section aria-label="Entrega ou retirada do pedido" className="rounded-xl border border-[var(--line)] p-3 my-3 space-y-3">
+          <h3 className="text-sm font-bold">Entrega ou retirada</h3>
+          <div className="grid grid-cols-2 gap-2">{([['retirada','Retirada no balcão'],['entrega','Entrega']] as const).map(([type,label])=><button type="button" key={type} className={'sc-pay-btn '+(delivery.deliveryType===type?'active':'')} aria-pressed={delivery.deliveryType===type} onClick={()=>{onDeliveryChange({...delivery,deliveryType:type});if(type==='retirada')setOrderDeliveryFee(0)}}>{label}</button>)}</div>
+          {delivery.deliveryType==='entrega'&&<div className="space-y-3">
+            <label className="block text-xs">Nome do cliente<input className="sc-input w-full mt-1" autoComplete="name" maxLength={120} value={delivery.customerName} onChange={e=>onDeliveryChange({...delivery,customerName:e.target.value})}/></label>
+            <label className="block text-xs">Telefone com DDD<input className="sc-input w-full mt-1" type="tel" autoComplete="tel" maxLength={25} value={delivery.customerPhone} onChange={e=>onDeliveryChange({...delivery,customerPhone:e.target.value})}/></label>
+            <label className="block text-xs">Endereço completo e referência<textarea className="sc-input w-full mt-1" rows={3} maxLength={350} autoComplete="street-address" value={delivery.customerAddress} onChange={e=>onDeliveryChange({...delivery,customerAddress:e.target.value})}/></label>
+            <p className="text-[11px] text-[var(--muted)]">Confira a taxa de entrega acima. Os dados acompanham a comanda e a atribuição do motoboy.</p>
+          </div>}
+        </section>
         <div className="sc-cart-total">
           <span className="sc-cart-total-label">Total</span>
           <span className="sc-cart-total-val sc-tabular">{fmtBRL(finalTotal)}</span>
@@ -414,7 +427,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         >
           <Printer size={14} /> Imprimir comanda
         </button>
-      </div><OrderSequence orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket}/></div>
+      </div></div><OrderSequence orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket}/></div>
     </div>
   )
 }

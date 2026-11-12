@@ -1,3 +1,4 @@
+import type {CounterDelivery} from '@/types/loyolas'
 import {LayoutDashboard,Calculator} from 'lucide-react'
 import { hasDrinkFlavor, validDrinkFlavor, flavorQuantityLines, isBeverage } from '@/lib/beverages'
 import StockNotifications from '@/components/StockNotifications'
@@ -92,6 +93,7 @@ export default function Gestao() {
   const [payment, setPayment] = useState<'Dinheiro' | 'Pix' | 'Cartão'>('Dinheiro')
   const [orderDiscount, setOrderDiscount] = useState<number>(0)
   const [orderDeliveryFee, setOrderDeliveryFee] = useState<number>(0)
+  const [counterDelivery,setCounterDelivery]=useState<CounterDelivery>({deliveryType:'retirada',customerName:'',customerPhone:'',customerAddress:''})
   const [banner, setBanner] = useState('')
   const [lastFinalizedOrder, setLastFinalizedOrder] = useState<OrderRecord | null>(null)
 
@@ -616,6 +618,7 @@ export default function Gestao() {
 
   const printCartAsTicket = () => {
     if (cart.length === 0) return
+    if(counterDelivery.deliveryType==='entrega'&&(counterDelivery.customerName.trim().length<2||counterDelivery.customerPhone.replace(/\D/g,'').length<10||counterDelivery.customerAddress.trim().length<5)){toast({title:'Complete os dados da entrega',description:'Informe nome, telefone com DDD e endereço completo.',variant:'destructive'});return}
 
     const items = cart.map((l) => {
       const item = menuById(l.itemId)
@@ -663,6 +666,7 @@ export default function Gestao() {
       total,
       payment,
       origin: 'balcao',
+      ...counterDelivery,
       status: 'Comanda Balcão (pedido em preparo)',
     })
   }
@@ -721,6 +725,7 @@ export default function Gestao() {
       total,
       payment,
       origin: 'balcao' as const,
+      ...counterDelivery,
       deductions,
     }
 
@@ -742,6 +747,7 @@ export default function Gestao() {
         total,
         payment,
         origin: 'balcao',
+        ...counterDelivery,
         status: 'pendente (offline)',
         created: offlineItem.createdAt,
       }
@@ -752,6 +758,7 @@ export default function Gestao() {
       setCart([])
       setOrderDiscount(0)
       setOrderDeliveryFee(0)
+      setCounterDelivery({deliveryType:'retirada',customerName:'',customerPhone:'',customerAddress:''})
       checkoutAttempt.current=null
       setBanner(`Sem internet: pedido ${offlineItem.provisionalTicket} salvo na fila offline.`)
       toast({
@@ -787,6 +794,7 @@ export default function Gestao() {
       setCart([])
       setOrderDiscount(0)
       setOrderDeliveryFee(0)
+      setCounterDelivery({deliveryType:'retirada',customerName:'',customerPhone:'',customerAddress:''})
       setBanner(
         `Comanda Balcão ${padTicket(newOrder.ticketNumber)} registrada — ${fmtBRL(total)} em ${payment}.`,
       )
@@ -1338,6 +1346,8 @@ export default function Gestao() {
 
         {currentTab === 'pedido' && (
           <TabPedido
+            delivery={counterDelivery}
+            onDeliveryChange={setCounterDelivery}
             orders={orders}
             onPrintOrderTicket={printOrderTicket}
             onOrderUpdated={(confirmed)=>{setOrders(prev=>prev.map(o=>o.id===confirmed.id?confirmed:o));void pb.collection('inventory').getFullList<InventoryItem>({sort:'name'}).then(setStock).catch(()=>{})}}

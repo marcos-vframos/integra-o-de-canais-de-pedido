@@ -76,7 +76,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
   }, [])
 
   // Apenas pedidos online
-  const onlineOrders = orders.filter((o) => o.origin === 'online')
+  const onlineOrders = orders.filter((o) => o.origin === 'online' || o.deliveryType === 'entrega')
 
   // Filtragem
   const filteredOrders = onlineOrders.filter((order) => {
@@ -326,7 +326,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-white flex items-center gap-2">
-                Pedidos Online Recebidos
+                Pedidos Online e Entregas
                 {pendingCount > 0 && (
                   <span className="px-2 py-0.5 rounded-full bg-[var(--red)] text-white text-xs font-bold animate-pulse">
                     {pendingCount} pendente{pendingCount === 1 ? '' : 's'}
@@ -334,7 +334,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
                 )}
               </h2>
               <p className="text-xs text-[var(--muted)]">
-                Pedidos realizados por clientes via link público da loja (/loja)
+                Pedidos da loja online e entregas registradas no balcão
               </p>
             </div>
           </div>
