@@ -1,3 +1,5 @@
+import {automaticSync} from './automatic.mjs'
+import {makeProtector} from './connector.mjs'
 import {createClient} from 'npm:@supabase/supabase-js@2.95.0'
 import {makeHandler} from './handler.mjs'
 
@@ -22,14 +24,8 @@ async function connectorKey() {
   return btoa(String.fromCharCode(...new Uint8Array(bits))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 
-Deno.serve(makeHandler({
-  env:{
-    analyticsUrl:Deno.env.get('ANALYTICS_ORIGIN'),
-    browserOrigins:['https://loyolasgestao.vercel.app','https://loyolas-gestao-independente-git-feat-supab-9fd0ee-sync-squad-hq.vercel.app',Deno.env.get('ANALYTICS_GESTOR_ORIGINS')].filter(Boolean).join(','),
-    testTenants:Deno.env.get('ANALYTICS_TEST_TENANTS'),
-    key:await connectorKey(),
-  },
-  storage:{
+
+const storage = {
     async authenticate(token:string) {
       const {data,error} = await db.auth.getUser(token)
       return error ? null : data.user?.id
@@ -53,10 +49,21 @@ Deno.serve(makeHandler({
       return {
         row,
         async save(patch:Record<string,unknown>) {
+          if (patch.token_box === null) unwrap(await db.rpc('nexo_disconnect_sync',{p_tenant:tenant}))
+          if (patch.token_box && patch.remote_connection_id) unwrap(await db.from('nexo_sync_config').upsert({
+            tenant_id:tenant,remote_connection_id:patch.remote_connection_id,enabled:true,bootstrap:false
+          },{onConflict:'tenant_id'}))
           return unwrap(await table().update(patch).eq('tenant_id',tenant).eq('lease_id',leaseId).select().single())
         },
         async release() {unwrap(await locked())},
       }
     },
-  },
-}))
+  }
+const origin = Deno.env.get('ANALYTICS_ORIGIN') || 'https://nexo-analytics-production.up.railway.app'
+const key = await connectorKey()
+const handler = makeHandler({env:{analyticsUrl:origin,browserOrigins:['https://loyolasgestao.vercel.app','https://loyolas-gestao-independente-git-feat-supab-9fd0ee-sync-squad-hq.vercel.app',Deno.env.get('ANALYTICS_GESTOR_ORIGINS')].filter(Boolean).join(','),testTenants:Deno.env.get('ANALYTICS_TEST_TENANTS'),key},storage})
+Deno.serve(async req => {
+ const secret=req.headers.get('x-worker-secret')
+ if(secret && req.method==='POST')return automaticSync({db,storage,protector:makeProtector(key),origin,secret})
+ return handler(req)
+})
