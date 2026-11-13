@@ -1,3 +1,4 @@
+import {Pencil,Trash2,X,Check} from 'lucide-react'
 import {useEffect,useRef,useState} from 'react'
 import pb,{demoGestaoMode} from '@/lib/pocketbase/client'
 import referenceCatalog from '@/data/pinda-neighborhoods.json'
@@ -18,6 +19,7 @@ function loadLeaflet(){
 export default function DeliveryFeeZones(){
  const canEdit=pb.authStore.hasSession
  const [preview,setPreview]=useState(false)
+ const [editingName,setEditingName]=useState(''),[nameDraft,setNameDraft]=useState(''),[deleteTarget,setDeleteTarget]=useState<Saved|null>(null)
  const [saved,setSaved]=useState<Saved[]>([]),[rows,setRows]=useState<Saved[]>([]),[open,setOpen]=useState(false),[catalog,setCatalog]=useState<Neighborhood[]>([])
  const [origin,setOrigin]=useState<DeliveryOrigin>(DEFAULT_DELIVERY_ORIGIN),[originRecord,setOriginRecord]=useState(''),[originLat,setOriginLat]=useState(String(DEFAULT_DELIVERY_ORIGIN.lat)),[originLng,setOriginLng]=useState(String(DEFAULT_DELIVERY_ORIGIN.lng))
  const [status,setStatus]=useState(''),[busy,setBusy]=useState(false),[ready,setReady]=useState(0),[selected,setSelected]=useState(''),[query,setQuery]=useState(''),[typeFilter,setTypeFilter]=useState('all'),[distanceFilter,setDistanceFilter]=useState('all')
@@ -32,7 +34,7 @@ export default function DeliveryFeeZones(){
  const load=async()=>{
   const fees=await pb.collection('delivery_fees').getFullList<Saved>({sort:'name'})
   const referenceOnly=!fees.length&&demoGestaoMode&&!pb.authStore.hasSession
-  const visible=referenceOnly?referenceCatalog.map(r=>({id:'reference-'+r.referenceId,name:r.name,fee:null,lat:r.lat,lng:r.lng,description:JSON.stringify({zoneType:r.zoneType,classificationStatus:r.classificationStatus,sources:r.sources})})):fees
+  const visible=referenceOnly?referenceCatalog.map(r=>({id:'reference-'+r.referenceId,name:r.name,fee:null,lat:r.lat,lng:r.lng,description:JSON.stringify({zoneType:r.zoneType,classificationStatus:r.classificationStatus,sources:r.sources})})):fees.filter(row=>(row as Saved&{active?:boolean}).active!==false)
   setPreview(referenceOnly);setSaved(visible);setRows(visible.sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')));setDirty([])
  }
  useEffect(()=>{
@@ -148,7 +150,8 @@ export default function DeliveryFeeZones(){
    const updated=new Map(result.map(r=>[r.id,r]))
    setRows(prev=>prev.map(r=>updated.get(r.id)||r));setSaved(prev=>prev.map(r=>updated.get(r.id)||r));setDirty(prev=>prev.filter(id=>!updated.has(id)))
    setStatus(`${result.length} bairro(s) salvo(s). Valores vazios continuam pendentes, sem liberar entrega gratuita.`)
-  }catch(e:any){setStatus(e.message)}finally{setBusy(false)}
+   return true
+  }catch(e:any){setStatus(e.message);return false}finally{setBusy(false)}
  }
  const saveOrigin=async()=>{
   if(!canEdit){setStatus('Entre com uma conta de operador para salvar a origem.');return}
@@ -173,6 +176,28 @@ export default function DeliveryFeeZones(){
    if(result.length!==1||!result[0].id||result[0].name!==payload.name||result[0].lat!==payload.lat||result[0].lng!==payload.lng||result[0].fee!==payload.fee)throw Error('O banco não confirmou o local e a taxa. Confira o cadastro antes de tentar novamente.')
    const row=result[0]
    setRows(prev=>[...prev,row].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')));setSaved(prev=>[...prev,row]);setNewName('');setNewLat('');setNewLng('');setNewFee('');setNewZone('urban');setPickNew(false);setNewFormOpen(false);setSelected(row.id);setQuery(row.name);setAreaOnly(false);setTypeFilter('all');setDistanceFilter('all');mapRef.current?.setView([row.lat,row.lng],15);setStatus(payload.fee===null?'Local salvo com taxa pendente.':'Local e taxa salvos. O valor pode ser editado na lista.')
+  }catch(e:any){setStatus(e.message)}finally{setBusy(false)}
+ }
+ const renameRegion=async(row:Saved)=>{
+  const name=nameDraft.trim()
+  if(name.length<2||name.length>120){setStatus('Informe um nome entre 2 e 120 caracteres.');return}
+  if(rows.some(r=>r.id!==row.id&&normalizeNeighborhood(r.name)===normalizeNeighborhood(name))){setStatus('Já existe um bairro ou região com este nome.');return}
+  const done=await saveRows([{...row,name}])
+  if(done){setEditingName('');setNameDraft('');if(query)setQuery(name);setStatus('Nome do bairro/região atualizado. Os pedidos anteriores mantêm seus dados.')}
+ }
+ const removeRegion=async()=>{
+  const row=deleteTarget
+  if(!row||busy)return
+  if(!canEdit||preview){setStatus('Entre como operador para excluir uma região.');return}
+  setBusy(true);setStatus('Excluindo região…')
+  try{
+   const confirmed=await pb.collection('delivery_fees').update<Saved&{active:boolean}>(row.id,{active:false})
+   if(confirmed.active!==false)throw Error('O banco não confirmou a exclusão da região.')
+   routeRequest.current++;setRouteBusy(false)
+   setRows(prev=>prev.filter(r=>r.id!==row.id));setSaved(prev=>prev.filter(r=>r.id!==row.id));setDirty(prev=>prev.filter(id=>id!==row.id))
+   if(selected===row.id){setSelected('');setRouteLine(null);setRouteStatus('')}
+   if(editingName===row.id){setEditingName('');setNameDraft('')}
+   setDeleteTarget(null);setStatus('Região excluída do cadastro ativo e do mapa de taxas. Pedidos anteriores foram preservados.')
   }catch(e:any){setStatus(e.message)}finally{setBusy(false)}
  }
  const field='w-full min-w-0 rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-xs text-white'
@@ -207,7 +232,8 @@ export default function DeliveryFeeZones(){
      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400"><span>{filtered.length} localidades{areaOnly?' na área selecionada':''}</span>{areaOnly&&<button type="button" onClick={()=>setAreaOnly(false)} className="underline">Mostrar todas</button>}<button type="button" disabled={busy||!canEdit||preview||!dirty.length} onClick={()=>void saveRows(rows.filter(r=>dirty.includes(r.id)))} className="sc-btn-primary">Salvar alterações ({dirty.length})</button></div>
      <p role="status" className="text-xs text-zinc-300">{status}</p>
      <div className="space-y-2">{filtered.map(row=>{const zone=DELIVERY_ZONES[deliveryZone(row)],km=routeKm(row),band=distanceBand(km),meta=zoneMeta(row.description);return <article key={row.id} aria-label={'Taxa do bairro '+row.name} className={'rounded-xl border p-3 '+(row.id===selected?'border-zinc-400 bg-white/5':'border-zinc-800')}>
-      <div className="flex items-center justify-between gap-2"><h4 className="text-sm font-semibold text-white">{row.name}</h4><span className="shrink-0 text-[10px]" style={{color:band.color}}>{Number.isFinite(km)?km.toFixed(1)+' km · '+Math.ceil(routes[routePointKey(row)]!.durationMinutes)+' min':'Trajeto pendente'}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h4 className="text-sm font-semibold text-white break-words min-w-0">{row.name}</h4><div className="flex items-center gap-2 ml-auto"><span className="text-[10px]" style={{color:band.color}}>{Number.isFinite(km)?km.toFixed(1)+' km · '+Math.ceil(routes[routePointKey(row)]!.durationMinutes)+' min':'Trajeto pendente'}</span><button type="button" aria-label={'Editar nome de '+row.name} title="Editar nome do bairro/região" disabled={busy||!canEdit||preview} className="sc-icon-btn disabled:opacity-30" onClick={()=>{setEditingName(row.id);setNameDraft(row.name)}}><Pencil size={14}/></button><button type="button" aria-label={'Excluir região '+row.name} title="Excluir região do cadastro de entregas" disabled={busy||!canEdit||preview} className="sc-icon-btn text-red-400 disabled:opacity-30" onClick={()=>setDeleteTarget(row)}><Trash2 size={14}/></button></div></div>
+      {editingName===row.id&&<form className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-zinc-700 p-2" onSubmit={e=>{e.preventDefault();void renameRegion(row)}}><label className="text-xs text-zinc-300 flex-1 min-w-[160px]">Nome do bairro ou região<input aria-label={'Novo nome de '+row.name} autoFocus required minLength={2} maxLength={120} value={nameDraft} disabled={busy} onChange={e=>setNameDraft(e.target.value)} className={field}/></label><button type="submit" aria-label="Salvar nome do bairro" disabled={busy||!canEdit||preview} className="sc-btn-ghost flex items-center gap-1 text-xs"><Check size={13}/>Salvar nome</button><button type="button" aria-label="Cancelar edição do nome" disabled={busy} className="sc-icon-btn" onClick={()=>{setEditingName('');setNameDraft('')}}><X size={14}/></button></form>}
       <button type="button" aria-label={'Localizar '+row.name+' no mapa'} onClick={()=>focus(row)} className="mt-1 text-left text-[10px] text-zinc-400 underline decoration-zinc-700">⌖ {row.lat?.toFixed(4)}, {row.lng?.toFixed(4)} · Ver no mapa</button>
       <div className="mt-2 grid grid-cols-[1fr_1fr_auto] items-end gap-2"><label className="min-w-0 text-[10px] text-zinc-400"><span className="flex items-center gap-1"><i className="inline-block h-1 w-1 rounded-full" style={{background:zone.color}}/>Zona{meta.classificationStatus==='provisional'?' · revisar':''}</span><select aria-label={'Zona de '+row.name} value={deliveryZone(row)} onChange={e=>change(row.id,{description:neighborhoodDescription(row,{zoneType:e.target.value as DeliveryZoneType,classificationStatus:'manager'})})} className={field}>{Object.entries(DELIVERY_ZONES).map(([k,z])=><option key={k} value={k}>{z.label}</option>)}</select></label><label className="min-w-0 text-[10px] text-zinc-400">Taxa (R$)<input aria-label={'Taxa de '+row.name} type="number" min="0" step=".01" placeholder="A definir" value={row.fee??''} onChange={e=>change(row.id,{fee:e.target.value===''?null:Number(e.target.value)})} className={field}/></label><button type="button" aria-label={'Salvar taxa de '+row.name} disabled={busy||!canEdit||preview||!dirty.includes(row.id)} onClick={()=>void saveRows([row])} className="sc-btn-ghost text-xs disabled:opacity-30">Salvar</button></div>
       <details className="mt-2 text-[10px] text-zinc-500"><summary className="cursor-pointer">Editar ponto de referência</summary><div className="mt-2 grid grid-cols-2 gap-2"><label>Latitude<input aria-label={'Latitude de '+row.name} type="number" step="any" value={Number.isFinite(row.lat)?row.lat:''} onChange={e=>change(row.id,{lat:e.target.value===''?NaN:Number(e.target.value)})} className={field}/></label><label>Longitude<input aria-label={'Longitude de '+row.name} type="number" step="any" value={Number.isFinite(row.lng)?row.lng:''} onChange={e=>change(row.id,{lng:e.target.value===''?NaN:Number(e.target.value)})} className={field}/></label></div><p className="mt-1">Use Salvar para registrar o ajuste.</p></details>
@@ -216,5 +242,6 @@ export default function DeliveryFeeZones(){
     </div>
    </div>
   </div></div>}
+  {deleteTarget&&<div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-4" role="presentation"><section role="alertdialog" aria-modal="true" aria-labelledby="delete-region-title" aria-describedby="delete-region-description" className="w-full max-w-md rounded-2xl border border-zinc-700 bg-[#121215] p-5 text-white"><div className="flex items-start justify-between gap-3"><h3 id="delete-region-title" className="font-bold">Excluir bairro ou região?</h3><button type="button" aria-label="Cancelar exclusão da região" disabled={busy} onClick={()=>setDeleteTarget(null)} className="sc-icon-btn"><X size={15}/></button></div><p id="delete-region-description" className="mt-3 text-sm text-zinc-300">“{deleteTarget.name}” será removido do cadastro ativo, dos pontos do mapa e das opções de entrega. Os pedidos antigos permanecem preservados.</p><p className="mt-2 text-xs text-zinc-400">Esta ação remove o ponto cadastrado; não modifica as vias do mapa OpenStreetMap.</p><div className="mt-5 flex flex-wrap justify-end gap-2"><button type="button" disabled={busy} onClick={()=>setDeleteTarget(null)} className="sc-btn-ghost">Cancelar</button><button type="button" autoFocus disabled={busy||!canEdit||preview} onClick={()=>void removeRegion()} className="sc-btn-primary flex items-center gap-2"><Trash2 size={14}/>{busy?'Excluindo…':'Confirmar exclusão'}</button></div></section></div>}
  </section>
 }
