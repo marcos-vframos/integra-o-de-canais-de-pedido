@@ -1,3 +1,4 @@
+import {DeliveryAddressFields} from '@/components/DeliveryAddressFields'
 import {WhatsAppOrderFollow} from '@/components/WhatsAppOrderFollow'
 import {getCustomerToken,rememberTrackedOrder} from '@/lib/customerPortal'
 import {usePilotRuntime} from '@/context/PilotRuntimeContext'
@@ -102,6 +103,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   const [customerPhone, setCustomerPhone] = useState('')
   const [deliveryType, setDeliveryType] = useState<'entrega' | 'retirada'>('entrega')
   const [customerAddress, setCustomerAddress] = useState('')
+  const [customerCep,setCustomerCep]=useState('')
+  const [customerHouseNumber,setCustomerHouseNumber]=useState('')
+  const [customerReference,setCustomerReference]=useState('')
   const [payment, setPayment] = useState<'Dinheiro' | 'Pix' | 'Cartão'>('Pix')
   const [cardType, setCardType] = useState<'debito' | 'credito'>('debito')
   const [changeFor, setChangeFor] = useState('')
@@ -701,8 +705,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       return
     }
 
-    if (deliveryType === 'entrega' && !customerAddress.trim()) {
-      setErrorMsg('Por favor, informe o endereço completo para entrega.')
+    if (deliveryType === 'entrega' && (!customerAddress.trim() || !customerHouseNumber.trim())) {
+      setErrorMsg('Por favor, informe o endereço e o número da casa para entrega.')
       return
     }
 
@@ -770,7 +774,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
     // A changed cart/address regenerates the key; the server guarantees idempotency.
     const signature = JSON.stringify({
       cart, integrationTestMode, customerName: cleanName, customerPhone: cleanPhone,
-      deliveryType, customerAddress, deliveryLat, deliveryLng,
+      deliveryType, customerAddress, customerCep, customerHouseNumber, customerReference, deliveryLat, deliveryLng,
       payment, appliedCampaign: appliedCampaign?.id, invoiceDocument, wantsInvoice,
     })
     if (checkoutRequestRef.current.signature !== signature) {
@@ -794,7 +798,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       campaignId: appliedCampaign?.id,
       customerAddress:
         deliveryType === 'entrega'
-          ? `${customerAddress.trim()}${
+          ? `${customerAddress.trim()}, Nº ${customerHouseNumber.trim()}${customerCep?' — CEP '+customerCep:''}${customerReference.trim()?' — Referência: '+customerReference.trim():''}${
               payment === 'Dinheiro' && changeFor
                 ? ` (Troco para R$ ${changeFor} - Devolver ${fmtBRL(paymentDetails.changeDue)})`
                 : ''
@@ -1434,19 +1438,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                           )}
                         </div>
 
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#C0C0C0] mb-1">
-                            Endereço completo (Rua, Nº, Apto, Referência) *
-                          </label>
-                          <textarea
-                            rows={2}
-                            required
-                            placeholder="Ex: Av. Nicanor Ramos Nogueira, 120, Araretama"
-                            value={customerAddress}
-                            onChange={(e) => setCustomerAddress(e.target.value)}
-                            className="w-full p-2.5 bg-[#17171C] border border-[#27272A] rounded-lg text-xs text-white placeholder:text-[#9A9CA0] focus:outline-none focus:border-[#E10600]"
-                          />
-                        </div>
+                        <DeliveryAddressFields address={customerAddress} onAddressChange={setCustomerAddress} cep={customerCep} onCepChange={setCustomerCep} houseNumber={customerHouseNumber} onHouseNumberChange={setCustomerHouseNumber} reference={customerReference} onReferenceChange={setCustomerReference}/>
                       </div>
                     )}
                   </div>

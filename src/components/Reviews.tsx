@@ -28,7 +28,7 @@ export default function Reviews() {
           <p className="text-base text-[#C4C4C4] leading-relaxed">{reviewsSubtitle}</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {reviewsItems.map((item) => (
             <div
               key={item.platform}
@@ -76,6 +76,10 @@ export default function Reviews() {
               </div>
             </div>
           ))}
+          <div className="bg-[var(--landing-bg-card,#0D1A11)] p-7 sm:p-8 rounded-md border border-white/[0.08] flex flex-col justify-between">
+            <div><h3 className="font-heading font-semibold text-lg text-white">Avalie sua experiência</h3><div className="flex gap-1 my-6" aria-hidden="true">{Array.from({length:5},(_,i)=><Star key={i} className="h-7 w-7 text-[var(--landing-silver,#C4C4C4)]"/>)}</div><p className="text-sm text-[#C4C4C4] leading-relaxed">Conte como foi seu atendimento. Sua avaliação é publicada no perfil da loja no Google após você concluir e enviar por lá.</p><p className="text-xs text-[#C4C4C4] mt-4">É necessário entrar na sua conta Google. Toda opinião é bem-vinda.</p></div>
+            <a href={BUSINESS_INFO.googleReviewUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center justify-center gap-2 rounded-lg border border-white/20 px-4 py-3 text-sm font-semibold text-white hover:bg-white/10">Abrir Google para avaliar<ArrowUpRight size={16}/></a>
+          </div>
         </div>
 
         <div className="mt-12 pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 max-w-4xl text-xs text-[#C4C4C4]">
