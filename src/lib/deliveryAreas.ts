@@ -36,3 +36,20 @@ export function readNeighborhoodGeoJSON(data:any):Neighborhood[] {
   })
  })
 }
+
+/** Validates a simple circuit without silently repairing crossed or repeated vertices. */
+export function validateDeliveryCircuit(points:Point[]):string|null {
+ if(points.length<3)return 'Marque pelo menos três pontos para fechar o circuito.'
+ if(points.some(p=>!Number.isFinite(p[0])||!Number.isFinite(p[1])||Math.abs(p[0])>90||Math.abs(p[1])>180))return 'Há um ponto inválido no circuito.'
+ if(new Set(points.map(p=>p.join(','))).size!==points.length)return 'Há pontos repetidos. Desfaça o último ponto e revise o circuito.'
+ const cross=(a:Point,b:Point,c:Point)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+ const between=(a:Point,b:Point,p:Point)=>Math.abs(cross(a,b,p))<1e-12&&p[0]>=Math.min(a[0],b[0])-1e-12&&p[0]<=Math.max(a[0],b[0])+1e-12&&p[1]>=Math.min(a[1],b[1])-1e-12&&p[1]<=Math.max(a[1],b[1])+1e-12
+ for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++){
+  if(j===i+1||(i===0&&j===points.length-1))continue
+  const a=points[i],b=points[(i+1)%points.length],c=points[j],d=points[(j+1)%points.length]
+  if((cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0)||between(a,b,c)||between(a,b,d)||between(c,d,a)||between(c,d,b))return 'As linhas do circuito se cruzam. Revise os pontos antes de fechar.'
+ }
+ const area=points.reduce((sum,p,i)=>{const q=points[(i+1)%points.length];return sum+p[0]*q[1]-q[0]*p[1]},0)
+ if(Math.abs(area)<1e-10)return 'Os pontos precisam delimitar uma área; não podem ficar todos na mesma linha.'
+ return null
+}

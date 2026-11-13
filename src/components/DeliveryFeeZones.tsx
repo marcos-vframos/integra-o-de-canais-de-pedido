@@ -2,7 +2,7 @@ import {Pencil,Trash2,X,Check} from 'lucide-react'
 import {useEffect,useRef,useState} from 'react'
 import pb,{demoGestaoMode} from '@/lib/pocketbase/client'
 import referenceCatalog from '@/data/pinda-neighborhoods.json'
-import {pointInPolygon,polygonsOverlap,readNeighborhoodGeoJSON,zoneMeta,type Point,type Neighborhood} from '@/lib/deliveryAreas'
+import {pointInPolygon,polygonsOverlap,validateDeliveryCircuit,readNeighborhoodGeoJSON,zoneMeta,type Point,type Neighborhood} from '@/lib/deliveryAreas'
 import {DELIVERY_ZONES,DISTANCE_BANDS,DEFAULT_DELIVERY_ORIGIN,deliveryZone,distanceBand,neighborhoodDescription,normalizeNeighborhood,validCoordinates,newDeliveryLocation,type DeliveryOrigin,type DeliveryZoneType} from '@/lib/deliveryCatalog'
 import {loadRoutingCapabilities,loadRoadRoute,loadRoadMatrix,routePointKey,type RoadRoute} from '@/lib/deliveryRouting'
 import {fmtBRL} from '@/lib/seeds'
@@ -23,6 +23,7 @@ export default function DeliveryFeeZones(){
  const [saved,setSaved]=useState<Saved[]>([]),[rows,setRows]=useState<Saved[]>([]),[open,setOpen]=useState(false),[catalog,setCatalog]=useState<Neighborhood[]>([])
  const [origin,setOrigin]=useState<DeliveryOrigin>(DEFAULT_DELIVERY_ORIGIN),[originRecord,setOriginRecord]=useState(''),[originLat,setOriginLat]=useState(String(DEFAULT_DELIVERY_ORIGIN.lat)),[originLng,setOriginLng]=useState(String(DEFAULT_DELIVERY_ORIGIN.lng))
  const [status,setStatus]=useState(''),[busy,setBusy]=useState(false),[ready,setReady]=useState(0),[selected,setSelected]=useState(''),[query,setQuery]=useState(''),[typeFilter,setTypeFilter]=useState('all'),[distanceFilter,setDistanceFilter]=useState('all')
+ const [circuitClosed,setCircuitClosed]=useState(false),[circuitFee,setCircuitFee]=useState('')
  const [draw,setDraw]=useState(false),[points,setPoints]=useState<Point[]>([]),[areaName,setAreaName]=useState(''),[areaOnly,setAreaOnly]=useState(false),[pickOrigin,setPickOrigin]=useState(false),[dirty,setDirty]=useState<string[]>([])
  const [routes,setRoutes]=useState<Record<string,RoadRoute|null>>({}),[routeBusy,setRouteBusy]=useState(false),[routeStatus,setRouteStatus]=useState(''),[liveTraffic,setLiveTraffic]=useState(false),[routeLine,setRouteLine]=useState<RoadRoute|null>(null)
  const routeRequest=useRef(0)
@@ -76,16 +77,22 @@ export default function DeliveryFeeZones(){
   for(const row of rows){
    if(!validCoordinates(row.lat,row.lng))continue
    const band=distanceBand(routeKm(row)),zone=DELIVERY_ZONES[deliveryZone(row)]
+   const boundary=zoneMeta(row.description).polygon
+   if(Array.isArray(boundary)&&boundary.length>=3)L.polygon(boundary,{color:'#e10600',weight:2,fillOpacity:.08,interactive:false}).addTo(layer)
    const marker=L.circleMarker([row.lat,row.lng],{radius:row.id===selected?9:6,color:zone.color,weight:row.id===selected?4:2,fillColor:band.color,fillOpacity:.9,bubblingMouseEvents:false}).addTo(layer)
    const tip=document.createElement('div');tip.textContent=`${row.name} · ${zone.label} · ${Number.isFinite(routeKm(row))?routeKm(row).toFixed(1)+' km pelas vias':'trajeto não calculado'} · ${row.fee===null?'Valor pendente':fmtBRL(row.fee)}`
-   marker.bindTooltip(tip);marker.on('click',()=>{if(modes.current.pickNew){chooseNewPoint([row.lat,row.lng]);return}setSelected(row.id);setQuery(row.name);setAreaOnly(false);setTypeFilter('all');setDistanceFilter('all')});markersRef.current[row.id]=marker;if(row.id===selected)marker.openTooltip()
+   marker.bindTooltip(tip);marker.on('click',()=>{if(modes.current.draw){setPoints(prev=>[...prev,[row.lat,row.lng] as Point]);return}if(modes.current.pickNew){chooseNewPoint([row.lat,row.lng]);return}setSelected(row.id);setQuery(row.name);setAreaOnly(false);setTypeFilter('all');setDistanceFilter('all')});markersRef.current[row.id]=marker;if(row.id===selected)marker.openTooltip()
   }
   return()=>layer.remove()
  },[open,ready,rows,catalog,origin,selected,routes])
  useEffect(()=>{
   const L=(window as any).L,m=mapRef.current;if(!L||!m||!open||!points.length)return
-  const layer=L.polygon(points,{color:'#e10600',weight:2,fillOpacity:.08}).addTo(m);return()=>layer.remove()
- },[open,ready,points])
+  const layer=L.layerGroup().addTo(m)
+  points.forEach((p,i)=>L.circleMarker(p,{radius:6,color:'#ffffff',weight:2,fillColor:'#e10600',fillOpacity:1,interactive:false}).bindTooltip(String(i+1),{permanent:true,direction:'top'}).addTo(layer))
+  if(circuitClosed)L.polygon(points,{color:'#e10600',weight:2,fillOpacity:.12,interactive:false}).addTo(layer)
+  else if(points.length>1)L.polyline(points,{color:'#e10600',weight:2,dashArray:'5 7',interactive:false}).addTo(layer)
+  return()=>layer.remove()
+ },[open,ready,points,circuitClosed])
  useEffect(()=>{
   const L=(window as any).L,m=mapRef.current,lat=Number(newLat),lng=Number(newLng)
   if(!L||!m||!open||!newLat.trim()||!newLng.trim()||!validCoordinates(lat,lng))return
@@ -140,7 +147,7 @@ export default function DeliveryFeeZones(){
   if(!canEdit||preview){setStatus('Entre com uma conta de operador para salvar as taxas reais.');return}
   if(!list.length)return
   if(list.some(r=>r.fee!==null&&(!Number.isFinite(r.fee)||r.fee<0)||!validCoordinates(r.lat,r.lng))){setStatus('Confira os valores e coordenadas. Deixe o valor vazio para cadastrar depois.');return}
-  if(asArea&&(!areaName.trim()||points.length<3)){setStatus('Dê um nome à área e marque ao menos três pontos.');return}
+  if(asArea&&(!areaName.trim()||!circuitClosed||points.length<3)){setStatus('Dê um nome à área e marque ao menos três pontos.');return}
   setBusy(true);setStatus('Salvando…')
   try{
    const zoneId=crypto.randomUUID()
@@ -200,16 +207,39 @@ export default function DeliveryFeeZones(){
    setDeleteTarget(null);setStatus('Região excluída do cadastro ativo e do mapa de taxas. Pedidos anteriores foram preservados.')
   }catch(e:any){setStatus(e.message)}finally{setBusy(false)}
  }
+ const closeCircuit=()=>{
+  const error=validateDeliveryCircuit(points)
+  if(error){setStatus(error);return}
+  setDraw(false);setCircuitClosed(true);setStatus('Circuito fechado. Informe o nome e a taxa e clique em Salvar circuito e taxa.')
+ }
+ const saveCircuit=async()=>{
+  if(!canEdit||preview){setStatus('Entre como operador para salvar o circuito.');return}
+  const error=validateDeliveryCircuit(points),name=areaName.trim(),fee=circuitFee.trim()===''?NaN:Math.round(Number(circuitFee)*100)/100
+  if(!circuitClosed||error){setStatus(error||'Feche o circuito antes de salvar.');return}
+  if(name.length<2||name.length>120){setStatus('Informe um nome de 2 a 120 caracteres para o circuito.');return}
+  if(rows.some(r=>normalizeNeighborhood(r.name)===normalizeNeighborhood(name))){setStatus('Já existe um bairro ou região com este nome.');return}
+  if(!Number.isFinite(fee)||fee<0){setStatus('Informe a taxa do circuito. Zero significa entrega gratuita.');return}
+  setBusy(true)
+  try{
+   const lat=points.reduce((sum,p)=>sum+p[0],0)/points.length,lng=points.reduce((sum,p)=>sum+p[1],0)/points.length
+   const description=JSON.stringify({polygon:points,fixedFee:true,neighborhood:true,zoneType:'urban',classificationStatus:'manager',circuit:true})
+   const result=await pb.send<Saved[]>('/backend/v1/delivery/neighborhoods',{body:{p_rows:[{name,fee,lat,lng,description}]}})
+   const row=result[0]
+   if(result.length!==1||!row?.id||row.name!==name||row.fee!==fee||JSON.stringify(zoneMeta(row.description).polygon)!==JSON.stringify(points))throw Error('O banco não confirmou o circuito e sua taxa.')
+   setRows(prev=>[...prev,row].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR')));setSaved(prev=>[...prev,row]);setSelected(row.id);setQuery(name);setTypeFilter('all');setDistanceFilter('all');setAreaOnly(false)
+   setPoints([]);setCircuitClosed(false);setAreaName('');setCircuitFee('');setDraw(false);setStatus('Circuito e taxa fixa salvos. Os pontos de entrega dentro do circuito usam essa região cadastrada.')
+  }catch(e:any){setStatus(e.message)}finally{setBusy(false)}
+ }
  const field='w-full min-w-0 rounded-lg border border-zinc-700 bg-zinc-950 p-2 text-xs text-white'
  return <section className="rounded-xl border border-zinc-800 bg-[#121215] p-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold text-white">Cadastro de taxas por bairro</h3><p className="mt-1 text-xs text-zinc-400">{saved.length} localidades · {saved.filter(r=>r.fee===null).length} valores pendentes. Clique nas coordenadas para localizar no mapa.</p></div><button type="button" className="sc-btn-primary" onClick={()=>setOpen(true)}>Abrir mapa e cadastro de taxas</button></div>
   {preview&&<p className="mt-2 text-xs text-zinc-400">Prévia da lista de referência, sem preços. <a href="/login?returnTo=/gestao" className="underline">Entre como operador</a> para consultar as taxas reais e editar o cadastro.</p>}
   {status&&!open&&<p role="status" className="mt-2 text-sm text-zinc-300">{status}</p>}
-  {open&&<div className="fixed inset-0 z-[70] overflow-y-auto bg-black/90 p-3" role="dialog" aria-modal="true" aria-label="Taxas de entrega por bairro"><div className="mx-auto my-3 max-w-7xl rounded-2xl border border-zinc-700 bg-[#121215] p-4">
+  {open&&<div className="fixed inset-0 z-[70] h-[100dvh] overflow-y-auto overscroll-contain bg-black/90 p-3" style={{scrollbarWidth:'auto',scrollbarGutter:'stable'}} role="dialog" aria-modal="true" aria-label="Taxas de entrega por bairro"><div className="mx-auto my-3 max-w-7xl rounded-2xl border border-zinc-700 bg-[#121215] p-4">
    <div className="mb-4 flex items-start justify-between gap-3"><div><h3 className="font-bold text-white">Mapa e taxas de entrega</h3><p className="text-xs text-zinc-400">Pontos da lista enviada e limites municipais dos bairros. Valor em branco significa taxa pendente.</p></div><button type="button" aria-label="Fechar mapa" onClick={()=>{routeRequest.current++;setRouteBusy(false);setOpen(false);setPickNew(false);setPickOrigin(false);setDraw(false)}} className="px-2 text-zinc-400">×</button></div>
    {preview&&<p className="mb-3 text-xs text-amber-200">Prévia dos 130 pontos do documento. Preços reais protegidos: entre no Gestor como operador para consultar e salvar.</p>}
    <div className="grid items-start gap-5 lg:grid-cols-[1.1fr_1fr]">
-    <div className="space-y-3 lg:sticky lg:top-3"><div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={pickNew} disabled={busy} className="sc-btn-primary" onClick={()=>{setPickNew(v=>!v);setDraw(false);setPickOrigin(false);setNewFormOpen(true)}}>{pickNew?'Cancelar marcação':'Marcar novo local no mapa'}</button><span role="status" className="text-xs text-zinc-300">{pickNew?'Clique no mapa para posicionar o novo local.':''}</span></div>
+    <div className="space-y-3 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3" style={{scrollbarWidth:'auto',scrollbarGutter:'stable'}}><div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={pickNew} disabled={busy} className="sc-btn-primary" onClick={()=>{setPickNew(v=>!v);setDraw(false);setPickOrigin(false);setNewFormOpen(true)}}>{pickNew?'Cancelar marcação':'Marcar novo local no mapa'}</button><span role="status" className="text-xs text-zinc-300">{pickNew?'Clique no mapa para posicionar o novo local.':''}</span></div>
      <div ref={mapEl} aria-label="Mapa de cadastro de taxas" className="h-[420px] rounded-xl bg-zinc-900" style={{cursor:pickNew||pickOrigin||draw?'crosshair':undefined}}/>
      <details open={newFormOpen} onToggle={e=>setNewFormOpen(e.currentTarget.open)} className="rounded-lg border border-zinc-700 p-3"><summary className="cursor-pointer text-xs font-semibold text-zinc-200">Cadastrar novo local e taxa</summary><div className="mt-3 space-y-3">
       <label className="block text-xs text-zinc-300">Nome do local<input aria-label="Nome do novo local" placeholder="Bairro, condomínio ou ponto de entrega" value={newName} disabled={busy} onChange={e=>setNewName(e.target.value)} className={field}/></label>
@@ -224,7 +254,15 @@ export default function DeliveryFeeZones(){
      <p className="text-[10px] text-zinc-500">Borda do ponto = zona; preenchimento = faixa de distância. Distância do trajeto pelas vias até o ponto de referência do bairro. O tempo é uma estimativa; trânsito ao vivo depende da integração ativa. Não há retorno para distância em linha reta quando a rota falha.</p>
      <div className="space-y-2 rounded-lg border border-zinc-800 p-3"><div className="flex flex-wrap gap-2"><button type="button" disabled={routeBusy} onClick={()=>void calculateAll()} className="sc-btn-primary">{routeBusy?'Calculando…':'Calcular trajetos dos bairros'}</button><button type="button" disabled={routeBusy||!selected||!liveTraffic||!canEdit} onClick={()=>{const row=rows.find(r=>r.id===selected);if(row)void calculateOne(row,true)}} className="sc-btn-ghost">Consultar trânsito da rota selecionada</button></div><p className="text-xs text-zinc-400">{liveTraffic?'Trânsito disponível para operadores autenticados.':'Trânsito ao vivo não configurado. Ative TomTom Routing no servidor para incluir velocidades históricas, congestionamentos e ocorrências disponíveis.'}</p><p role="status" className="text-xs text-zinc-300">{routeStatus||'Pontos cinza ainda não possuem trajeto calculado.'}</p><p className="text-[10px] text-zinc-500">{routeLine?.provider==='TomTom'?'Rota: © TomTom. Sem garantia de cobertura completa de semáforos, radares ou bloqueios.':'Rotas: OSRM / © OpenStreetMap contributors. Perfil de automóvel como aproximação conservadora para moto, sem trânsito ao vivo.'} <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer" className="underline">Corrigir mapa</a></p></div>
      <details className="rounded-lg border border-zinc-800 p-3"><summary className="cursor-pointer text-xs text-zinc-300">Origem das distâncias: {origin.name} {!origin.confirmed&&'· confirmar ponto'}</summary><div className="mt-3 space-y-2"><div className="grid grid-cols-2 gap-2"><label className="text-xs">Latitude da origem<input aria-label="Latitude da origem" value={originLat} onChange={e=>setOriginLat(e.target.value)} className={field}/></label><label className="text-xs">Longitude da origem<input aria-label="Longitude da origem" value={originLng} onChange={e=>setOriginLng(e.target.value)} className={field}/></label></div><div className="flex flex-wrap gap-2"><button type="button" className="sc-btn-ghost" onClick={()=>{setPickOrigin(v=>!v);setDraw(false);setPickNew(false)}}>{pickOrigin?'Clique no mapa para definir a origem':'Escolher origem no mapa'}</button><button type="button" disabled={busy||!canEdit||preview} onClick={()=>void saveOrigin()} className="sc-btn-primary">Salvar origem</button></div><p className="text-[10px] text-zinc-500">O ponto inicial reaproveita a referência existente. Confirme o local exato do estabelecimento antes de usar as distâncias no planejamento.</p></div></details>
-     <details className="rounded-lg border border-zinc-800 p-3"><summary className="cursor-pointer text-xs text-zinc-300">Delimitar área e cadastrar taxas dos bairros abrangidos</summary><div className="mt-3 space-y-2"><input aria-label="Nome da área" placeholder="Nome da área" value={areaName} onChange={e=>setAreaName(e.target.value)} className={field}/><div className="flex flex-wrap gap-2"><button type="button" className="sc-btn-ghost" aria-pressed={draw} onClick={()=>{setDraw(v=>!v);setPickOrigin(false);setPickNew(false)}}>{draw?'Concluir desenho':'Desenhar área'}</button><button type="button" className="sc-btn-ghost" onClick={()=>{setPoints([]);setAreaOnly(false)}}>Limpar desenho</button><button type="button" disabled={points.length<3} className="sc-btn-ghost" onClick={()=>{setAreaOnly(true);setDraw(false);setQuery('');setTypeFilter('all');setDistanceFilter('all')}}>Listar bairros abrangidos</button></div><p className="text-xs text-zinc-400">{points.length} pontos · {points.length>=3?rows.filter(inArea).length:0} bairros abrangidos. Clique no mapa para marcar o contorno.</p><button type="button" disabled={busy||!canEdit||preview||points.length<3||!areaName.trim()} className="sc-btn-primary" onClick={()=>void saveRows(rows.filter(inArea),true)}>Salvar área e valores individuais</button></div></details>
+     <details open className="rounded-lg border border-zinc-800 p-3"><summary className="cursor-pointer text-xs text-zinc-300">Marcar pontos e fechar circuito de taxa</summary><div className="mt-3 space-y-3">
+      <p className="text-xs text-zinc-400">Marque pelo menos três pontos no mapa, na ordem do contorno. Depois clique em Fechar circuito para unir o último ponto ao primeiro.</p>
+      <div className="flex flex-wrap gap-2"><button type="button" disabled={busy} className="sc-btn-ghost" aria-pressed={draw} onClick={()=>{setDraw(v=>!v);setCircuitClosed(false);setPickOrigin(false);setPickNew(false);setNewFormOpen(false);setStatus('Clique no mapa para marcar os pontos do contorno.')}}>{draw?'Pausar marcação':'Marcar pontos'}</button><button type="button" disabled={busy||circuitClosed||points.length<3} className="sc-btn-primary" onClick={closeCircuit}>Fechar circuito</button><button type="button" disabled={busy||!points.length} className="sc-btn-ghost" onClick={()=>{setPoints(prev=>prev.slice(0,-1));setCircuitClosed(false)}}>Desfazer último ponto</button><button type="button" disabled={busy||!points.length} className="sc-btn-ghost" onClick={()=>{setPoints([]);setCircuitClosed(false);setDraw(false);setAreaOnly(false)}}>Limpar circuito</button></div>
+      <p className="text-xs text-zinc-300" role="status">{points.length} pontos · {circuitClosed?'Circuito fechado':'Circuito aberto'}</p>
+      <label className="block text-xs text-zinc-300">Nome do circuito<input aria-label="Nome do circuito" placeholder="Ex.: Região de entrega 1" maxLength={120} value={areaName} disabled={busy} onChange={e=>setAreaName(e.target.value)} className={field}/></label>
+      <label className="block text-xs text-zinc-300">Taxa fixa do circuito (R$)<input aria-label="Taxa fixa do circuito" type="number" min="0" step=".01" placeholder="Informe o valor" value={circuitFee} disabled={busy} onChange={e=>setCircuitFee(e.target.value)} className={field}/></label>
+      <button type="button" disabled={busy||!canEdit||preview||!circuitClosed||!areaName.trim()||circuitFee.trim()===''} onClick={()=>void saveCircuit()} className="sc-btn-primary">Salvar circuito e taxa</button>
+      <button type="button" disabled={!circuitClosed} className="sc-btn-ghost" onClick={()=>{setAreaOnly(true);setQuery('');setTypeFilter('all');setDistanceFilter('all')}}>Listar bairros abrangidos</button>
+     </div></details>
 
      <details className="text-[10px] text-zinc-500"><summary className="cursor-pointer">Fontes e revisão do cadastro</summary><p className="mt-2">130 pontos transcritos do PDF fornecido. Os nomes e coordenadas são referências do documento, sem certificação cadastral. Limites urbanos: GeoPixel/ForestGIS (42 bairros maiores). A classificação operacional combina referências municipais e CATI; marcações provisórias devem ser revisadas pelo gestor. Distrito pode conter áreas urbanas e rurais.</p><a href="https://pindamonhangaba.geopixel.com.br/geopixelcidades/login.html" target="_blank" rel="noopener noreferrer" className="mr-3 underline">Mapa municipal</a><a href="https://www.cati.sp.gov.br/portal/projetos-e-programas/conselho-municipal-de-desenvolvimento-rural?cod=422" target="_blank" rel="noopener noreferrer" className="underline">Referências rurais CATI</a></details>
     </div>
