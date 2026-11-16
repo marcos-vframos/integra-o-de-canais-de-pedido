@@ -764,12 +764,13 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
       )}
 
       {/* Modal de Seleção de Motoboy ao Marcar Delivery como Pronto */}
-      {dispatchShare&&<div className="sc-modal-backdrop" onClick={()=>setDispatchShare(null)}><section role="dialog" aria-modal="true" aria-label="Enviar despacho via WhatsApp" className="sc-card w-[calc(100%-2rem)] max-w-lg space-y-3 p-4" onClick={e=>e.stopPropagation()}>
+      {dispatchShare&&<div className="sc-modal-backdrop" onClick={()=>setDispatchShare(null)}><section role="dialog" aria-modal="true" aria-label="Concluir despacho" className="sc-card w-[calc(100%-2rem)] max-w-lg space-y-3 p-4" onClick={e=>e.stopPropagation()}>
         <h3 className="font-bold">Despacho confirmado · {dispatchShare.courier.name}</h3>
-        <p className="text-xs text-zinc-400">Confira os dados da entrega e envie pelo WhatsApp.</p>
+        <p className="text-xs text-zinc-400">Escolha Despacho direto para liberar a entrega ou envie os dados pelo WhatsApp. A taxa já está registrada para o motoboy.</p>
         <textarea aria-label="Mensagem do despacho" readOnly rows={10} className="w-full rounded border border-zinc-700 bg-zinc-950 p-2 text-xs" value={courierDispatchText(dispatchShare.order,dispatchShare.courier.name)}/>
         {dispatchShare.courier.whatsappDispatch&&<p className="text-xs text-zinc-400">Avisos automáticos ativados neste perfil. Confira o histórico do WhatsApp antes de reenviar manualmente.</p>}
-        {!courierShareUrl(dispatchShare.courier.whatsappPhone||'','')?<p role="alert" className="text-xs text-amber-300">Cadastre o WhatsApp deste motoboy no perfil para enviar.</p>:<a className="sc-btn-primary inline-flex" href={courierShareUrl(dispatchShare.courier.whatsappPhone||'',courierDispatchText(dispatchShare.order,dispatchShare.courier.name))} target="_blank" rel="noopener noreferrer">Enviar via WhatsApp</a>}
+        <button type="button" className="sc-btn-primary inline-flex" onClick={()=>{const ticket=dispatchShare.order.ticketNumber;setDispatchShare(null);toast({title:'Despacho direto confirmado',description:`Comanda #${padTicket(ticket)} liberada para entrega. Motoboy e taxa mantidos, sem envio manual pelo WhatsApp.`})}}>Despacho direto</button>
+        {!courierShareUrl(dispatchShare.courier.whatsappPhone||'','')?<p role="alert" className="text-xs text-amber-300">Cadastre o WhatsApp deste motoboy no perfil para enviar.</p>:<a className="sc-btn-ghost inline-flex ml-2" href={courierShareUrl(dispatchShare.courier.whatsappPhone||'',courierDispatchText(dispatchShare.order,dispatchShare.courier.name))} target="_blank" rel="noopener noreferrer">Enviar via WhatsApp</a>}
         {courierDispatchText(dispatchShare.order,dispatchShare.courier.name).length>12000&&<p className="text-xs text-amber-300">Mensagem extensa: copie o texto acima e cole na conversa aberta.</p>}
         <button type="button" className="sc-btn-ghost ml-2" onClick={()=>setDispatchShare(null)}>Fechar</button>
       </section></div>}
