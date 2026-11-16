@@ -1,0 +1,42 @@
+import {zoneMeta,type Point,type Neighborhood} from './deliveryAreas.ts'
+const normalizeNeighborhood=(name:string)=>name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
+export type BoundaryRow=Neighborhood&{id:string;description?:string}
+export type DeliveryBoundary={key:string;name:string;rowIds:string[];points:Point[];source:'saved'|'reference'}
+export function openBoundary(points:Point[]):Point[]{
+ const copy=points.map(p=>[p[0],p[1]] as Point)
+ if(copy.length>1&&copy[0][0]===copy.at(-1)![0]&&copy[0][1]===copy.at(-1)![1])copy.pop()
+ return copy
+}
+export function deliveryBoundaries(rows:BoundaryRow[],catalog:Neighborhood[],hidden:string[]=[]):DeliveryBoundary[]{
+ const areas:DeliveryBoundary[]=[],usedReferences=new Set<string>()
+ for(const row of rows){
+  const meta=zoneMeta(row.description),reference=normalizeNeighborhood(row.name)
+  const raw=meta.polygon?.length>=3?meta.polygon:meta.zonePolygon
+  if(meta.boundaryHidden)usedReferences.add(reference)
+  if(Array.isArray(raw)&&raw.length>=3){
+   usedReferences.add(reference)
+   const key=meta.zoneId?'zone:'+meta.zoneId:'row:'+row.id
+   const area=areas.find(a=>a.key===key)
+   if(area)area.rowIds.push(row.id)
+   else areas.push({key,name:meta.zoneName||row.name,rowIds:[row.id],points:openBoundary(raw),source:'saved'})
+  }
+ }
+ catalog.forEach((item,index)=>{
+  const normalized=normalizeNeighborhood(item.name),key='reference:'+normalized+':'+index
+  if(usedReferences.has(normalized)||hidden.includes(key)||!item.polygon?.length)return
+  const matches=rows.filter(r=>normalizeNeighborhood(r.name)===normalized&&!zoneMeta(r.description).boundaryHidden)
+  areas.push({key,name:item.name,rowIds:matches.map(r=>r.id),points:openBoundary(item.polygon),source:'reference'})
+ })
+ return areas
+}
+export function boundaryDescription(row:BoundaryRow,polygon:Point[]|null):string{
+ const meta={...zoneMeta(row.description)}
+ if(!Object.keys(meta).length&&row.description)meta.note=row.description
+ delete meta.polygon;delete meta.zonePolygon
+ if(!polygon){delete meta.zoneId;delete meta.zoneName}
+ return JSON.stringify({...meta,...(polygon?{polygon:openBoundary(polygon),boundaryHidden:false,boundarySource:'manager'}:{boundaryHidden:true})})
+}
+export function movedBoundaryPoint(points:Point[],index:number,next:Point):Point[]{
+ if(!Number.isInteger(index)||index<0||index>=points.length||!Number.isFinite(next[0])||!Number.isFinite(next[1])||Math.abs(next[0])>90||Math.abs(next[1])>180)throw Error('Informe coordenadas válidas para o ponto.')
+ return points.map((p,i)=>i===index?[next[0],next[1]]:[p[0],p[1]])
+}

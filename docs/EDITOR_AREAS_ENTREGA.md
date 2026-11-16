@@ -1,0 +1,15 @@
+# Editor de áreas de entrega — 16/11/2026
+
+O ícone GPS em cada bairro destaca seu limite em azul e enquadra o contorno. A correspondência com limites importados é por nome normalizado exato, sem atribuir ao bairro um polígono vizinho. Se não houver contorno conhecido, o editor informa a ausência e oferece Definir área deste bairro.
+
+Clique no contorno para selecionar a área e mostrar Editar área/Excluir área. Editar carrega os delimitadores em um rascunho. Clique em qualquer ponto para ajustar suas coordenadas ou arraste-o. O contorno só é gravado ao salvar; Cancelar descarta o rascunho. Uma área compartilhada atualiza todos os bairros vinculados. Excluir área remove o contorno e sua prioridade espacial, preservando bairro, ponto de referência, taxa e pedidos anteriores. A confirmação explica que a seleção da taxa volta às demais regras. Limites importados excluídos permanecem ocultos após recarregar.
+
+Os controles de marcar pontos e fechar circuito ficam dentro de Cadastrar novo local e taxa. Nome, taxa e zona do formulário servem tanto para ponto único quanto para área. Quando há pontos de contorno, Salvar área e taxa executa o mesmo fluxo de Fechar e salvar circuito. Fechar circuito sozinho apenas fecha a prévia; o botão combinado valida, fecha e grava. Depois da confirmação do banco, pontos, seleção, filtros e campos do circuito são limpos. Marcar próxima área começa um novo contorno. Falhas ficam visíveis junto ao botão e mantêm o rascunho para correção. Pontos repetidos intermediários, linhas cruzadas ou contornos sem área não são gravados. Um último ponto idêntico ao primeiro é tratado como fechamento explícito.
+
+Clique em um ponto de referência já cadastrado para ajustar o marcador azul por arraste ou coordenadas e salvar. Essa ação não muda os delimitadores nem a taxa. Acima de quinze delimitadores, só o selecionado mantém sua etiqueta numérica fixa; os demais exibem o número ao passar o mouse para reduzir sobreposição.
+
+Persistência: contornos e ocultação de referências vinculadas ficam nos metadados existentes de delivery_fees. Referências sem bairro associado usam landing_content/delivery_map_boundaries para ocultação. Editar e salvar uma referência sem cadastro cria a região com taxa pendente. Não há novas permissões públicas, migrações de banco ou alteração das vias do OpenStreetMap.
+
+Validação: testes de geometria/remoção e precificação em tests/delivery-boundary-editor.test.mjs; teste da interface renderizada com APIs e adaptador de mapa isolados (GPS, azul, edição, arraste, gravação, exclusão, ajuste de referência e duas áreas consecutivas). Transação no Supabase confirmou gravar/remover limites, mover ponto, preservar taxa e rejeitar escrita entre empresas; todos os dados sintéticos foram revertidos. Esse teste isolado não substitui a revisão visual com a conta operacional no mapa publicado.
+
+Rollback: commit anterior 0e55049bc75ea8d1f201297e671c5f78ef2a1f61, preservado na branch backup/pre-editor-areas-20261116. Nenhuma área real foi excluída ou movida durante os testes.

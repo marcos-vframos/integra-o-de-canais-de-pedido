@@ -1,0 +1,39 @@
+import {test} from 'node:test'
+import assert from 'node:assert/strict'
+import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary} from '../src/lib/deliveryBoundaryEditor.ts'
+import {validateDeliveryCircuit} from '../src/lib/deliveryAreas.ts'
+import {selectFeeReference} from '../supabase/functions/_shared/deliveryQuote.ts'
+const ring=[[-22.93,-45.48],[-22.92,-45.48],[-22.92,-45.47],[-22.93,-45.47]]
+const row={id:'vila',name:'Vila Suíça',fee:8,lat:-22.925,lng:-45.475,description:JSON.stringify({zoneType:'urban',fixedFee:true,note:'Preservar'})}
+test('GPS matches only the exact normalized neighborhood, never a nearby invented boundary',()=>{
+ const catalog=[{name:'VILA SUICA',fee:null,lat:0,lng:0,polygon:ring},{name:'Outro bairro',fee:null,lat:1,lng:1,polygon:ring}]
+ const areas=deliveryBoundaries([row],catalog)
+ assert.deepEqual(areas[0].rowIds,['vila']);assert.deepEqual(areas[1].rowIds,[])
+ assert.equal(deliveryBoundaries([{...row,name:'Local sem limite'}],catalog).some(a=>a.rowIds.includes(row.id)),false)
+})
+test('manager boundary overrides imported outline; a shared area is selected once',()=>{
+ const meta=JSON.stringify({zonePolygon:ring,zoneId:'group',zoneName:'Área central'})
+ const areas=deliveryBoundaries([{...row,description:meta},{...row,id:'other',name:'Outro',description:meta}],[{...row,polygon:ring}])
+ assert.equal(areas.length,1);assert.deepEqual(areas[0].rowIds,['vila','other'])
+})
+test('delete area removes polygon pricing priority while retaining the neighborhood and fee',()=>{
+ const original={...row,description:JSON.stringify({polygon:ring,zonePolygon:ring,zoneId:'old',zoneName:'Old',zoneType:'urban',fixedFee:true,note:'Preservar'})}
+ const next={...original,description:boundaryDescription(original,null)},meta=JSON.parse(next.description)
+ assert.equal(next.fee,8);assert.equal(next.id,row.id);assert.equal(meta.note,'Preservar');assert.equal(meta.zoneType,'urban')
+ assert.equal(meta.polygon,undefined);assert.equal(meta.zonePolygon,undefined);assert.equal(meta.zoneId,undefined)
+ assert.equal(deliveryBoundaries([next],[{...row,polygon:ring}]).length,0,'Deleted outline cannot reappear from the imported catalog')
+ const closer={...row,id:'near',name:'Outro',fee:10,lat:-22.922,lng:-45.477}
+ assert.equal(selectFeeReference([next,closer],{lat:closer.lat,lng:closer.lng}).id,'near')
+})
+test('deleting unmatched imported areas persists by stable hidden key',()=>{
+ const catalog=[{...row,polygon:ring}],area=deliveryBoundaries([],catalog)[0]
+ assert.equal(deliveryBoundaries([],catalog,[area.key]).length,0)
+})
+test('reposition any vertex immutably and validate the final circuit before saving',()=>{
+ const moved=movedBoundaryPoint(ring,1,[-22.919,-45.481])
+ assert.deepEqual(ring[1],[-22.92,-45.48]);assert.deepEqual(moved[1],[-22.919,-45.481]);assert.equal(validateDeliveryCircuit(moved),null)
+ assert.throws(()=>movedBoundaryPoint(ring,9,[0,0]));assert.throws(()=>movedBoundaryPoint(ring,1,[91,0]))
+ const closed=[...ring,ring[0]];assert.deepEqual(openBoundary(closed),ring)
+ const edited={...row,description:boundaryDescription(row,moved)}
+ assert.deepEqual(deliveryBoundaries([edited],[])[0].points,moved)
+})
