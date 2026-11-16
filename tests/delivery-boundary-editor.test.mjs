@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary} from '../src/lib/deliveryBoundaryEditor.ts'
+import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary,boundaryStyle} from '../src/lib/deliveryBoundaryEditor.ts'
 import {validateDeliveryCircuit} from '../src/lib/deliveryAreas.ts'
 import {selectFeeReference} from '../supabase/functions/_shared/deliveryQuote.ts'
 const ring=[[-22.93,-45.48],[-22.92,-45.48],[-22.92,-45.47],[-22.93,-45.47]]
@@ -36,4 +36,18 @@ test('reposition any vertex immutably and validate the final circuit before savi
  const closed=[...ring,ring[0]];assert.deepEqual(openBoundary(closed),ring)
  const edited={...row,description:boundaryDescription(row,moved)}
  assert.deepEqual(deliveryBoundaries([edited],[])[0].points,moved)
+})
+test('blue total reference remains visible with multiple green point-drawn areas inside',()=>{
+ const catalog=[{...row,polygon:ring}]
+ const areas=deliveryBoundaries([{...row,description:JSON.stringify({polygon:ring,circuit:true})},{...row,id:'inner2',name:'Subárea 2',description:JSON.stringify({polygon:ring,circuit:true})}],catalog)
+ assert.equal(areas.filter(a=>a.role==='circuit').length,2)
+ assert.equal(areas.filter(a=>a.role==='reference').length,1)
+ assert.deepEqual(areas.find(a=>a.role==='reference').rowIds,[],'Editing/deleting total reference cannot mutate an internal circuit with the same name')
+})
+
+test('selected total reference stays underneath saved green subdivisions',()=>{
+ const reference=boundaryStyle({role:'reference'},true),circuit=boundaryStyle({role:'circuit'},false),selected=boundaryStyle({role:'circuit'},true)
+ assert.equal(reference.color,'#3b82f6');assert.equal(reference.pane,'deliveryReference')
+ assert.equal(circuit.color,'#16a34a');assert.equal(circuit.pane,'deliverySaved');assert.equal(selected.color,circuit.color)
+ assert.ok(circuit.fillOpacity>reference.fillOpacity)
 })

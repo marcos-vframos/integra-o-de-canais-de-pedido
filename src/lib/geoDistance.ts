@@ -47,7 +47,8 @@ export function resolveDeliveryFee(
   const parsed=feesList.map(f=>({...f,meta:zoneMeta(f.description)}))
   // Prioriza limites de bairro; áreas sem esses limites usam o ponto mais próximo dentro da área.
   const exact=parsed.filter(f=>pointInPolygon([lat,lng],f.polygon||f.meta.polygon||[]))
-  const covered=exact.length?exact:parsed.filter(f=>pointInPolygon([lat,lng],f.meta.zonePolygon||[]))
+  const circuits=exact.filter(f=>f.meta.circuit||f.meta.boundaryRole==='circuit')
+  const covered=circuits.length?circuits:exact.length?exact:parsed.filter(f=>pointInPolygon([lat,lng],f.meta.zonePolygon||[]))
   if(covered.length){
     const nearest=covered.reduce((a,b)=>calculateDistanceKm(lat,lng,b.lat??lat,b.lng??lng)<calculateDistanceKm(lat,lng,a.lat??lat,a.lng??lng)?b:a)
     return {fee:nearest.fee === null ? 0 : Number(nearest.fee),nearestName:nearest.name,distanceKm:0,pending:nearest.fee === null}
@@ -87,3 +88,4 @@ export function resolveDeliveryFee(
     distanceKm: Number.isFinite(roadDistanceKm) ? roadDistanceKm! : 0,
   }
 }
+

@@ -5,7 +5,7 @@ import referenceCatalog from '@/data/pinda-neighborhoods.json'
 import {pointInPolygon,polygonsOverlap,validateDeliveryCircuit,readNeighborhoodGeoJSON,zoneMeta,type Point,type Neighborhood} from '@/lib/deliveryAreas'
 import {DELIVERY_ZONES,DISTANCE_BANDS,DEFAULT_DELIVERY_ORIGIN,deliveryZone,distanceBand,neighborhoodDescription,normalizeNeighborhood,validCoordinates,newDeliveryLocation,type DeliveryOrigin,type DeliveryZoneType} from '@/lib/deliveryCatalog'
 import {loadRoutingCapabilities,loadRoadRoute,loadRoadMatrix,routePointKey,type RoadRoute} from '@/lib/deliveryRouting'
-import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary,type DeliveryBoundary} from '@/lib/deliveryBoundaryEditor'
+import {deliveryBoundaries,boundaryStyle,boundaryDescription,movedBoundaryPoint,openBoundary,type DeliveryBoundary} from '@/lib/deliveryBoundaryEditor'
 import {fmtBRL} from '@/lib/seeds'
 type Saved=Neighborhood&{id:string;description?:string}
 let leaflet:Promise<any>|undefined
@@ -67,6 +67,7 @@ export default function DeliveryFeeZones(){
   loadLeaflet().then(L=>{
    if(!alive||!mapEl.current)return
    const m=L.map(mapEl.current).setView([origin.lat,origin.lng],12)
+   for(const [name,zIndex] of [['deliveryReference',410],['deliverySaved',420],['deliveryDraft',430]] as const){m.createPane(name).style.zIndex=String(zIndex)}
    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap',maxZoom:19}).addTo(m)
    m.on('click',(event:any)=>{
     const p:Point=[event.latlng.lat,event.latlng.lng]
@@ -83,7 +84,7 @@ export default function DeliveryFeeZones(){
   const layer=L.layerGroup().addTo(m)
   for(const area of boundaries){
    if(editingBoundary?.key===area.key)continue
-   const polygon=L.polygon(area.points,{color:area.key===selectedBoundary?'#3b82f6':area.source==='saved'?'#e10600':'#94a3b8',weight:area.key===selectedBoundary?4:2,fillOpacity:area.key===selectedBoundary?.14:area.source==='saved'?.08:.015,bubblingMouseEvents:false}).addTo(layer)
+   const polygon=L.polygon(area.points,{...boundaryStyle(area,area.key===selectedBoundary),bubblingMouseEvents:false}).addTo(layer)
    const label=document.createElement('span');label.textContent=area.name+' · clique na linha para editar ou excluir';polygon.bindTooltip(label)
    polygon.on('click',(event:any)=>{L.DomEvent.stopPropagation(event);const p:Point=[event.latlng.lat,event.latlng.lng];if(modes.current.draw){setPoints(prev=>[...prev,p]);setSelectedVertex(null);return}if(modes.current.pickNew){chooseNewPoint(p);return}if(modes.current.pickOrigin){setOriginLat(p[0].toFixed(6));setOriginLng(p[1].toFixed(6));setPickOrigin(false);return}setSelectedBoundary(area.key);setDraw(false);setPickNew(false);setPickOrigin(false);setRouteLine(null);setStatus('Área selecionada: '+area.name+'. Escolha Editar área ou Excluir área.')})
   }
@@ -106,8 +107,8 @@ export default function DeliveryFeeZones(){
    marker.on('click',()=>{setNewFormOpen(true);setSelectedVertex(i);setVertexLat(String(p[0]));setVertexLng(String(p[1]));setDraw(false)})
    marker.on('dragend',()=>{const position=marker.getLatLng();setPoints(prev=>movedBoundaryPoint(prev,i,[position.lat,position.lng]));setSelectedVertex(i);setVertexLat(position.lat.toFixed(6));setVertexLng(position.lng.toFixed(6));setDraw(false)})
   })
-  if(circuitClosed)L.polygon(points,{color:editingBoundary?'#3b82f6':'#e10600',weight:3,fillOpacity:.12,interactive:false}).addTo(layer)
-  else if(points.length>1)L.polyline(points,{color:'#e10600',weight:2,dashArray:'5 7',interactive:false}).addTo(layer)
+  if(circuitClosed)L.polygon(points,{pane:'deliveryDraft',color:'#e10600',weight:3,fillOpacity:.12,interactive:false}).addTo(layer)
+  else if(points.length>1)L.polyline(points,{pane:'deliveryDraft',color:'#e10600',weight:2,dashArray:'5 7',interactive:false}).addTo(layer)
   return()=>layer.remove()
  },[open,ready,points,circuitClosed,busy,selectedVertex,editingBoundary])
  useEffect(()=>{
@@ -140,7 +141,7 @@ export default function DeliveryFeeZones(){
  const focus=(row:Saved)=>{
   setSelected(row.id);setRouteLine(null);routeRequest.current++;setRouteBusy(false)
   const area=boundaries.find(b=>b.rowIds.includes(row.id))
-  if(area){setSelectedBoundary(area.key);mapRef.current?.fitBounds(area.points,{padding:[30,30]});setStatus('Área de '+row.name+' destacada em azul. Clique em Editar área para ajustar os delimitadores.')}
+  if(area){setSelectedBoundary(area.key);mapRef.current?.fitBounds(area.points,{padding:[30,30]});setStatus('Área de '+row.name+' destacada. Referência total em azul; delimitações por pontos em verde. Clique em Editar área para ajustar os delimitadores.')}
   else {setSelectedBoundary('');if(validCoordinates(row.lat,row.lng))mapRef.current?.setView([row.lat,row.lng],15);setStatus(row.name+': sem área delimitada cadastrada. Use Definir área deste bairro; o ponto de referência não representa seus limites.')}
   markersRef.current[row.id]?.openTooltip();mapEl.current?.scrollIntoView({behavior:'smooth',block:'center'})
  }
@@ -270,13 +271,13 @@ export default function DeliveryFeeZones(){
   if(validation){setStatus(validation);return}
   const targets=rows.filter(r=>editingBoundary.rowIds.includes(r.id))
   let done=false
-  if(targets.length)done=!!await saveRows(targets.map(row=>({...row,description:boundaryDescription(row,points)})))
+  if(targets.length)done=!!await saveRows(targets.map(row=>({...row,description:boundaryDescription(row,points,editingBoundary.role||'reference')})))
   else {
    setBusy(true)
    try{
     const lat=points.reduce((n,p)=>n+p[0],0)/points.length,lng=points.reduce((n,p)=>n+p[1],0)/points.length
     const draft={id:'',name:editingBoundary.name,fee:null,lat,lng}
-    const result=await pb.send<Saved[]>('/backend/v1/delivery/neighborhoods',{body:{p_rows:[{name:draft.name,fee:null,lat,lng,description:boundaryDescription(draft,points)}]}})
+    const result=await pb.send<Saved[]>('/backend/v1/delivery/neighborhoods',{body:{p_rows:[{name:draft.name,fee:null,lat,lng,description:boundaryDescription(draft,points,editingBoundary.role||'reference')}]}})
     if(result.length!==1||!result[0]?.id||JSON.stringify(zoneMeta(result[0].description).polygon)!==JSON.stringify(points))throw Error('O banco não confirmou a área.')
     setRows(prev=>[...prev,result[0]]);setSaved(prev=>[...prev,result[0]]);done=true
    }catch(e:any){setStatus(e.message)}finally{setBusy(false)}
@@ -317,10 +318,11 @@ export default function DeliveryFeeZones(){
    {preview&&<p className="mb-3 text-xs text-amber-200">Prévia dos 130 pontos do documento. Preços reais protegidos: entre no Gestor como operador para consultar e salvar.</p>}
    <div className="grid items-start gap-5 lg:grid-cols-[1.1fr_1fr]">
     <div className="space-y-3 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3" style={{scrollbarWidth:'auto',scrollbarGutter:'stable'}}>
-     <div ref={mapEl} aria-label="Mapa de cadastro de taxas" className="h-[420px] rounded-xl bg-zinc-900" style={{cursor:pickNew||pickOrigin||draw?'crosshair':undefined}}/>
+     <div ref={mapEl} aria-label="Mapa de cadastro de taxas" className="delivery-fee-map h-[420px] rounded-xl bg-zinc-900" style={{cursor:pickNew||pickOrigin||draw?'crosshair':undefined}}/>
+     <p className="text-xs text-zinc-400"><span className="text-blue-400">Azul: área total de referência.</span> <span className="text-green-400">Verde: delimitações por pontos salvas.</span> Vermelho: rascunho em edição. Uma referência pode conter várias delimitações.</p>
      {activeBoundary&&<section aria-label="Ações da área selecionada" className="space-y-2 rounded-xl border border-blue-500 bg-blue-950/30 p-3"><h4 className="text-sm font-semibold text-blue-200">Área selecionada: {activeBoundary.name}</h4><p className="text-xs text-zinc-300">{activeBoundary.source==='reference'?'Limite de referência importado.':'Contorno cadastrado no sistema.'} Excluir área preserva o bairro e sua taxa.</p><div className="flex flex-wrap gap-2"><button type="button" disabled={busy||!canEdit||preview} onClick={()=>startBoundaryEdit(activeBoundary)} className="sc-btn-ghost">Editar área</button><button type="button" disabled={busy||!canEdit||preview} onClick={()=>setDeleteBoundary(activeBoundary)} className="sc-btn-ghost text-red-300">Excluir área</button><button type="button" className="sc-btn-ghost" onClick={()=>setSelectedBoundary('')}>Desmarcar área</button></div></section>}
      {editingRowPoint&&<section aria-label="Ajustar ponto de referência" className="space-y-2 rounded-xl border border-blue-500 p-3"><h4 className="text-sm text-blue-200">Ajustar ponto: {rows.find(r=>r.id===editingRowPoint)?.name}</h4><p className="text-xs text-zinc-400">Arraste o marcador azul ou ajuste as coordenadas. A alteração será gravada ao salvar.</p><div className="grid grid-cols-2 gap-2"><label className="text-xs">Latitude<input aria-label="Latitude do ponto de referência selecionado" className={field} value={rowPointLat} onChange={e=>setRowPointLat(e.target.value)}/></label><label className="text-xs">Longitude<input aria-label="Longitude do ponto de referência selecionado" className={field} value={rowPointLng} onChange={e=>setRowPointLng(e.target.value)}/></label></div><div className="flex flex-wrap gap-2"><button type="button" disabled={busy||!canEdit||preview} className="sc-btn-primary" onClick={()=>void saveReferencePoint()}>Salvar ajuste do ponto</button><button type="button" disabled={busy} className="sc-btn-ghost" onClick={()=>setEditingRowPoint('')}>Cancelar ajuste</button></div></section>}
-     <details open={newFormOpen} onToggle={e=>setNewFormOpen(e.currentTarget.open)} className="rounded-lg border border-zinc-700 p-3"><summary className="cursor-pointer text-xs font-semibold text-zinc-200">{editingBoundary?"Editar área delimitada":"Cadastrar novo local e taxa"}</summary><div className="mt-3 space-y-3">{!editingBoundary&&<><div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={pickNew} disabled={busy} className="sc-btn-primary" onClick={()=>{setPickNew(v=>!v);setEditingRowPoint('');setDraw(false);setPickOrigin(false);setNewFormOpen(true)}}>{pickNew?'Cancelar marcação':'Marcar novo local no mapa'}</button><span role="status" className="text-xs text-zinc-300">{pickNew?'Clique no mapa para posicionar o novo local.':''}</span></div>
+     <details open={newFormOpen} onToggle={e=>setNewFormOpen(e.currentTarget.open)} className="rounded-lg border border-zinc-700 p-3"><summary className="cursor-pointer text-xs font-semibold text-zinc-200">{editingBoundary?"Editar área delimitada":"Cadastrar novo local e taxa"}</summary><div className="mt-3 space-y-3">{!editingBoundary&&<><div className="flex flex-wrap items-center gap-2"><button type="button" aria-pressed={draw} disabled={busy} className="sc-btn-primary" onClick={()=>{setDraw(v=>!v);setPickNew(false);setEditingRowPoint('');setCircuitClosed(false);setPickOrigin(false);setNewFormOpen(true);setStatus('Marque os pontos do contorno. Depois feche e salve o circuito.')}}>{draw?'Pausar marcação de pontos':'Marcar pontos'}</button><span role="status" className="text-xs text-zinc-300">{draw?'Clique no mapa para marcar os delimitadores da área.':''}</span></div>
       <label className="block text-xs text-zinc-300">Nome do local ou área<input aria-label="Nome do novo local" placeholder="Bairro, condomínio ou ponto de entrega" value={newName} disabled={busy} onChange={e=>setNewName(e.target.value)} className={field}/></label>
       <div className="grid grid-cols-2 gap-2"><label className="text-xs text-zinc-300">Taxa (R$)<input aria-label="Taxa do novo local" type="number" min="0" step=".01" placeholder="A definir" value={newFee} disabled={busy} onChange={e=>setNewFee(e.target.value)} className={field}/></label><label className="text-xs text-zinc-300">Zona<select aria-label="Zona do novo local" value={newZone} disabled={busy} onChange={e=>setNewZone(e.target.value as DeliveryZoneType)} className={field}>{Object.entries(DELIVERY_ZONES).map(([key,z])=><option key={key} value={key}>{z.label}</option>)}</select></label></div>
       <div className="grid grid-cols-2 gap-2"><label className="text-xs text-zinc-300">Latitude<input aria-label="Latitude do novo local" type="number" step="any" value={newLat} disabled={busy} onChange={e=>setNewLat(e.target.value)} className={field}/></label><label className="text-xs text-zinc-300">Longitude<input aria-label="Longitude do novo local" type="number" step="any" value={newLng} disabled={busy} onChange={e=>setNewLng(e.target.value)} className={field}/></label></div>
@@ -356,7 +358,7 @@ export default function DeliveryFeeZones(){
       {editingName===row.id&&<form className="mt-3 flex flex-wrap items-end gap-2 rounded-lg border border-zinc-700 p-2" onSubmit={e=>{e.preventDefault();void renameRegion(row)}}><label className="text-xs text-zinc-300 flex-1 min-w-[160px]">Nome do bairro ou região<input aria-label={'Novo nome de '+row.name} autoFocus required minLength={2} maxLength={120} value={nameDraft} disabled={busy} onChange={e=>setNameDraft(e.target.value)} className={field}/></label><button type="submit" aria-label="Salvar nome do bairro" disabled={busy||!canEdit||preview} className="sc-btn-ghost flex items-center gap-1 text-xs"><Check size={13}/>Salvar nome</button><button type="button" aria-label="Cancelar edição do nome" disabled={busy} className="sc-icon-btn" onClick={()=>{setEditingName('');setNameDraft('')}}><X size={14}/></button></form>}
       <button type="button" aria-label={'Localizar '+row.name+' no mapa'} onClick={()=>focus(row)} className="mt-1 text-left text-[10px] text-zinc-400 underline decoration-zinc-700">⌖ {row.lat?.toFixed(4)}, {row.lng?.toFixed(4)} · Ver no mapa</button>
       <div className="mt-2 grid grid-cols-[1fr_1fr_auto] items-end gap-2"><label className="min-w-0 text-[10px] text-zinc-400"><span className="flex items-center gap-1"><i className="inline-block h-1 w-1 rounded-full" style={{background:zone.color}}/>Zona{meta.classificationStatus==='provisional'?' · revisar':''}</span><select aria-label={'Zona de '+row.name} value={deliveryZone(row)} onChange={e=>change(row.id,{description:neighborhoodDescription(row,{zoneType:e.target.value as DeliveryZoneType,classificationStatus:'manager'})})} className={field}>{Object.entries(DELIVERY_ZONES).map(([k,z])=><option key={k} value={k}>{z.label}</option>)}</select></label><label className="min-w-0 text-[10px] text-zinc-400">Taxa (R$)<input aria-label={'Taxa de '+row.name} type="number" min="0" step=".01" placeholder="A definir" value={row.fee??''} onChange={e=>change(row.id,{fee:e.target.value===''?null:Number(e.target.value)})} className={field}/></label><button type="button" aria-label={'Salvar taxa de '+row.name} disabled={busy||!canEdit||preview||!dirty.includes(row.id)} onClick={()=>void saveRows([row])} className="sc-btn-ghost text-xs disabled:opacity-30">Salvar</button></div>
-      {!boundaries.some(b=>b.rowIds.includes(row.id))&&<button type="button" className="mt-2 sc-btn-ghost text-xs" disabled={busy||!canEdit||preview} onClick={()=>startBoundaryEdit({key:"row:"+row.id,name:row.name,rowIds:[row.id],points:[],source:"saved"})}>Definir área deste bairro</button>}
+      {!boundaries.some(b=>b.rowIds.includes(row.id))&&<button type="button" className="mt-2 sc-btn-ghost text-xs" disabled={busy||!canEdit||preview} onClick={()=>startBoundaryEdit({key:"row:"+row.id,name:row.name,rowIds:[row.id],points:[],source:"saved",role:"circuit"})}>Definir área deste bairro</button>}
       <details className="mt-2 text-[10px] text-zinc-500"><summary className="cursor-pointer">Editar ponto de referência</summary><div className="mt-2 grid grid-cols-2 gap-2"><label>Latitude<input aria-label={'Latitude de '+row.name} type="number" step="any" value={Number.isFinite(row.lat)?row.lat:''} onChange={e=>change(row.id,{lat:e.target.value===''?NaN:Number(e.target.value)})} className={field}/></label><label>Longitude<input aria-label={'Longitude de '+row.name} type="number" step="any" value={Number.isFinite(row.lng)?row.lng:''} onChange={e=>change(row.id,{lng:e.target.value===''?NaN:Number(e.target.value)})} className={field}/></label></div><p className="mt-1">Use Salvar para registrar o ajuste.</p></details>
       {row.fee===null&&<p className="mt-1 text-[10px] text-zinc-500">Valor pendente</p>}
      </article>})}</div>

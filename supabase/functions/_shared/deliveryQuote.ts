@@ -14,7 +14,7 @@ export function selectFeeReference(fees:FeeReference[],destination?:RoadPoint,na
  let candidates=fees
  if(destination){
   candidates=fees.filter(f=>Number.isFinite(Number(f.lat))&&Number.isFinite(Number(f.lng)))
-  const priority=(f:FeeReference)=>contains(destination,metadata(f.description).polygon)?0:contains(destination,metadata(f.description).zonePolygon)?1:2
+  const priority=(f:FeeReference)=>{const meta=metadata(f.description);return contains(destination,meta.polygon)?(meta.circuit||meta.boundaryRole==='circuit'?0:1):contains(destination,meta.zonePolygon)?2:3}
   candidates.sort((a,b)=>priority(a)-priority(b)||squaredDistance(destination,a)-squaredDistance(destination,b))
  }else candidates=fees.filter(f=>f.name===name)
  const row=candidates[0]
@@ -27,3 +27,4 @@ export function feeForRoadRoute(reference:FeeReference,route:RoadRoute):number{
  if(metadata(reference.description).fixedFee||metadata(reference.description).polygon?.length||metadata(reference.description).zonePolygon?.length)return Number(reference.fee)
  return route.distanceKm>3?Math.round((Number(reference.fee)+(route.distanceKm-3)*1.5)*2)/2:Number(reference.fee)
 }
+

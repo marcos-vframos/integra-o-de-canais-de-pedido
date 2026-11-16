@@ -60,3 +60,11 @@ test('new map locations distinguish pending fees from free delivery and reject i
  for(const patch of [{name:'a'},{lat:''},{lng:' '},{lat:'91'},{lng:'181'},{lat:'NaN'},{fee:'-1'},{fee:'Infinity'},{fee:'abc'},{zone:'unknown'}]) assert.throws(()=>newDeliveryLocation({...draft,...patch},[]))
  assert.throws(()=>newDeliveryLocation({...draft,name:' Condomínio São José '},[{name:'condominio sao jose'}]),/já está cadastrado/)
 })
+
+test('delivery preview prefers a saved point circuit over the surrounding total reference',()=>{
+ const outer={id:'outer',name:'Total',lat:1,lng:1,fee:5,description:JSON.stringify({polygon:[[0,0],[0,4],[4,4],[4,0]],fixedFee:true})}
+ const inner={id:'inner',name:'Interna',lat:1.9,lng:1.9,fee:9,description:JSON.stringify({polygon:[[.5,.5],[.5,2],[2,2],[2,.5]],circuit:true,fixedFee:true})}
+ assert.equal(resolveDeliveryFee(1,1,[outer,inner]).nearestName,'Interna')
+ assert.equal(resolveDeliveryFee(1,1,[outer,{...inner,fee:null}]).pending,true)
+ assert.equal(resolveDeliveryFee(.2,.2,[outer,inner]).nearestName,'Total')
+})
