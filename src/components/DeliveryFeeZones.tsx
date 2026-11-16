@@ -6,6 +6,8 @@ import {validateDeliveryCircuit,readNeighborhoodGeoJSON,zoneMeta,type Point,type
 import {DELIVERY_ZONES,DISTANCE_BANDS,DEFAULT_DELIVERY_ORIGIN,deliveryZone,distanceBand,neighborhoodDescription,normalizeNeighborhood,validCoordinates,newDeliveryLocation,type DeliveryOrigin,type DeliveryZoneType} from '@/lib/deliveryCatalog'
 import {loadRoutingCapabilities,loadRoadRoute,loadRoadMatrix,routePointKey,type RoadRoute} from '@/lib/deliveryRouting'
 import {deliveryBoundaries,neighborhoodInSelectedArea,boundaryStyle,confirmCircuitSave,boundaryDescription,movedBoundaryPoint,openBoundary,type DeliveryBoundary} from '@/lib/deliveryBoundaryEditor'
+import DeliveryLocationSearch from '@/components/DeliveryLocationSearch'
+import type {DeliverySearchResult} from '@/lib/deliveryLocationSearch'
 import {fmtBRL} from '@/lib/seeds'
 type Saved=Neighborhood&{id:string;description?:string}
 let leaflet:Promise<any>|undefined
@@ -34,6 +36,7 @@ export default function DeliveryFeeZones(){
  const [editingRowPoint,setEditingRowPoint]=useState(''),[rowPointLat,setRowPointLat]=useState(''),[rowPointLng,setRowPointLng]=useState('')
  const boundaries=deliveryBoundaries(rows,catalog,hiddenBoundaries)
  const activeBoundary=boundaries.find(b=>b.key===selectedBoundary)
+ const [searchLocation,setSearchLocation]=useState<DeliverySearchResult|null>(null)
  const routeRequest=useRef(0)
  const routeKm=(row:Saved)=>routes[routePointKey(row)]?.distanceKm??NaN
  const [newName,setNewName]=useState(''),[newLat,setNewLat]=useState(''),[newLng,setNewLng]=useState(''),[newFee,setNewFee]=useState(''),[newZone,setNewZone]=useState<DeliveryZoneType>('urban'),[pickNew,setPickNew]=useState(false),[newFormOpen,setNewFormOpen]=useState(false)
@@ -127,6 +130,22 @@ export default function DeliveryFeeZones(){
   marker.on('dragend',()=>{const point=marker.getLatLng();setRowPointLat(point.lat.toFixed(6));setRowPointLng(point.lng.toFixed(6))})
   return()=>marker.remove()
  },[open,ready,editingRowPoint,rowPointLat,rowPointLng,busy])
+ useEffect(()=>{
+  const L=(window as any).L,m=mapRef.current
+  if(!L||!m||!open||searchLocation?.lat===undefined||searchLocation.lng===undefined)return
+  const marker=L.marker([searchLocation.lat,searchLocation.lng],{bubblingMouseEvents:false,icon:L.divIcon({className:'',html:'<span style="display:block;width:24px;height:24px;border:3px solid white;border-radius:50%;background:#f59e0b;box-shadow:0 0 0 2px #18181b"></span>',iconSize:[24,24],iconAnchor:[12,12]})}).addTo(m)
+  const label=document.createElement('span');label.textContent='Resultado da pesquisa: '+searchLocation.label;marker.bindTooltip(label).openTooltip()
+  return()=>marker.remove()
+ },[searchLocation,open,ready])
+ const locateSearchResult=(result:DeliverySearchResult)=>{
+  if(result.lat===undefined||result.lng===undefined)return
+  setSearchLocation(result);setRouteLine(null);routeRequest.current++;setRouteBusy(false);mapRef.current?.setView([result.lat,result.lng],16);mapEl.current?.scrollIntoView({behavior:'smooth',block:'center'});setStatus('Resultado localizado em laranja. Confira a posição aproximada antes de cadastrar ou marcar o contorno.')
+ }
+ const useSearchResult=(result:DeliverySearchResult)=>{
+  if(result.lat===undefined||result.lng===undefined)return
+  if((points.length||newName||newLat)&&!confirm('Usar este resultado no formulário? O contorno em rascunho será descartado.'))return
+  cancelBoundaryEdit();setDraw(false);setPickNew(false);setNewName(result.street||result.neighborhood||result.label);setNewLat(String(result.lat));setNewLng(String(result.lng));setNewFee('');setNewFormOpen(true);locateSearchResult(result)
+ }
  const calculateOne=async(row:Saved,traffic=false)=>{
   const token=++routeRequest.current
   setRouteBusy(true);setRouteStatus('Calculando trajeto pelas vias…');setRouteLine(null)
@@ -139,7 +158,7 @@ export default function DeliveryFeeZones(){
   finally{if(token===routeRequest.current)setRouteBusy(false)}
  }
  const focus=(row:Saved)=>{
-  setSelected(row.id);setRouteLine(null);routeRequest.current++;setRouteBusy(false)
+  setSearchLocation(null);setSelected(row.id);setRouteLine(null);routeRequest.current++;setRouteBusy(false)
   const area=boundaries.find(b=>b.rowIds.includes(row.id))
   if(area){setSelectedBoundary(area.key);mapRef.current?.fitBounds(area.points,{padding:[30,30]});setStatus('Área de '+row.name+' destacada. Referência total em azul; delimitações por pontos em verde. Clique em Editar área para ajustar os delimitadores.')}
   else {setSelectedBoundary('');if(validCoordinates(row.lat,row.lng))mapRef.current?.setView([row.lat,row.lng],15);setStatus(row.name+': sem área delimitada cadastrada. Use Definir área deste bairro; o ponto de referência não representa seus limites.')}
@@ -319,6 +338,7 @@ export default function DeliveryFeeZones(){
     <div className="space-y-3 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto lg:overscroll-contain lg:pr-3" style={{scrollbarWidth:'auto',scrollbarGutter:'stable'}}>
      <div ref={mapEl} aria-label="Mapa de cadastro de taxas" className="delivery-fee-map h-[420px] rounded-xl bg-zinc-900" style={{cursor:pickNew||pickOrigin||draw?'crosshair':undefined}}/>
      <p className="text-xs text-zinc-400"><span className="text-blue-400">Azul: área total de referência.</span> <span className="text-green-400">Verde: delimitações por pontos salvas.</span> Vermelho: rascunho em edição. Uma referência pode conter várias delimitações.</p>
+     {searchLocation&&<button type="button" className="sc-btn-ghost text-xs" onClick={()=>setSearchLocation(null)}>Limpar resultado da pesquisa no mapa</button>}
      {activeBoundary&&<section aria-label="Ações da área selecionada" className="space-y-2 rounded-xl border border-blue-500 bg-blue-950/30 p-3"><h4 className="text-sm font-semibold text-blue-200">Área selecionada: {activeBoundary.name}</h4><p className="text-xs text-zinc-300">{activeBoundary.source==='reference'?'Limite de referência importado.':'Contorno cadastrado no sistema.'} Excluir área preserva o bairro e sua taxa.</p><div className="flex flex-wrap gap-2"><button type="button" disabled={busy||!canEdit||preview} onClick={()=>startBoundaryEdit(activeBoundary)} className="sc-btn-ghost">Editar área</button><button type="button" disabled={busy||!canEdit||preview} onClick={()=>setDeleteBoundary(activeBoundary)} className="sc-btn-ghost text-red-300">Excluir área</button><button type="button" className="sc-btn-ghost" onClick={()=>setSelectedBoundary('')}>Desmarcar área</button></div></section>}
      {editingRowPoint&&<section aria-label="Ajustar ponto de referência" className="space-y-2 rounded-xl border border-blue-500 p-3"><h4 className="text-sm text-blue-200">Ajustar ponto: {rows.find(r=>r.id===editingRowPoint)?.name}</h4><p className="text-xs text-zinc-400">Arraste o marcador azul ou ajuste as coordenadas. A alteração será gravada ao salvar.</p><div className="grid grid-cols-2 gap-2"><label className="text-xs">Latitude<input aria-label="Latitude do ponto de referência selecionado" className={field} value={rowPointLat} onChange={e=>setRowPointLat(e.target.value)}/></label><label className="text-xs">Longitude<input aria-label="Longitude do ponto de referência selecionado" className={field} value={rowPointLng} onChange={e=>setRowPointLng(e.target.value)}/></label></div><div className="flex flex-wrap gap-2"><button type="button" disabled={busy||!canEdit||preview} className="sc-btn-primary" onClick={()=>void saveReferencePoint()}>Salvar ajuste do ponto</button><button type="button" disabled={busy} className="sc-btn-ghost" onClick={()=>setEditingRowPoint('')}>Cancelar ajuste</button></div></section>}
      <details open={newFormOpen} onToggle={e=>setNewFormOpen(e.currentTarget.open)} className="rounded-lg border border-zinc-700 p-3"><summary className="cursor-pointer text-xs font-semibold text-zinc-200">{editingBoundary?"Editar área delimitada":"Cadastrar novo local e taxa"}</summary><div className="mt-3 space-y-3">{!editingBoundary&&<>
@@ -349,7 +369,7 @@ export default function DeliveryFeeZones(){
 
      <details className="text-[10px] text-zinc-500"><summary className="cursor-pointer">Fontes e revisão do cadastro</summary><p className="mt-2">130 pontos transcritos do PDF fornecido. Os nomes e coordenadas são referências do documento, sem certificação cadastral. Limites urbanos: GeoPixel/ForestGIS (42 bairros maiores). A classificação operacional combina referências municipais e CATI; marcações provisórias devem ser revisadas pelo gestor. Distrito pode conter áreas urbanas e rurais.</p><a href="https://pindamonhangaba.geopixel.com.br/geopixelcidades/login.html" target="_blank" rel="noopener noreferrer" className="mr-3 underline">Mapa municipal</a><a href="https://www.cati.sp.gov.br/portal/projetos-e-programas/conselho-municipal-de-desenvolvimento-rural?cod=422" target="_blank" rel="noopener noreferrer" className="underline">Referências rurais CATI</a></details>
     </div>
-    <div className="space-y-3"><input aria-label="Buscar bairro no cadastro de taxas" placeholder="Buscar bairro…" value={query} onChange={e=>setQuery(e.target.value)} className={field}/><div className="grid grid-cols-2 gap-2"><select aria-label="Filtrar por zona" value={typeFilter} onChange={e=>{setTypeFilter(e.target.value);setAreaOnly(false);if(e.target.value==='selected-area'){setQuery('');setDistanceFilter('all');if(!selectedAreaPoints.length)setStatus('Selecione uma área no mapa ou feche um circuito para listar os bairros abrangidos.')}}} className={field}><option value="all">Todas as zonas</option><option value="selected-area">Área selecionada</option>{Object.entries(DELIVERY_ZONES).map(([k,z])=><option key={k} value={k}>{z.label}</option>)}</select><select aria-label="Filtrar por distância" value={distanceFilter} onChange={e=>setDistanceFilter(e.target.value)} className={field}><option value="all">Todas as distâncias</option>{DISTANCE_BANDS.map(b=>distanceBand(b.max).label).concat('Acima de 21 km','Trajeto não calculado').map(label=><option key={label}>{label}</option>)}</select></div>
+    <div className="space-y-3"><DeliveryLocationSearch query={query} onQueryChange={setQuery} onLocate={locateSearchResult} onUse={useSearchResult}/><div className="grid grid-cols-2 gap-2"><select aria-label="Filtrar por zona" value={typeFilter} onChange={e=>{setTypeFilter(e.target.value);setAreaOnly(false);if(e.target.value==='selected-area'){setQuery('');setDistanceFilter('all');if(!selectedAreaPoints.length)setStatus('Selecione uma área no mapa ou feche um circuito para listar os bairros abrangidos.')}}} className={field}><option value="all">Todas as zonas</option><option value="selected-area">Área selecionada</option>{Object.entries(DELIVERY_ZONES).map(([k,z])=><option key={k} value={k}>{z.label}</option>)}</select><select aria-label="Filtrar por distância" value={distanceFilter} onChange={e=>setDistanceFilter(e.target.value)} className={field}><option value="all">Todas as distâncias</option>{DISTANCE_BANDS.map(b=>distanceBand(b.max).label).concat('Acima de 21 km','Trajeto não calculado').map(label=><option key={label}>{label}</option>)}</select></div>
      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400"><span>{filtered.length} localidades{filterSelectedArea?' na área selecionada':''}</span>{filterSelectedArea&&<button type="button" onClick={()=>{setAreaOnly(false);setTypeFilter('all');setQuery('');setDistanceFilter('all')}} className="underline">Mostrar todas</button>}<button type="button" disabled={busy||!canEdit||preview||!dirty.length} onClick={()=>void saveRows(rows.filter(r=>dirty.includes(r.id)))} className="sc-btn-primary">Salvar alterações ({dirty.length})</button></div>
      {filterSelectedArea&&<p className="text-xs text-blue-200">{selectedAreaPoints.length?`Área: ${activeBoundary?.name||editingBoundary?.name||newName||'Circuito em rascunho'}. Inclui bairros contidos ou parcialmente abrangidos. Sem limite conhecido, usa o ponto de referência.`:'Selecione um contorno no mapa ou feche um circuito. Nenhuma área selecionada.'}</p>}
      <p role="status" className="text-xs text-zinc-300">{status}</p>
