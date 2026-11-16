@@ -8,6 +8,8 @@ Os campos de latitude/longitude do cadastro novo foram retirados. CEP, rua, ende
 
 Desfazer último ponto, Limpar circuito e Cancelar cadastro ficam lado a lado. Marcar próxima área, Listar bairros abrangidos e Consultar trânsito da rota selecionada ficam em outro grupo, também lado a lado. A disponibilidade do trânsito continua dependendo da integração e da autenticação; a mudança de posição não ativa um provedor.
 
+O bloco explicativo “Marcar pontos e fechar circuito de taxa”, a contagem de pontos e a caixa de status duplicada foram removidos. O editor contextual de um ponto selecionado e os grupos de botões permanecem; mensagens de gravação ou erro aparecem junto à barra principal.
+
 ## Áreas e pontos
 
 O GPS de cada bairro enquadra seu limite no mapa. Limites importados são associados por nome normalizado exato, sem inventar contornos para bairros próximos. Sem limite conhecido, o sistema informa a ausência e oferece Definir área deste bairro. Clique em um contorno para Editar área ou Excluir área. A exclusão do contorno preserva bairro, taxa, ponto de referência e pedidos; a confirmação explica que as demais regras de entrega voltam a selecionar a taxa.
