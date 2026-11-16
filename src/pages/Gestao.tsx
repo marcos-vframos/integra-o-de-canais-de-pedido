@@ -1348,6 +1348,7 @@ export default function Gestao() {
 
         {currentTab === 'pedido' && (
           <TabPedido
+            onDeleteOrder={handleDeleteOrder}
             delivery={counterDelivery}
             onDeliveryChange={setCounterDelivery}
             orders={orders}

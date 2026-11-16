@@ -14,6 +14,7 @@ interface TabPedidoProps {
   delivery:CounterDelivery
   onDeliveryChange:(value:CounterDelivery)=>void
   orders:OrderRecord[]
+  onDeleteOrder:(orderId:string)=>Promise<void>
   onOrderUpdated:(order:OrderRecord)=>void
   onPrintOrderTicket:(order:OrderRecord)=>void
   menu: MenuItem[]
@@ -40,7 +41,7 @@ interface TabPedidoProps {
 }
 
 export const TabPedido: React.FC<TabPedidoProps> = ({
-  orders,onOrderUpdated,onPrintOrderTicket,delivery,onDeliveryChange,
+  orders,onOrderUpdated,onDeleteOrder,onPrintOrderTicket,delivery,onDeliveryChange,
   menu,
   cart,
   ticketCounter,
@@ -430,7 +431,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         >
           <Printer size={14} /> Imprimir comanda
         </button>
-      </div></div><OrderSequence orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket} onDispatch={order=>setDispatchTarget({order,key:Date.now()})}/>{dispatchTarget&&<TabPedidosOnline key={dispatchTarget.key} orders={orders} dispatchOrder={dispatchTarget.order} onPrintOrderTicket={onPrintOrderTicket} onOrderUpdated={order=>{if(order)onOrderUpdated(order)}}/>}</div>
+      </div></div><OrderSequence onDelete={onDeleteOrder} orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket} onDispatch={order=>setDispatchTarget({order,key:Date.now()})}/>{dispatchTarget&&<TabPedidosOnline key={dispatchTarget.key} orders={orders} dispatchOrder={dispatchTarget.order} onPrintOrderTicket={onPrintOrderTicket} onOrderUpdated={order=>{if(order)onOrderUpdated(order)}}/>}</div>
     </div>
   )
 }
