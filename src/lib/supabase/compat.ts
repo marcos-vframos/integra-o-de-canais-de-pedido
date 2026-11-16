@@ -99,7 +99,7 @@ const fieldAliases:Record<string,Record<string,string>>={
     invoiceRequested:'invoice_requested',invoiceDocument:'invoice_document',invoiceStatus:'invoice_status',
   },
   customers:{birthDate:'birth_date',crmProfile:'crm_profile',lastOrderAt:'last_order_at',totalOrders:'total_orders',totalSpent:'total_spent',favoriteItems:'favorite_items'},
-  motoboys:{feePerDelivery:'fee_per_delivery',dailyRate:'daily_rate'},
+  motoboys:{feePerDelivery:'fee_per_delivery',dailyRate:'daily_rate',whatsappPhone:'whatsapp_phone',whatsappDispatch:'whatsapp_dispatch'},
   delivery_fees:{areaGeojson:'area_geojson'},
   campaigns:{voucherCode:'voucher_code',
     customerId:'customer_id',customerPhone:'customer_phone',customerName:'customer_name',
@@ -472,3 +472,4 @@ export async function analyticsConnectionRequest(
   body:JSON.stringify({tenantId,action,...data}),
  },true)
 }
+

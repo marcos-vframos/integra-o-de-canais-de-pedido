@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { Bike, Plus, Trash2, Clock, Pencil } from 'lucide-react'
 import pb from '@/lib/pocketbase/client'
+import { customerPortalRequest } from '@/lib/customerPortal'
 import useRealtime from '@/hooks/use-realtime'
 import type { OrderRecord } from '@/types/loyolas'
 import { fmtBRL, padTicket } from '@/lib/seeds'
@@ -22,6 +23,8 @@ export interface MotoboyItem {
   id: string
   name: string
   phone: string
+  whatsappPhone?: string
+  whatsappDispatch?: boolean
   plate?: string
   active: boolean
   dailyRate?: number
@@ -53,6 +56,10 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
     [plate, setPlate] = useState(''),
     [daily, setDaily] = useState('0'),
     [saving, setSaving] = useState(false)
+  const [whatsappPhone, setWhatsappPhone] = useState('')
+  const [whatsappDispatch, setWhatsappDispatch] = useState(false)
+  const [whatsappReady, setWhatsappReady] = useState(false)
+  useEffect(() => { void customerPortalRequest('status').then(s => setWhatsappReady(s.courierReady === true)).catch(() => setWhatsappReady(false)) }, [])
   const [historyOpen, setHistoryOpen] = useState(false),
     [courierId, setCourierId] = useState(''),
     [period, setPeriod] = useState<DeliveryPeriod>('day'),
@@ -81,6 +88,8 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
     setEditing(mb)
     setName(mb?.name || '')
     setPhone(mb?.phone || '')
+    setWhatsappPhone(mb?.whatsappPhone || '')
+    setWhatsappDispatch(mb?.whatsappDispatch === true)
     setPlate(mb?.plate || '')
     setDaily(String(money(mb?.dailyRate)))
     setError('')
@@ -89,6 +98,12 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
   const save = async (e: React.FormEvent) => {
     e.preventDefault()
     const value = Number(daily.replace(',', '.'))
+    const digits = whatsappPhone.replace(/\D/g, '')
+    const normalizedWhatsApp = [10, 11].includes(digits.length) ? '55' + digits : digits
+    if ((digits && !/^55[1-9][0-9]{9,10}$/.test(normalizedWhatsApp)) || (whatsappDispatch && !digits)) {
+      setError('Informe o WhatsApp do motoboy com DDD para ativar os avisos.')
+      return
+    }
     if (!name.trim() || !daily.trim() || !Number.isFinite(value) || value < 0) {
       setError('Informe nome e uma diária válida, inclusive zero quando combinado.')
       return
@@ -99,13 +114,15 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
       const payload = {
         name: name.trim(),
         phone: phone.trim(),
+        whatsappPhone: normalizedWhatsApp,
+        whatsappDispatch,
         plate: plate.trim(),
         dailyRate: Math.round(value * 100) / 100,
       }
       if (editing) await pb.collection('motoboys').update(editing.id, payload)
       else await pb.collection('motoboys').create({ ...payload, active: true })
       setFormOpen(false)
-      setMessage('Cadastro salvo. A diária é fixa e separada das taxas de cada entrega.')
+      setMessage(whatsappDispatch ? (whatsappReady ? 'Cadastro salvo. Avisos de despacho ativados para este motoboy.' : 'Cadastro salvo. Avisos habilitados no perfil; aguardando conexão da loja e modelo aprovado na Meta.') : 'Cadastro salvo. Avisos de despacho desativados para este motoboy.')
       await load()
     } catch (e: any) {
       setError(e.message || 'Não foi possível salvar.')
@@ -236,6 +253,8 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
                   <p className="mt-1 text-xs text-zinc-400">
                     {[mb.phone, mb.plate].filter(Boolean).join(' · ')}
                   </p>
+                  <p className="mt-1 text-xs text-zinc-400">WhatsApp: {mb.whatsappPhone || 'Não cadastrado'}</p>
+                  <p className="mt-1 text-xs text-zinc-400">{!mb.whatsappDispatch ? 'Avisos de despacho desativados' : !mb.active ? 'Avisos pausados: motoboy inativo' : whatsappReady ? 'Avisos de despacho ativados' : 'Avisos habilitados; aguardando conexão da loja'}</p>
                 </div>
                 <div className="flex gap-1">
                   <button
@@ -556,13 +575,24 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
               />
             </label>
             <label className="block text-xs">
-              WhatsApp / Fone
+              Telefone de contato
               <input
                 className={fieldClass + ' mt-1'}
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
             </label>
+            <label className="block text-xs">
+              WhatsApp para receber despachos (com DDD)
+              <input type="tel" autoComplete="tel" className={fieldClass + ' mt-1'} value={whatsappPhone} onChange={e => setWhatsappPhone(e.target.value)} placeholder="(12) 99999-9999" required={whatsappDispatch} />
+            </label>
+            <div className="rounded-lg border border-zinc-700 p-3 space-y-2">
+              <button type="button" role="switch" aria-checked={whatsappDispatch} onClick={() => setWhatsappDispatch(v => !v)} className="sc-btn-ghost w-full text-left">
+                {whatsappDispatch ? 'Desativar avisos de despacho' : 'Ativar avisos de despacho'}
+              </button>
+              <p className="text-xs text-zinc-400">{whatsappDispatch ? 'Ativado neste perfil. Salve para confirmar.' : 'Desativado neste perfil.'} Ao despachar, o motoboy recebe os dados da entrega no WhatsApp cadastrado.</p>
+              {!whatsappReady && <p className="text-xs text-amber-300">Envio real aguardando conexão da loja e modelo de despacho aprovado. Configure em Configurações → WhatsApp.</p>}
+            </div>
             <label className="block text-xs">
               Placa da moto
               <input
@@ -603,3 +633,4 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
   )
 }
 export default TabMotoboys
+

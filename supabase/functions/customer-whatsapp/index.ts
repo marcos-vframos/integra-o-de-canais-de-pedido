@@ -57,7 +57,7 @@ Deno.serve(async(req:Request)=>{
    if(action==='adminStatus')return reply(200,await rpc('admin_status',{},'',user.id))
    const old=await rpc('webhook_config')
    const cfg:any={...old}
-   for(const field of ['accessToken','appSecret','phoneNumberId','wabaId','apiVersion','otpTemplate','orderTemplate','birthdayTemplate'])if(typeof data[field]==='string'&&data[field].trim())cfg[field]=data[field].trim()
+   for(const field of ['accessToken','appSecret','phoneNumberId','wabaId','apiVersion','otpTemplate','orderTemplate','birthdayTemplate','courierTemplate'])if(typeof data[field]==='string'&&data[field].trim())cfg[field]=data[field].trim()
    cfg.verifyToken=old.verifyToken||random();cfg.language='pt_BR'
    if(data.enabled===true){
     if(!validConnection(cfg)||!cfg.appSecret||!/^\d+$/.test(cfg.wabaId||''))throw Error('Preencha as credenciais e os três modelos aprovados.')
@@ -66,7 +66,7 @@ Deno.serve(async(req:Request)=>{
     if(!number.ok)throw Error('A Meta não confirmou o número e o token informados.')
     const templates=await fetch(`https://graph.facebook.com/${cfg.apiVersion}/${cfg.wabaId}/message_templates?fields=name,status,category,language&limit=100`,options)
     const list=await templates.json()
-    for(const [field,category] of [['otpTemplate','AUTHENTICATION'],['orderTemplate','UTILITY'],['birthdayTemplate','MARKETING']])if(!templates.ok||!list.data?.some((t:any)=>t.name===cfg[field]&&t.language==='pt_BR'&&t.status==='APPROVED'&&t.category===category))throw Error('Modelo não aprovado em pt_BR: '+cfg[field])
+    for(const [field,category] of [['otpTemplate','AUTHENTICATION'],['orderTemplate','UTILITY'],['birthdayTemplate','MARKETING'],...(cfg.courierTemplate?[['courierTemplate','UTILITY']]:[])])if(!templates.ok||!list.data?.some((t:any)=>t.name===cfg[field]&&t.language==='pt_BR'&&t.status==='APPROVED'&&t.category===category))throw Error('Modelo não aprovado em pt_BR: '+cfg[field])
    }
    return reply(200,await rpc('configure',{...cfg,enabled:data.enabled===true},'',user.id))
   }
@@ -94,3 +94,4 @@ Deno.serve(async(req:Request)=>{
   return reply(422,{error:safe})
  }
 })
+
