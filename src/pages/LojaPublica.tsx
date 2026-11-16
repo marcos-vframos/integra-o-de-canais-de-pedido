@@ -127,7 +127,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   const [deliveryLng, setDeliveryLng] = useState<number>(-45.474)
   const [locatingUser, setLocatingUser] = useState(false)
 
-  const addressKey=JSON.stringify([customerAddress.trim(),customerCep])
+  const addressKey=JSON.stringify([customerAddress.trim(),customerCep,customerHouseNumber.trim()])
   const addressSignature=JSON.stringify([addressKey,customerHouseNumber.trim(),customerReference.trim(),deliveryLat,deliveryLng])
   const signatureRef=useRef(addressSignature);signatureRef.current=addressSignature
   const [confirmedAddress,setConfirmedAddress]=useState('')
