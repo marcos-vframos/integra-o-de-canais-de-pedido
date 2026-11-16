@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary,boundaryStyle,confirmCircuitSave} from '../src/lib/deliveryBoundaryEditor.ts'
+import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary,boundaryStyle,confirmCircuitSave,neighborhoodInSelectedArea} from '../src/lib/deliveryBoundaryEditor.ts'
 import {validateDeliveryCircuit} from '../src/lib/deliveryAreas.ts'
 import {selectFeeReference} from '../supabase/functions/_shared/deliveryQuote.ts'
 const ring=[[-22.93,-45.48],[-22.92,-45.48],[-22.92,-45.47],[-22.93,-45.47]]
@@ -61,4 +61,16 @@ test('saved area confirmation accepts Postgres numeric strings and JSONB text wr
  assert.throws(()=>confirmCircuitSave([{...wire,fee:'5.00'}],draft),/não confirmou/)
  assert.throws(()=>confirmCircuitSave([{...wire,description:JSON.stringify({polygon:ring.slice(0,3)})}],draft),/não confirmou/)
  assert.throws(()=>confirmCircuitSave([],draft),/não confirmou/)
+})
+
+test('selected-area filter covers contained and crossing neighborhoods and reference points',()=>{
+ const area=[[0,0],[0,4],[4,4],[4,0]],base={id:'x',name:'Bairro',fee:null,lat:20,lng:20}
+ assert.equal(neighborhoodInSelectedArea({...base,description:JSON.stringify({polygon:[[1,1],[1,2],[2,2],[2,1]]})},[],area),true)
+ assert.equal(neighborhoodInSelectedArea({...base,description:JSON.stringify({polygon:[[3,3],[3,5],[5,5],[5,3]]})},[],area),true)
+ assert.equal(neighborhoodInSelectedArea({...base,description:JSON.stringify({polygon:[[5,5],[5,6],[6,6],[6,5]]})},[],area),false)
+ assert.equal(neighborhoodInSelectedArea({...base,lat:1,lng:1},[],area),true)
+ assert.equal(neighborhoodInSelectedArea({...base,lat:0,lng:1},[],area),true)
+ assert.equal(neighborhoodInSelectedArea(base,[],area),false)
+ assert.equal(neighborhoodInSelectedArea(base,[{...base,polygon:[[1,1],[1,2],[2,2],[2,1]]}],area),true)
+ assert.equal(neighborhoodInSelectedArea(base,[],[]),false)
 })

@@ -1,4 +1,4 @@
-import {zoneMeta,type Point,type Neighborhood} from './deliveryAreas.ts'
+import {zoneMeta,pointInPolygon,polygonsOverlap,type Point,type Neighborhood} from './deliveryAreas.ts'
 const normalizeNeighborhood=(name:string)=>name.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
 export type BoundaryRow=Neighborhood&{id:string;description?:string}
 export type DeliveryBoundary={key:string;name:string;rowIds:string[];points:Point[];source:'saved'|'reference';role?:'reference'|'circuit'}
@@ -50,4 +50,14 @@ export function confirmCircuitSave(result:unknown,draft:{name:string;fee:number;
  const raw=list[0],polygon=(raw?.description&&typeof raw.description==='object'?raw.description:zoneMeta(raw?.description)).polygon
  if(list.length!==1||!raw?.id||raw.name!==draft.name||raw.fee===null||!Number.isFinite(Number(raw.fee))||Math.round(Number(raw.fee)*100)!==Math.round(draft.fee*100)||!Array.isArray(polygon)||polygon.length!==draft.points.length||polygon.some((p:unknown,i:number)=>!Array.isArray(p)||p.length!==2||!p.every((v:unknown,j:number)=>Number.isFinite(Number(v))&&Math.abs(Number(v)-draft.points[i][j])<1e-10)))throw Error('O banco não confirmou o circuito e sua taxa. O desenho foi mantido para conferência.')
  return {...raw,fee:Number(raw.fee),lat:Number(raw.lat),lng:Number(raw.lng),description:typeof raw.description==='string'?raw.description:JSON.stringify(raw.description)}
+}
+
+export function neighborhoodInSelectedArea(row:BoundaryRow,catalog:Neighborhood[],area:Point[]):boolean{
+ if(area.length<3)return false
+ const meta=zoneMeta(row.description)
+ const outlines=Array.isArray(meta.polygon)&&meta.polygon.length>=3?[meta.polygon]:Array.isArray(meta.zonePolygon)&&meta.zonePolygon.length>=3?[meta.zonePolygon]:meta.boundaryHidden?[]:catalog.filter(c=>normalizeNeighborhood(c.name)===normalizeNeighborhood(row.name)&&c.polygon?.length>=3).map(c=>c.polygon!)
+ const onEdge=(p:Point,ring:Point[])=>ring.some((a,i)=>{const b=ring[(i+1)%ring.length];return Math.abs((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]))<1e-12&&p[0]>=Math.min(a[0],b[0])-1e-12&&p[0]<=Math.max(a[0],b[0])+1e-12&&p[1]>=Math.min(a[1],b[1])-1e-12&&p[1]<=Math.max(a[1],b[1])+1e-12})
+ if(outlines.length)return outlines.some(poly=>polygonsOverlap(area,poly)||poly.some(p=>onEdge(p,area))||area.some(p=>onEdge(p,poly)))
+ const point:Point=[Number(row.lat),Number(row.lng)]
+ return pointInPolygon(point,area)||onEdge(point,area)
 }

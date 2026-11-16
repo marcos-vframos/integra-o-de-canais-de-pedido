@@ -25,3 +25,9 @@ Os quatro botões Marcar pontos, Salvar área e taxa, Fechar e salvar circuito e
 A confirmação da resposta aceita valores numéricos de Postgres serializados como texto e descrição JSONB encapsulada como texto. A taxa continua sendo conferida em centavos e todos os delimitadores são comparados; respostas divergentes preservam o rascunho e exibem erro. Depois de confirmado, o circuito salvo é selecionado em verde e os pontos vermelhos são removidos. Um circuito existente pode ter contorno e taxa atualizados mediante confirmação explícita na interface, preservando seu ID e ponto de referência. Um bairro existente que ainda não é circuito continua direcionado ao fluxo de editar/definir área, para não sobrescrever silenciosamente sua referência.
 
 O teste da interface isolada foi repetido com a resposta de gravação contendo taxa e coordenadas como texto e descrição encapsulada; confirmou duas áreas consecutivas verdes, atualização sem duplicação e manutenção do rascunho inválido. Nenhuma área operacional foi alterada nesse teste.
+
+## Filtro Área selecionada
+
+O seletor de zonas inclui Área selecionada. Nessa opção, a lista mostra localidades cadastradas contidas ou parcialmente abrangidas pelo contorno escolhido, sem limitar a uma zona urbana/rural/central/distrito. A busca e a faixa de distância são limpas ao ativar a opção. Selecionar outro contorno atualiza a lista. Sem contorno selecionado ou rascunho fechado, a lista fica vazia e solicita a seleção, em vez de mostrar bairros de uma área anterior.
+
+A interseção usa o limite cadastrado ou importado do bairro; sem limite conhecido, usa o ponto de referência, com ressalva visível. Mostrar todas restaura a listagem. O botão Listar bairros abrangidos também ativa esse filtro para o circuito fechado em rascunho. Testados: inclusão total, cruzamento parcial, exclusão de bairro externo, ponto interno/na borda, referência importada e remoção de filtros anteriores na interface isolada.
