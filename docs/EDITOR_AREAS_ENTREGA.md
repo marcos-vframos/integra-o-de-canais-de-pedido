@@ -17,3 +17,11 @@ Rollback: commit anterior 0e55049bc75ea8d1f201297e671c5f78ef2a1f61, preservado n
 ## Referência total e delimitações internas
 
 Marcar novo local no mapa foi substituído por Marcar pontos. Referências totais usam azul, rascunhos por pontos usam vermelho e delimitações por pontos gravadas usam verde. A seleção preserva essas cores e destaca a espessura da linha. Referências, delimitações salvas e rascunhos usam camadas separadas, nessa ordem, para que o contorno azul não esconda nem intercepte os contornos internos. O foco do SVG não desenha um retângulo preto; a indicação de foco usa a própria linha. Várias delimitações verdes podem existir dentro da referência azul. A taxa de um circuito por pontos contendo o destino prevalece sobre a taxa da referência geral, tanto na prévia quanto no cálculo e na confirmação do pedido. Taxa pendente dentro do circuito continua bloqueando o envio, sem usar silenciosamente o valor da referência externa.
+
+## Confirmação da gravação e barra de ações
+
+Os quatro botões Marcar pontos, Salvar área e taxa, Fechar e salvar circuito e Calcular trajetos dos bairros ficam juntos, com quatro colunas em telas maiores e duas em telas pequenas. A largura total global dos botões primários é substituída apenas nessa barra.
+
+A confirmação da resposta aceita valores numéricos de Postgres serializados como texto e descrição JSONB encapsulada como texto. A taxa continua sendo conferida em centavos e todos os delimitadores são comparados; respostas divergentes preservam o rascunho e exibem erro. Depois de confirmado, o circuito salvo é selecionado em verde e os pontos vermelhos são removidos. Um circuito existente pode ter contorno e taxa atualizados mediante confirmação explícita na interface, preservando seu ID e ponto de referência. Um bairro existente que ainda não é circuito continua direcionado ao fluxo de editar/definir área, para não sobrescrever silenciosamente sua referência.
+
+O teste da interface isolada foi repetido com a resposta de gravação contendo taxa e coordenadas como texto e descrição encapsulada; confirmou duas áreas consecutivas verdes, atualização sem duplicação e manutenção do rascunho inválido. Nenhuma área operacional foi alterada nesse teste.

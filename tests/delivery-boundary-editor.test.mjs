@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary,boundaryStyle} from '../src/lib/deliveryBoundaryEditor.ts'
+import {deliveryBoundaries,boundaryDescription,movedBoundaryPoint,openBoundary,boundaryStyle,confirmCircuitSave} from '../src/lib/deliveryBoundaryEditor.ts'
 import {validateDeliveryCircuit} from '../src/lib/deliveryAreas.ts'
 import {selectFeeReference} from '../supabase/functions/_shared/deliveryQuote.ts'
 const ring=[[-22.93,-45.48],[-22.92,-45.48],[-22.92,-45.47],[-22.93,-45.47]]
@@ -50,4 +50,15 @@ test('selected total reference stays underneath saved green subdivisions',()=>{
  assert.equal(reference.color,'#3b82f6');assert.equal(reference.pane,'deliveryReference')
  assert.equal(circuit.color,'#16a34a');assert.equal(circuit.pane,'deliverySaved');assert.equal(selected.color,circuit.color)
  assert.ok(circuit.fillOpacity>reference.fillOpacity)
+})
+
+test('saved area confirmation accepts Postgres numeric strings and JSONB text wrappers',()=>{
+ const draft={name:'Circuito teste',fee:4,points:ring}
+ const wire={id:'saved',name:draft.name,fee:'4.00',lat:'-22.925',lng:'-45.475',description:JSON.stringify(JSON.stringify({polygon:ring,circuit:true}))}
+ const result=confirmCircuitSave([wire],draft)
+ assert.equal(result.fee,4);assert.equal(result.lat,-22.925);assert.equal(deliveryBoundaries([result],[])[0].role,'circuit')
+ assert.equal(confirmCircuitSave([{...wire,description:{polygon:ring,circuit:true}}],draft).fee,4)
+ assert.throws(()=>confirmCircuitSave([{...wire,fee:'5.00'}],draft),/não confirmou/)
+ assert.throws(()=>confirmCircuitSave([{...wire,description:JSON.stringify({polygon:ring.slice(0,3)})}],draft),/não confirmou/)
+ assert.throws(()=>confirmCircuitSave([],draft),/não confirmou/)
 })

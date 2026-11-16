@@ -43,3 +43,11 @@ export function movedBoundaryPoint(points:Point[],index:number,next:Point):Point
 }
 
 export function boundaryStyle(area:DeliveryBoundary,selected=false){return area.role==='circuit'?{pane:'deliverySaved',color:'#16a34a',fillColor:'#22c55e',weight:selected?5:3,fillOpacity:selected?.22:.14}:{pane:'deliveryReference',color:'#3b82f6',fillColor:'#3b82f6',weight:selected?3:2,fillOpacity:selected?.07:.035}}
+
+/** Postgres numeric values may arrive as strings; JSONB may wrap description text. */
+export function confirmCircuitSave(result:unknown,draft:{name:string;fee:number;points:Point[]}):BoundaryRow{
+ const list=Array.isArray(result)?result:[]
+ const raw=list[0],polygon=(raw?.description&&typeof raw.description==='object'?raw.description:zoneMeta(raw?.description)).polygon
+ if(list.length!==1||!raw?.id||raw.name!==draft.name||raw.fee===null||!Number.isFinite(Number(raw.fee))||Math.round(Number(raw.fee)*100)!==Math.round(draft.fee*100)||!Array.isArray(polygon)||polygon.length!==draft.points.length||polygon.some((p:unknown,i:number)=>!Array.isArray(p)||p.length!==2||!p.every((v:unknown,j:number)=>Number.isFinite(Number(v))&&Math.abs(Number(v)-draft.points[i][j])<1e-10)))throw Error('O banco não confirmou o circuito e sua taxa. O desenho foi mantido para conferência.')
+ return {...raw,fee:Number(raw.fee),lat:Number(raw.lat),lng:Number(raw.lng),description:typeof raw.description==='string'?raw.description:JSON.stringify(raw.description)}
+}
