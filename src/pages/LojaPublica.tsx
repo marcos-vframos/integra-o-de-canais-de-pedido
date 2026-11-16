@@ -1,3 +1,4 @@
+import {searchDeliveryLocations} from '@/lib/deliveryLocationSearch'
 import {DeliveryAddressFields} from '@/components/DeliveryAddressFields'
 import {WhatsAppOrderFollow} from '@/components/WhatsAppOrderFollow'
 import {getCustomerToken,rememberTrackedOrder} from '@/lib/customerPortal'
@@ -30,7 +31,6 @@ import {
 import { OrderReceiptModal } from '@/components/OrderReceiptModal'
 import { generatePixPayload } from '@/lib/pix'
 import {loadDeliveryQuote,type RoadRoute} from '@/lib/deliveryRouting'
-import { DeliveryFeeItem } from '@/lib/geoDistance'
 import { breadKind, accumulateDeductions, addonUnitTotal, breadSurcharge, hasBread, breadName, extraUnitPrice, type BreadChoice } from '@/lib/orderCustomization'
 
 export interface CustomerCartLine {
@@ -117,10 +117,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   const [pixCopied, setPixCopied] = useState(false)
 
   // Entrega com mapa e taxas
-  const [deliveryFees, setDeliveryFees] = useState<DeliveryFeeItem[]>([])
   const [selectedFeeNeighborhood, setSelectedFeeNeighborhood] = useState<string>('')
   const [deliveryFeeValue, setDeliveryFeeValue] = useState<number>(0)
-  const [deliveryFeePending, setDeliveryFeePending] = useState('')
+  const [deliveryFeePending, setDeliveryFeePending] = useState('Confirme o endereço para calcular a taxa.')
   const [deliveryRoute,setDeliveryRoute]=useState<RoadRoute|null>(null)
   const [quotingRoute,setQuotingRoute]=useState(false)
   const [useMapLocation, setUseMapLocation] = useState(false)
@@ -128,18 +127,44 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   const [deliveryLng, setDeliveryLng] = useState<number>(-45.474)
   const [locatingUser, setLocatingUser] = useState(false)
 
+  const addressKey=JSON.stringify([customerAddress.trim(),customerCep])
+  const addressSignature=JSON.stringify([addressKey,customerHouseNumber.trim(),customerReference.trim(),deliveryLat,deliveryLng])
+  const signatureRef=useRef(addressSignature);signatureRef.current=addressSignature
+  const [confirmedAddress,setConfirmedAddress]=useState('')
+  const [quoteRevision,setQuoteRevision]=useState(0)
+  const [manualPoint,setManualPoint]=useState<{key:string;lat:number;lng:number}|null>(null)
+  const [confirmingAddress,setConfirmingAddress]=useState(false)
+  const addressConfirmed=confirmedAddress===addressSignature
+  const confirmationRequest=useRef(0)
+  const confirmDeliveryAddress=async()=>{
+    if(!customerAddress.trim()||!customerHouseNumber.trim()){setDeliveryFeePending('Preencha a rua, o bairro, a cidade e o número.');return}
+    const signature=addressSignature,request=++confirmationRequest.current
+    setConfirmingAddress(true);setDeliveryFeePending('Localizando endereço…')
+    try{
+      let point=manualPoint?.key===addressKey?manualPoint:null
+      if(!point){
+        const results=await searchDeliveryLocations('address',customerAddress+', '+customerHouseNumber)
+        const result=results.find(r=>r.lat!==undefined&&r.lng!==undefined)
+        if(!result)throw Error('Endereço não localizado. Escolha o ponto no mapa e confirme novamente.')
+        point={key:addressKey,lat:result.lat!,lng:result.lng!}
+      }
+      if(signatureRef.current!==signature||request!==confirmationRequest.current)return
+      setDeliveryLat(point.lat);setDeliveryLng(point.lng);setManualPoint(point);setUseMapLocation(true)
+      setQuoteRevision(v=>v+1)
+      setConfirmedAddress(JSON.stringify([addressKey,customerHouseNumber.trim(),customerReference.trim(),point.lat,point.lng]))
+    }catch(error:any){if(signatureRef.current===signature){setDeliveryFeePending(error.message);setUseMapLocation(true)}}
+    finally{if(request===confirmationRequest.current)setConfirmingAddress(false)}
+  }
   useEffect(()=>{
-    if(deliveryType!=='entrega'){setDeliveryRoute(null);setQuotingRoute(false);return}
+    if(deliveryType!=='entrega'||!addressConfirmed){setDeliveryRoute(null);setDeliveryFeeValue(0);setSelectedFeeNeighborhood('');setQuotingRoute(false);setDeliveryFeePending('Confirme o endereço para calcular a taxa.');return}
     let alive=true
     setQuotingRoute(true);setDeliveryRoute(null);setDeliveryFeePending('Calculando trajeto viário e frete…')
-    const timer=setTimeout(()=>{
-      loadDeliveryQuote({lat:deliveryLat,lng:deliveryLng}).then(quote=>{
-        if(!alive)return
-        setDeliveryRoute(quote.route);setDeliveryFeeValue(quote.fee);setSelectedFeeNeighborhood(quote.nearestName);setDeliveryFeePending('')
-      }).catch(error=>{if(alive)setDeliveryFeePending(error.message)}).finally(()=>{if(alive)setQuotingRoute(false)})
-    },600)
-    return()=>{alive=false;clearTimeout(timer)}
-  },[deliveryType,deliveryLat,deliveryLng])
+    loadDeliveryQuote({lat:deliveryLat,lng:deliveryLng}).then(quote=>{
+      if(!alive)return
+      setDeliveryRoute(quote.route);setDeliveryFeeValue(quote.fee);setSelectedFeeNeighborhood(quote.nearestName);setDeliveryFeePending('')
+    }).catch(error=>{if(alive)setDeliveryFeePending(error.message)}).finally(()=>{if(alive)setQuotingRoute(false)})
+    return()=>{alive=false}
+  },[deliveryType,deliveryLat,deliveryLng,addressConfirmed,addressSignature,quoteRevision])
 
   // Auth do Cliente & CRM / Campanhas
   const [authDrawerOpen, setAuthDrawerOpen] = useState(false)
@@ -173,7 +198,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
     const loadStore = async () => {
       if (!backendConfigured) { if (mounted) setLoading(false); return }
       try {
-        const [settingsList, menuList, stockList, feesList] = await Promise.all([
+        const [settingsList, menuList, stockList] = await Promise.all([
           pb
             .collection('settings')
             .getFullList<{ key: string; value: string }>()
@@ -185,10 +210,6 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
           pb
             .collection('inventory')
             .getFullList<InventoryItem>()
-            .catch(() => []),
-          pb
-            .collection('delivery_fees')
-            .getFullList<DeliveryFeeItem>()
             .catch(() => []),
         ])
 
@@ -212,13 +233,6 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
         const isDraftDemo = import.meta.env.VITE_SUPABASE_DRAFT_MODE === 'true' && menuList.length === 0
         setMenu(isDraftDemo ? seedMenu().filter(x=>x.active).map(x=>({...x,id:x.code})) as MenuItem[] : menuList)
         setStock(isDraftDemo ? seedStock().map(x=>({...x,id:x.code})) as InventoryItem[] : stockList)
-        setDeliveryFees(feesList)
-        const pricedFee = feesList.find(f => f.fee !== null)
-        if (pricedFee) {
-          setSelectedFeeNeighborhood(pricedFee.name)
-          setDeliveryFeeValue(pricedFee.fee)
-          if(pricedFee.lat!==undefined&&pricedFee.lng!==undefined){setDeliveryLat(pricedFee.lat);setDeliveryLng(pricedFee.lng)}
-        }
       } catch (e) {
         console.error('Erro ao carregar cardápio da loja:', e)
       } finally {
@@ -268,15 +282,6 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
     pb.collection('menu')
       .getFullList<MenuItem>({ filter: 'active = true', sort: 'name' })
       .then(setMenu)
-      .catch(() => {})
-  })
-
-  useRealtime('delivery_fees', () => {
-    pb.collection('delivery_fees')
-      .getFullList<DeliveryFeeItem>()
-      .then((fees) => {
-        setDeliveryFees(fees)
-      })
       .catch(() => {})
   })
 
@@ -569,6 +574,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       (pos) => {
         const lat = pos.coords.latitude
         const lng = pos.coords.longitude
+        setManualPoint({key:addressKey,lat,lng})
         setDeliveryLat(lat)
         setDeliveryLng(lng)
         setUseMapLocation(true)
@@ -710,7 +716,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       return
     }
 
-    if (deliveryType === 'entrega' && (deliveryFeePending||quotingRoute||!deliveryRoute)) {setErrorMsg(deliveryFeePending || 'Calcule um trajeto válido para a entrega.'); return}
+    if (deliveryType === 'entrega' && (!addressConfirmed||confirmingAddress||deliveryFeePending||quotingRoute||!deliveryRoute)) {setErrorMsg(deliveryFeePending || 'Calcule um trajeto válido para a entrega.'); return}
     setSubmitting(true)
 
     // Formatar itens para backend com indicação da cortesia gourmet
@@ -1367,36 +1373,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
 
                     {deliveryType === 'entrega' && (
                       <div className="mt-3 space-y-3 p-3 bg-zinc-950/60 rounded-xl border border-zinc-800">
-                        {/* Seletor de Bairro / Taxa Cadastrada */}
-                        <div>
-                          <label className="block text-[11px] font-semibold text-[#C0C0C0] mb-1">
-                            Bairro para Entrega (Taxa Pré-cadastrada)
-                          </label>
-                          <select
-                            value={selectedFeeNeighborhood}
-                            onChange={(e) => {
-                              const chosen = deliveryFees.find((f) => f.name === e.target.value)
-                              if (chosen) {
-                                setSelectedFeeNeighborhood(chosen.name)
-                                setDeliveryFeeValue(chosen.fee ?? 0)
-                                setDeliveryFeePending(chosen.fee === null ? 'Taxa de entrega ainda não cadastrada.' : '')
-                                if (chosen.lat && chosen.lng) {
-                                  setDeliveryLat(chosen.lat)
-                                  setDeliveryLng(chosen.lng)
-                                }
-                              }
-                            }}
-                            className="w-full bg-[#17171C] border border-[#27272A] rounded-lg px-2.5 py-1.5 text-xs text-white"
-                          >
-                            {deliveryFees.map((fee) => (
-                              <option key={fee.id} value={fee.name} disabled={fee.fee === null}>
-                                {fee.name} — {fee.fee === null ? 'Taxa pendente' : fmtBRL(fee.fee)}
-                              </option>
-                            ))}
-                          </select>
-                          {deliveryRoute&&<p className="mt-2 text-xs text-zinc-300">Trajeto: {deliveryRoute.distanceKm.toFixed(1)} km pelas vias · cerca de {Math.ceil(deliveryRoute.durationMinutes)} min de deslocamento, sem incluir preparo. {deliveryRoute.traffic==='live'?'Trânsito consultado.':'Sem trânsito ao vivo.'}</p>}
-                          {deliveryFeePending && <p role="alert" className="mt-2 text-xs text-amber-300">{deliveryFeePending}</p>}
-                        </div>
+                        {deliveryRoute&&addressConfirmed&&<p className="text-xs text-zinc-300">Trajeto: {deliveryRoute.distanceKm.toFixed(1)} km pelas vias · cerca de {Math.ceil(deliveryRoute.durationMinutes)} min, sem incluir preparo.</p>}
+                        {deliveryFeePending&&<p role="status" className="text-xs text-amber-300">{deliveryFeePending}</p>}
 
                         {/* Botão de Compartilhar Localização com Mapa Real */}
                         <div className="space-y-2">
@@ -1430,6 +1408,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                               lat={deliveryLat}
                               lng={deliveryLng}
                               onChangeCoords={(lat, lng) => {
+                                setManualPoint({key:addressKey,lat,lng})
                                 setDeliveryLat(lat)
                                 setDeliveryLng(lng)
 
@@ -1439,6 +1418,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                         </div>
 
                         <DeliveryAddressFields address={customerAddress} onAddressChange={setCustomerAddress} cep={customerCep} onCepChange={setCustomerCep} houseNumber={customerHouseNumber} onHouseNumberChange={setCustomerHouseNumber} reference={customerReference} onReferenceChange={setCustomerReference}/>
+                        <button type="button" onClick={()=>void confirmDeliveryAddress()} disabled={confirmingAddress||quotingRoute} className="inline-flex items-center gap-1.5 rounded border border-zinc-600 px-2.5 py-1.5 text-[11px] text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"><Check size={12}/>{confirmingAddress?'Localizando…':quotingRoute?'Calculando taxa…':addressConfirmed&&deliveryRoute?'Endereço confirmado · recalcular':'Confirmar endereço e calcular taxa'}</button>
+                        <p className="text-[10px] text-zinc-400">Confira o endereço e o pino no mapa. Alterações exigem nova confirmação, inclusive ao preencher por CEP.</p>
                       </div>
                     )}
                   </div>
@@ -1790,4 +1771,5 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
     </div>
   )
 }
+
 

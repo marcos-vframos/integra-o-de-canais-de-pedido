@@ -17,6 +17,9 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
   const mapInstanceRef = useRef<any>(null)
   const markerInstanceRef = useRef<any>(null)
 
+  const latest=useRef({lat,lng,disabled,onChangeCoords})
+  latest.current={lat,lng,disabled,onChangeCoords}
+
   useEffect(() => {
     let isMounted = true
 
@@ -65,7 +68,7 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
         // Inicializa mapa se ainda não existir
         if (!mapInstanceRef.current) {
           const map = L.map(mapContainerRef.current, {
-            center: [lat, lng],
+            center: [latest.current.lat, latest.current.lng],
             zoom: 15,
             zoomControl: true,
           })
@@ -85,34 +88,24 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
             iconAnchor: [14, 28],
           })
 
-          const marker = L.marker([lat, lng], {
-            draggable: !disabled,
+          const marker = L.marker([latest.current.lat, latest.current.lng], {
+            draggable: !latest.current.disabled,
             icon: customIcon,
           }).addTo(map)
 
           marker.on('dragend', () => {
             const pos = marker.getLatLng()
-            onChangeCoords(pos.lat, pos.lng)
+            if(!latest.current.disabled)latest.current.onChangeCoords(pos.lat, pos.lng)
           })
 
           map.on('click', (e: any) => {
-            if (disabled) return
+            if (latest.current.disabled) return
             marker.setLatLng(e.latlng)
-            onChangeCoords(e.latlng.lat, e.latlng.lng)
+            latest.current.onChangeCoords(e.latlng.lat, e.latlng.lng)
           })
 
           mapInstanceRef.current = map
           markerInstanceRef.current = marker
-        } else {
-          if (typeof mapInstanceRef.current.setView === 'function') {
-            mapInstanceRef.current.setView([lat, lng], mapInstanceRef.current.getZoom())
-          }
-          if (
-            markerInstanceRef.current &&
-            typeof markerInstanceRef.current.setLatLng === 'function'
-          ) {
-            markerInstanceRef.current.setLatLng([lat, lng])
-          }
         }
       } catch (err) {
         console.warn('Não foi possível inicializar o Leaflet Map:', err)
@@ -123,8 +116,19 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
 
     return () => {
       isMounted = false
+      mapInstanceRef.current?.remove()
+      mapInstanceRef.current=null
+      markerInstanceRef.current=null
     }
-  }, [lat, lng, disabled, onChangeCoords])
+  }, [])
+
+  useEffect(()=>{
+    const marker=markerInstanceRef.current,map=mapInstanceRef.current
+    if(!marker||!map)return
+    const current=marker.getLatLng()
+    if(current.lat!==lat||current.lng!==lng){marker.setLatLng([lat,lng]);map.panTo([lat,lng])}
+    if(disabled)marker.dragging?.disable();else marker.dragging?.enable()
+  },[lat,lng,disabled])
 
   return (
     <div className="relative w-full rounded-xl overflow-hidden border border-[#27272A] bg-zinc-950 shadow-inner">
@@ -135,3 +139,4 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
     </div>
   )
 }
+

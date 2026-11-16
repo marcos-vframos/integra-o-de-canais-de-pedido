@@ -5,6 +5,7 @@ import {businessDay,groupOrdersByDay} from '@/lib/orderHistory'
 import {customerOrderStatus} from '@/lib/customerPortal'
 import React, { useState, useEffect } from 'react'
 import {
+  Pencil,
   Inbox,
   CalendarDays,
   ChevronDown,
@@ -46,6 +47,8 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
   onPrintOrderTicket,
   onOrderUpdated,
 }) => {
+  const [editingStatus,setEditingStatus]=useState('')
+  const [statusDraft,setStatusDraft]=useState('aceito')
   const [filterStatus, setFilterStatus] = useState<OnlineFilterStatus>('todos')
   const [searchQuery, setSearchQuery] = useState('')
   const [calendarOpen,setCalendarOpen]=useState(false)
@@ -621,6 +624,15 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
                     )}
                   </div>
 
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" aria-label={'Editar status do pedido '+padTicket(order.ticketNumber)} title="Editar status" disabled={isProcessing===order.id} className="rounded p-1 text-zinc-400 hover:text-white" onClick={()=>{setEditingStatus(editingStatus===order.id?'':order.id);setStatusDraft(['pendente','aceito','em preparo','pronto','concluído'].includes(currentStatus)?currentStatus:isConcluido?'concluído':'aceito')}}><Pencil size={13}/></button>
+                    {editingStatus===order.id&&<form className="flex flex-wrap items-center gap-2" onSubmit={async e=>{e.preventDefault();if(await handleUpdateStatus(order.id,statusDraft))setEditingStatus('')}}>
+                      <select aria-label="Novo status do pedido" value={statusDraft} onChange={e=>setStatusDraft(e.target.value)} className="rounded border border-zinc-600 bg-zinc-900 p-1 text-xs text-white">{['pendente','aceito','em preparo','pronto','concluído'].map(value=><option key={value} value={value}>{value}</option>)}</select>
+                      <button type="submit" disabled={isProcessing===order.id} className="sc-btn-ghost text-xs">Salvar status</button>
+                      <button type="button" className="sc-btn-ghost text-xs" onClick={()=>setEditingStatus('')}>Cancelar</button>
+                    </form>}
+                  </div>
+
                   {/* Fluxo de Status Manual: Pendente -> Aceitar -> Pronto -> Concluído */}
                   <div className="flex items-center gap-2">
                     {isPendente && (
@@ -846,3 +858,4 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
   )
 }
 export default TabPedidosOnline
+
