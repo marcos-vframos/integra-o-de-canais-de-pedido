@@ -103,8 +103,15 @@ export interface CartLine {
 }
 
 export interface CounterDelivery {
+  customerStreet?:string
+  customerCep?:string
+  customerHouseNumber?:string
+  customerReference?:string
+  deliveryAddressStatus?:'pending'|'ready'|'error'
+  deliveryFeeRegion?:string
   deliveryType:'retirada'|'entrega'
   customerName:string
   customerPhone:string
   customerAddress:string
 }
+

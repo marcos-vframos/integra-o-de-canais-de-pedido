@@ -618,6 +618,7 @@ export default function Gestao() {
 
   const printCartAsTicket = () => {
     if (cart.length === 0) return
+    if(counterDelivery.deliveryType==='entrega'&&counterDelivery.deliveryAddressStatus!=='ready'){toast({title:'Aguarde o cálculo da taxa pelo endereço',description:'Preencha o CEP ou endereço completo e o número da casa.',variant:'destructive'});return}
     if(counterDelivery.deliveryType==='entrega'&&(counterDelivery.customerName.trim().length<2||counterDelivery.customerPhone.replace(/\D/g,'').length<10||counterDelivery.customerAddress.trim().length<5)){toast({title:'Complete os dados da entrega',description:'Informe nome, telefone com DDD e endereço completo.',variant:'destructive'});return}
 
     const items = cart.map((l) => {
@@ -678,6 +679,7 @@ export default function Gestao() {
   // Finalize balcão order
   const finalizeOrder = async () => {
     if (cart.length === 0) return
+    if(counterDelivery.deliveryType==='entrega'&&counterDelivery.deliveryAddressStatus!=='ready'){toast({title:'Aguarde o cálculo da taxa pelo endereço',description:'Preencha o CEP ou endereço completo e o número da casa.',variant:'destructive'});return}
 
     const items = cart.map((l) => {
       const item = menuById(l.itemId)
@@ -1545,4 +1547,5 @@ export default function Gestao() {
     </div>
   )
 }
+
 

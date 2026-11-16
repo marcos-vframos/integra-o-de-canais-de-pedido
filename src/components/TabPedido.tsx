@@ -1,3 +1,4 @@
+import CounterDeliveryAddress from './CounterDeliveryAddress'
 import {OrderSequence} from './OrderSequence'
 import type {OrderRecord,CounterDelivery} from '@/types/loyolas'
 import MenuSubcategoryTabs from '@/components/MenuSubcategoryTabs'
@@ -396,8 +397,8 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           {delivery.deliveryType==='entrega'&&<div className="space-y-3">
             <label className="block text-xs">Nome do cliente<input className="sc-input w-full mt-1" autoComplete="name" maxLength={120} value={delivery.customerName} onChange={e=>onDeliveryChange({...delivery,customerName:e.target.value})}/></label>
             <label className="block text-xs">Telefone com DDD<input className="sc-input w-full mt-1" type="tel" autoComplete="tel" maxLength={25} value={delivery.customerPhone} onChange={e=>onDeliveryChange({...delivery,customerPhone:e.target.value})}/></label>
-            <label className="block text-xs">Endereço completo e referência<textarea className="sc-input w-full mt-1" rows={3} maxLength={350} autoComplete="street-address" value={delivery.customerAddress} onChange={e=>onDeliveryChange({...delivery,customerAddress:e.target.value})}/></label>
-            <p className="text-[11px] text-[var(--muted)]">Confira a taxa de entrega acima. Os dados acompanham a comanda e a atribuição do motoboy.</p>
+            <CounterDeliveryAddress delivery={delivery} onChange={onDeliveryChange} onFeeChange={setOrderDeliveryFee}/>
+            <p className="text-[11px] text-[var(--muted)]">A taxa é calculada pelo endereço. Os dados acompanham a comanda e o despacho ao motoboy.</p>
           </div>}
         </section>
         <div className="sc-cart-total">
@@ -417,12 +418,12 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           ))}
         </div>
 
-        <button className="sc-btn-primary" disabled={cart.length === 0} onClick={onFinalizeOrder}>
+        <button className="sc-btn-primary" disabled={cart.length === 0 || (delivery.deliveryType==='entrega'&&delivery.deliveryAddressStatus!=='ready')} onClick={onFinalizeOrder}>
           {isOffline ? 'Finalizar pedido (salvar na fila offline)' : 'Finalizar pedido (Balcão)'}
         </button>
         <button
           className="sc-btn-secondary"
-          disabled={cart.length === 0}
+          disabled={cart.length === 0 || (delivery.deliveryType==='entrega'&&delivery.deliveryAddressStatus!=='ready')}
           onClick={onPrintCartDraft}
         >
           <Printer size={14} /> Imprimir comanda
@@ -431,3 +432,4 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
     </div>
   )
 }
+
