@@ -97,3 +97,10 @@ export function monthlyDeliveryTotals(
     return { anchor, month: i + 1, count: list.length, fees: totalDeliveryFees(list) }
   })
 }
+
+
+export function groupDeliveryHistoryByDay(orders:OrderRecord[]){
+ const groups=new Map<string,OrderRecord[]>()
+ for(const order of orders){const day=businessDay(deliveryTimestamp(order))||'sem-data';const list=groups.get(day)||[];list.push(order);groups.set(day,list)}
+ return [...groups].sort(([a],[b])=>a==='sem-data'?1:b==='sem-data'?-1:b.localeCompare(a)).map(([day,orders])=>({day,orders}))
+}

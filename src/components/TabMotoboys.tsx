@@ -10,6 +10,7 @@ import DeliveryFeeZones from '@/components/DeliveryFeeZones'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import {
   businessDay,
+  groupDeliveryHistoryByDay,
   belongsToCourier,
   deliveryFee,
   deliveryTimestamp,
@@ -355,22 +356,6 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
             Entregas discriminadas em horário de São Paulo. A diária fica separada do frete das
             comandas.
           </DialogDescription>
-          <button type="button" className="sc-btn-ghost text-xs" onClick={()=>{setReportOpen(v=>!v);setReportPeriod(period==='week'||period==='month'?period:'day');setReportAnchor(anchor);setReportMessage('')}}>Enviar relatório de fechamento</button>
-          {reportOpen&&<section className="space-y-3 rounded-lg border border-zinc-700 p-3" aria-label="Relatório de fechamento do motoboy">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <label className="text-xs">Selecionar período<select aria-label="Período do relatório de fechamento" className={fieldClass+' mt-1'} value={reportPeriod} onChange={e=>{setReportPeriod(e.target.value as 'day'|'week'|'month');setReportMessage('')}}><option value="day">Diário</option><option value="week">Semanal</option><option value="month">Mensal</option></select></label>
-              <label className="text-xs">{reportPeriod==='month'?'Mês':reportPeriod==='week'?'Uma data da semana':'Dia'}<input aria-label="Referência do relatório de fechamento" type={reportPeriod==='month'?'month':'date'} value={reportPeriod==='month'?reportAnchor.slice(0,7):reportAnchor} className={fieldClass+' mt-1'} onChange={e=>{setReportAnchor(e.target.value?(reportPeriod==='month'?e.target.value+'-01':e.target.value):'');setReportMessage('')}}/></label>
-            </div>
-            {!courier?<p className="text-xs text-amber-300">Selecione um motoboy no campo abaixo para preparar o relatório.</p>:!reportText?<p className="text-xs text-amber-300">Selecione uma data válida.</p>:<>
-              <textarea readOnly aria-label="Prévia do relatório de fechamento" value={reportText} rows={12} className={fieldClass+' text-xs'}/>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" className="sc-btn-ghost text-xs" onClick={()=>{void navigator.clipboard.writeText(reportText).then(()=>setReportMessage('Relatório copiado.')).catch(()=>setReportMessage('Selecione o texto da prévia e copie para enviar.'))}}>Copiar relatório</button>
-                {courierShareUrl(courier.whatsappPhone||'',reportText)?<a href={courierShareUrl(courier.whatsappPhone||'',reportText)} target="_blank" rel="noopener noreferrer" className="sc-btn-primary text-xs">Enviar via WhatsApp</a>:<p className="text-xs text-amber-300">Cadastre o WhatsApp deste motoboy no perfil para enviar.</p>}
-              </div>
-              {reportText.length>12000&&<p className="text-xs text-amber-300">Relatório extenso: copie o relatório completo e cole na conversa do WhatsApp. Nenhuma entrega foi omitida.</p>}
-              {reportMessage&&<p role="status" className="text-xs text-zinc-300">{reportMessage}</p>}
-            </>}
-          </section>}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-xs text-zinc-300">
               Motoboy
@@ -389,7 +374,8 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
                 ))}
               </select>
             </label>
-            <label className="text-xs text-zinc-300">
+            <div className="space-y-2">
+            <label className="block text-xs text-zinc-300">
               Período
               <select
                 aria-label="Período do histórico de taxas"
@@ -404,6 +390,8 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
                 <option value="all">Todo o histórico</option>
               </select>
             </label>
+              <button type="button" className="sc-btn-ghost text-xs" onClick={()=>{setReportOpen(v=>!v);setReportPeriod(period==='week'||period==='month'?period:'day');setReportAnchor(anchor);setReportMessage('')}}>Enviar relatório de fechamento</button>
+            </div>
             {period !== 'all' && (
               <label className="text-xs text-zinc-300">
                 {period === 'day'
@@ -437,6 +425,21 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
               </label>
             )}
           </div>
+          {reportOpen&&<section className="space-y-3 rounded-lg border border-zinc-700 p-3" aria-label="Relatório de fechamento do motoboy">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs">Selecionar período<select aria-label="Período do relatório de fechamento" className={fieldClass+' mt-1'} value={reportPeriod} onChange={e=>{setReportPeriod(e.target.value as 'day'|'week'|'month');setReportMessage('')}}><option value="day">Diário</option><option value="week">Semanal</option><option value="month">Mensal</option></select></label>
+              <label className="text-xs">{reportPeriod==='month'?'Mês':reportPeriod==='week'?'Uma data da semana':'Dia'}<input aria-label="Referência do relatório de fechamento" type={reportPeriod==='month'?'month':'date'} value={reportPeriod==='month'?reportAnchor.slice(0,7):reportAnchor} className={fieldClass+' mt-1'} onChange={e=>{setReportAnchor(e.target.value?(reportPeriod==='month'?e.target.value+'-01':e.target.value):'');setReportMessage('')}}/></label>
+            </div>
+            {!courier?<p className="text-xs text-amber-300">Selecione um motoboy no campo acima para preparar o relatório.</p>:!reportText?<p className="text-xs text-amber-300">Selecione uma data válida.</p>:<>
+              <textarea readOnly aria-label="Prévia do relatório de fechamento" value={reportText} rows={12} className={fieldClass+' text-xs'}/>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="sc-btn-ghost text-xs" onClick={()=>{void navigator.clipboard.writeText(reportText).then(()=>setReportMessage('Relatório copiado.')).catch(()=>setReportMessage('Selecione o texto da prévia e copie para enviar.'))}}>Copiar relatório</button>
+                {courierShareUrl(courier.whatsappPhone||'',reportText)?<a href={courierShareUrl(courier.whatsappPhone||'',reportText)} target="_blank" rel="noopener noreferrer" className="sc-btn-primary text-xs">Enviar via WhatsApp</a>:<p className="text-xs text-amber-300">Cadastre o WhatsApp deste motoboy no perfil para enviar.</p>}
+              </div>
+              {reportText.length>12000&&<p className="text-xs text-amber-300">Relatório extenso: copie o relatório completo e cole na conversa do WhatsApp. Nenhuma entrega foi omitida.</p>}
+              {reportMessage&&<p role="status" className="text-xs text-zinc-300">{reportMessage}</p>}
+            </>}
+          </section>}
           {period === 'week' && bounds && (
             <p className="text-xs text-zinc-400">
               Semana de segunda a domingo, iniciada em {bounds.start.split('-').reverse().join('/')}
@@ -529,7 +532,10 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
                 Nenhuma entrega neste período.
               </p>
             )}
-            {history.slice(0, visibleCount).map((o) => (
+            {groupDeliveryHistoryByDay(history).map(group=><details key={group.day} className="rounded-lg border border-zinc-700 bg-zinc-950">
+              <summary className="flex cursor-pointer flex-wrap items-center gap-2 p-3 text-xs font-semibold"><span aria-hidden="true">▸</span><span>{group.day==='sem-data'?'Data não registrada':group.day.split('-').reverse().join('/')}</span><span className="text-zinc-400">{group.orders.length} entrega(s)</span><span className="ml-auto text-emerald-400">Taxas: {fmtBRL(totalDeliveryFees(group.orders))}</span></summary>
+              <div className="space-y-2 p-2 pt-0">
+            {group.orders.slice(0, visibleCount).map((o) => (
               <article
                 key={o.id}
                 className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-900 p-3 text-xs"
@@ -558,15 +564,9 @@ export function TabMotoboys({ orders }: { orders: OrderRecord[] }) {
                 </div>
               </article>
             ))}
-            {history.length > visibleCount && (
-              <button
-                type="button"
-                onClick={() => setVisibleCount((n) => n + 50)}
-                className="sc-btn-ghost"
-              >
-                Mostrar mais entregas ({Math.min(visibleCount, history.length)} de {history.length})
-              </button>
-            )}
+            {group.orders.length > visibleCount && <button type="button" onClick={()=>setVisibleCount(n=>n+50)} className="sc-btn-ghost">Mostrar mais entregas desta data ({Math.min(visibleCount,group.orders.length)} de {group.orders.length})</button>}
+              </div>
+            </details>)}
           </div>
         </DialogContent>
       </Dialog>
