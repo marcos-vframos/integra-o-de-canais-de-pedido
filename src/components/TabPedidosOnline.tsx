@@ -38,6 +38,7 @@ export interface MotoboySimple {
 }
 
 interface TabPedidosOnlineProps {
+  dispatchOrder?: OrderRecord
   orders: OrderRecord[]
   onPrintOrderTicket: (order: OrderRecord) => void
   onOrderUpdated?: (confirmedOrder?: OrderRecord) => void
@@ -47,6 +48,7 @@ type OnlineFilterStatus = 'todos' | 'pendente' | 'aceito' | 'em preparo' | 'envi
 
 export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
   orders,
+  dispatchOrder,
   onPrintOrderTicket,
   onOrderUpdated,
 }) => {
@@ -168,6 +170,11 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
     setMotoboyModalOrder(order)
     void loadActiveMotoboys()
   }
+  useEffect(()=>{
+    if(!dispatchOrder||dispatchOrder.deliveryType!=='entrega')return
+    if(dispatchOrder.motoboyId||['concluído','concluido','finalizado','entregue'].includes(dispatchOrder.status||''))openAssignment(dispatchOrder)
+    else handleTriggerPronto(dispatchOrder)
+  },[dispatchOrder?.id])
   const saveAssignment = async (motoboyId: string | null) => {
     if (!motoboyModalOrder) return
     setIsProcessing(motoboyModalOrder.id)
@@ -323,7 +330,8 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
   const pendingCount = onlineOrders.filter((o) => customerOrderStatus(o) === 'pendente').length
 
   return (
-    <div className="space-y-4">
+    <div className={dispatchOrder?'contents':'space-y-4'}>
+      {!dispatchOrder&&<>
       {/* Header com resumo e filtros */}
       <div className="sc-card p-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--line)]">
@@ -719,6 +727,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
         </div>
       )}
 
+      </>}
       {/* Modal de Confirmação para Recusar Pedido */}
       {rejectModalOrder && (
         <div className="sc-modal-backdrop" onClick={() => setRejectModalOrder(null)}>

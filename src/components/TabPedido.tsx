@@ -1,3 +1,4 @@
+import TabPedidosOnline from './TabPedidosOnline'
 import CounterDeliveryAddress from './CounterDeliveryAddress'
 import {OrderSequence} from './OrderSequence'
 import type {OrderRecord,CounterDelivery} from '@/types/loyolas'
@@ -61,6 +62,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
   menuById,
   resolveStockItem,
 }) => {
+  const [dispatchTarget,setDispatchTarget]=useState<{order:OrderRecord;key:number}|null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [comandaOpen,setComandaOpen]=useState(true)
   const [searchQuery, setSearchQuery] = useState('')
@@ -428,7 +430,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         >
           <Printer size={14} /> Imprimir comanda
         </button>
-      </div></div><OrderSequence orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket}/></div>
+      </div></div><OrderSequence orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket} onDispatch={order=>setDispatchTarget({order,key:Date.now()})}/>{dispatchTarget&&<TabPedidosOnline key={dispatchTarget.key} orders={orders} dispatchOrder={dispatchTarget.order} onPrintOrderTicket={onPrintOrderTicket} onOrderUpdated={order=>{if(order)onOrderUpdated(order)}}/>}</div>
     </div>
   )
 }
