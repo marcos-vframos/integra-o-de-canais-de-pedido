@@ -1,3 +1,4 @@
+import {courierDispatchText,courierShareUrl} from '@/lib/courierSharing'
 import {Calendar as DateCalendar} from '@/components/ui/calendar'
 import type {DateRange} from 'react-day-picker'
 import {ptBR} from 'date-fns/locale'
@@ -29,6 +30,8 @@ import { toast } from '@/hooks/use-toast'
 export interface MotoboySimple {
   id: string
   name: string
+  whatsappPhone?: string
+  whatsappDispatch?: boolean
   phone?: string
   plate?: string
   active?: boolean
@@ -47,6 +50,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
   onPrintOrderTicket,
   onOrderUpdated,
 }) => {
+  const [dispatchShare,setDispatchShare]=useState<{order:OrderRecord;courier:MotoboySimple}|null>(null)
   const [editingStatus,setEditingStatus]=useState('')
   const [statusDraft,setStatusDraft]=useState('aceito')
   const [filterStatus, setFilterStatus] = useState<OnlineFilterStatus>('todos')
@@ -130,7 +134,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
           orders.find((o) => o.id === orderId)?.ticketNumber || 0,
         )} alterado para "${newStatus}".`,
       })
-      return true
+      return confirmed
     } catch (err: any) {
       console.error('Erro ao atualizar status do pedido:', err)
       toast({
@@ -207,7 +211,7 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
       motoboyId: mb?.id || '',
       motoboyName: mb?.name || '',
     })
-    if (saved) setMotoboyModalOrder(null)
+    if (saved) {setDispatchShare({order:saved,courier:mb});setMotoboyModalOrder(null)}
   }
 
   // Recusar pedido com estorno de estoque
@@ -760,6 +764,16 @@ export const TabPedidosOnline: React.FC<TabPedidosOnlineProps> = ({
       )}
 
       {/* Modal de Seleção de Motoboy ao Marcar Delivery como Pronto */}
+      {dispatchShare&&<div className="sc-modal-backdrop" onClick={()=>setDispatchShare(null)}><section role="dialog" aria-modal="true" aria-label="Enviar despacho via WhatsApp" className="sc-card w-[calc(100%-2rem)] max-w-lg space-y-3 p-4" onClick={e=>e.stopPropagation()}>
+        <h3 className="font-bold">Despacho confirmado · {dispatchShare.courier.name}</h3>
+        <p className="text-xs text-zinc-400">Confira os dados da entrega e envie pelo WhatsApp.</p>
+        <textarea aria-label="Mensagem do despacho" readOnly rows={10} className="w-full rounded border border-zinc-700 bg-zinc-950 p-2 text-xs" value={courierDispatchText(dispatchShare.order,dispatchShare.courier.name)}/>
+        {dispatchShare.courier.whatsappDispatch&&<p className="text-xs text-zinc-400">Avisos automáticos ativados neste perfil. Confira o histórico do WhatsApp antes de reenviar manualmente.</p>}
+        {!courierShareUrl(dispatchShare.courier.whatsappPhone||'','')?<p role="alert" className="text-xs text-amber-300">Cadastre o WhatsApp deste motoboy no perfil para enviar.</p>:<a className="sc-btn-primary inline-flex" href={courierShareUrl(dispatchShare.courier.whatsappPhone||'',courierDispatchText(dispatchShare.order,dispatchShare.courier.name))} target="_blank" rel="noopener noreferrer">Enviar via WhatsApp</a>}
+        {courierDispatchText(dispatchShare.order,dispatchShare.courier.name).length>12000&&<p className="text-xs text-amber-300">Mensagem extensa: copie o texto acima e cole na conversa aberta.</p>}
+        <button type="button" className="sc-btn-ghost ml-2" onClick={()=>setDispatchShare(null)}>Fechar</button>
+      </section></div>}
+
       {motoboyModalOrder && (
         <div className="sc-modal-backdrop" onClick={() => { if (!isProcessing) setMotoboyModalOrder(null) }}>
           <div className="sc-modal max-w-sm" onClick={(e) => e.stopPropagation()}>
