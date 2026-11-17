@@ -251,6 +251,8 @@ export default function AdmLanding() {
 
   // Salvar textos no backend
   const handleSaveAllTexts = async () => {
+    if (isSaving || contentLoading) return
+    setSaveSuccess(false)
     setIsSaving(true)
     try {
       // 1. Hero
@@ -995,14 +997,22 @@ export default function AdmLanding() {
                     legenda
                   </p>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={()=>void handleSaveAllTexts()} disabled={isSaving||contentLoading} aria-label="Salvar alterações da landing" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-700 hover:bg-red-600 text-white text-xs font-semibold disabled:opacity-50">
+                    <Save className="w-3.5 h-3.5"/>
+                    <span>{isSaving?'Salvando…':'Salvar'}</span>
+                  </button>
                 <button
                   type="button"
                   onClick={handleAddHeroSlide}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"
+                  disabled={isSaving||contentLoading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold disabled:opacity-50"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Adicionar Novo Slide ao Hero</span>
                 </button>
+                  <span role="status" aria-live="polite" className="text-xs text-emerald-400">{saveSuccess?'Alterações salvas.':''}</span>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1415,3 +1425,4 @@ export default function AdmLanding() {
     </div>
   )
 }
+
