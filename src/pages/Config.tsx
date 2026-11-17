@@ -1,3 +1,4 @@
+import SettingsNavigation,{SettingsArea} from '@/components/SettingsNavigation'
 import AnalyticsSettings from '@/components/AnalyticsSettings'
 import WhatsAppSettings from '@/components/WhatsAppSettings'
 import PilotActivationCard from '@/components/PilotActivationCard'
@@ -10,6 +11,11 @@ import { ensureOperatorSession } from '@/lib/supabase/compat'
 import pb, { demoGestaoMode } from '@/lib/pocketbase/client'
 import {
   Settings,
+  Link2,
+  MessageCircle,
+  Download,
+  Code2,
+  Rocket,
   Store,
   Power,
   Building2,
@@ -81,6 +87,7 @@ function maskPhone(val: string): string {
 }
 
 export default function Config({panel=false}:{panel?:boolean}) {
+  const [activeSection,setActiveSection]=useState('store')
   const configPath=panel?'/painel-de-controle/configuracoes':'/config'
   const navigate = useNavigate()
   const { user, sessionError, logout } = useAuth()
@@ -285,9 +292,22 @@ export default function Config({panel=false}:{panel?:boolean}) {
     }
   }
 
+  const menuItems=[
+    {id:'store',label:'Estabelecimento',icon:Building2},
+    {id:'operation',label:'Operação da loja',icon:Power},
+    {id:'appearance',label:'Aparência',icon:Sun},
+    {id:'menu',label:'Cardápio e preços',icon:UtensilsCrossed},
+    {id:'landing',label:'Landing page',icon:Store},
+    ...(!panel&&import.meta.env.MODE==='gestao'&&user?.role==='owner'?[{id:'analytics',label:'Painel Mestre de Analytics',icon:Link2}]:[]),
+    {id:'whatsapp',label:'WhatsApp',icon:MessageCircle},
+    {id:'access',label:'Terminal e acesso',icon:ShieldCheck},
+    {id:'install',label:'Instalar aplicativo',icon:Download},
+    {id:'pilot',label:'Piloto e ativação',icon:Rocket},
+    {id:'source',label:'Código-fonte',icon:Code2},
+  ]
   return (
-    <div className="sc-root min-h-screen">
-      <div className="max-w-2xl mx-auto py-4 px-2">
+    <SettingsNavigation items={menuItems} active={activeSection} onSelect={setActiveSection}>
+      <div className="w-full py-4 px-3 sm:px-6">
         {/* Top Header / Navegação */}
         <div className="flex items-center justify-between mb-5">
           <Link
@@ -297,7 +317,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
             <ArrowLeft size={14} /> {panel?'Voltar ao Painel de Controle':'Voltar ao Painel de Gestão'}
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2" style={['store','operation','appearance'].includes(activeSection)?undefined:{display:'none'}}>
             {saveSuccess && (
               <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-500 animate-in fade-in duration-200">
                 <Check size={13} /> Salvo
@@ -316,16 +336,16 @@ export default function Config({panel=false}:{panel?:boolean}) {
           </div>
         </div>
 
-        {!panel && import.meta.env.MODE === 'gestao' && user?.role === 'owner' && <AnalyticsSettings/>}
-        <WhatsAppSettings/>
+        {!panel && import.meta.env.MODE === 'gestao' && user?.role === 'owner' && <SettingsArea active={activeSection==='analytics'}><AnalyticsSettings/></SettingsArea>}
+        <SettingsArea active={activeSection==='whatsapp'}><WhatsAppSettings/></SettingsArea>
         {/* Instalação integrada dentro da área acessada pela engrenagem */}
+        <SettingsArea active={activeSection==='install'}><div className="sc-card"><PWAInstallBanner variant="settings" /></div></SettingsArea>
+        <SettingsArea active={['store','operation','appearance'].includes(activeSection)}>
         <div className="sc-card space-y-4">
-          <PWAInstallBanner variant="settings" />
-          <div className="border-t border-[var(--line)] pt-4"></div>
           <div className="flex items-center gap-2 mb-2">
             <Settings size={20} className="text-[var(--red)]" />
             <h2 className="sc-title" style={{ marginBottom: 0, paddingBottom: 0 }}>
-              Configurações da lanchonete
+              {menuItems.find(item=>item.id===activeSection)?.label||'Configurações da lanchonete'}
             </h2>
           </div>
           <p className="sc-sub">
@@ -339,7 +359,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
           ) : (
             <form onSubmit={handleSave} className="space-y-4">
               {/* Status Operacional */}
-              <div className="sc-field">
+              <div className="sc-field" style={activeSection==='operation'?undefined:{display:'none'}}>
                 <label className="sc-label flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
                     <Power size={14} /> Status da operação
@@ -377,7 +397,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
               </div>
 
               {/* SEÇÃO 1: Minha Conta / Dados do Estabelecimento */}
-              <div className="pt-3 border-t border-[var(--line)]">
+              <div style={activeSection==='store'?undefined:{display:'none'}}>
                 <div className="flex items-center gap-2 mb-3">
                   <Building2 size={16} className="text-[var(--red)]" />
                   <h3
@@ -467,7 +487,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
               </div>
 
               {/* SEÇÃO 2: Tema da Interface */}
-              <div className="pt-3 border-t border-[var(--line)]">
+              <div style={activeSection==='appearance'?undefined:{display:'none'}}>
                 <label className="sc-label flex items-center justify-between mb-2">
                   <span className="flex items-center gap-1.5 text-sm font-bold text-[var(--silver)]">
                     Tema da interface
@@ -531,6 +551,8 @@ export default function Config({panel=false}:{panel?:boolean}) {
           )}
         </div>
 
+        </SettingsArea>
+        <SettingsArea active={activeSection==='menu'}>
         {/* SEÇÃO 3: Atalhos de Gestão de Cardápio */}
         <div className="sc-card">
           <div className="flex items-center gap-2 mb-2">
@@ -594,6 +616,8 @@ export default function Config({panel=false}:{panel?:boolean}) {
           </div>
         </div>
 
+        </SettingsArea>
+        <SettingsArea active={activeSection==='landing'}>
         {/* Acesso direto ao gerenciamento da landing, sem depender do carregamento do PocketBase. */}
         <div className="sc-card">
           <div className="flex items-center gap-2 mb-2">
@@ -624,6 +648,8 @@ export default function Config({panel=false}:{panel?:boolean}) {
           </Link>
         </div>
 
+        </SettingsArea>
+        <SettingsArea active={activeSection==='access'}>
         {/* Bloco: Terminal e Acesso */}
         <div className="sc-card">
           <div className="flex items-center gap-2 mb-2">
@@ -645,8 +671,9 @@ export default function Config({panel=false}:{panel?:boolean}) {
           <p className="mt-2 text-xs text-[var(--muted)]">A sessão é mantida neste navegador e renovada automaticamente enquanto disponível. Você pode fechar a página após confirmar o salvamento.</p>
         </div>
 
-        <PilotActivationCard />
-        <SourceCodeDownload />
+        </SettingsArea>
+        <SettingsArea active={activeSection==='pilot'}><PilotActivationCard /></SettingsArea>
+        <SettingsArea active={activeSection==='source'}><SourceCodeDownload /></SettingsArea>
 
         <StoreCloseChoiceModal
           isOpen={closeChoiceModalOpen}
@@ -656,6 +683,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
           openOrdersCount={openOrdersCount}
         />
       </div>
-    </div>
+    </SettingsNavigation>
   )
 }
+
