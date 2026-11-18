@@ -22,6 +22,7 @@ export function mapSnapshot(row) {
  return {external_id:String(row.order_id),revision:Number(row.id),order:{
   occurred_at:o.created_at,updated_at:o.updated_at,status,phase:phases[o.status]??status,
   channel:o.origin,modality:/entrega|delivery/i.test(o.delivery_type)?'delivery':/local|mesa/i.test(o.delivery_type)?'local':'retirada',
+  customer_key:/^cx1-[0-9a-f]{64}$/.test(o.customer_key??'')?o.customer_key:null,
   city:'Pindamonhangaba',region:o.delivery_fee_region||null,payment_fee_cents:optionalCents(economic.payment_fee),delivery_cost_cents:optionalCents(economic.delivery_cost),items,subtotal_cents:subtotal,discount_cents:discount,freight_cents:freight,total_cents:total
  }}
 }
