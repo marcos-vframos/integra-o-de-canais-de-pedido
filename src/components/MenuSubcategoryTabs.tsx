@@ -16,7 +16,7 @@ export default function MenuSubcategoryTabs({ category, selected, onSelect }: {
           style={{
             borderColor: current === option ? 'var(--landing-vinho, var(--red, #e10600))' : 'var(--line, #3f3f46)',
             backgroundColor: current === option ? 'var(--landing-vinho, var(--red, #e10600))' : 'transparent',
-            color: '#fff',
+            color: current === option ? 'var(--commerce-on-accent, #fff)' : '#fff',
           }}>
           {option}
         </button>
@@ -24,3 +24,4 @@ export default function MenuSubcategoryTabs({ category, selected, onSelect }: {
     </div>
   )
 }
+
