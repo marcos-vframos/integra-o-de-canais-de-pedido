@@ -1,4 +1,4 @@
-import {editorialText} from '@/lib/commercePresentation'
+import {editorialText,accentForeground} from '@/lib/commercePresentation'
 import { useEffect, useRef, useState } from 'react'
 import { Tag } from 'lucide-react'
 import pb from '@/lib/pocketbase/client'
@@ -103,10 +103,10 @@ export default function StorePromotionCarousel() {
               : <img src={media} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-40" />)}
             <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/30" />
             <span className="relative z-10 flex h-full flex-1 flex-col">
-              <span className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest" style={{ color: accent }}><Tag size={12} />{campaign.badge || 'Campanha ativa'}</span>
+              <span className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest" style={{ color: '#e4e4e7' }}><Tag size={12} style={{color:accent}}/>{campaign.badge || 'Campanha ativa'}</span>
               <span className="block text-xl font-black">{editorialText(campaign.title)}</span>
               {campaign.description && <span className="mb-4 mt-2 block line-clamp-3 text-sm text-zinc-200">{campaign.description}</span>}
-              <span className="mt-auto self-start rounded-md px-4 py-2 text-xs font-bold text-white" style={{ backgroundColor: accent }}>Ver campanha e benefícios</span>
+              <span className="mt-auto self-start rounded-md px-4 py-2 text-xs font-bold text-white" style={{ backgroundColor: accent, color:accentForeground(accent) }}>Ver campanha e benefícios</span>
             </span>
           </button>
         })}

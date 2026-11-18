@@ -1587,3 +1587,6 @@ div:has(> a[href*='goskip.dev']) {
  .checkout-panel { display:block; overflow-y:auto; overscroll-behavior:contain; }
  .checkout-panel > .flex-1 { overflow:visible; }
 }
+
+.commerce-ui button[class*="bg-[#E10600]"] { color:var(--commerce-on-accent,#fff); }
+.commerce-ui button[class*="bg-[#E10600]/20"] { background:transparent; color:var(--landing-silver,#eee); }

@@ -33,11 +33,12 @@ export function DeliveryAddressFields({address,onAddressChange,cep,onCepChange,h
  },[cep])
  const field='w-full p-2.5 bg-[#17171C] border border-[#27272A] rounded-lg text-xs text-white placeholder:text-[#9A9CA0] focus:outline-none focus:border-[var(--red,#E10600)]'
  return <section className="space-y-3" aria-label="Endereço da entrega">
-  <label className="block text-[11px] font-semibold text-[#C0C0C0]">CEP<input className={field+' mt-1'} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength={9} value={cep} onChange={e=>{const digits=e.target.value.replace(/\D/g,'').slice(0,8);const formatted=digits.length>5?digits.slice(0,5)+'-'+digits.slice(5):digits;if(formatted===cep)return;currentCep.current=formatted;onCepChange(formatted);onAddressChange('')}} aria-busy={busy}/></label>
+  <label className="block text-[11px] font-semibold text-[#C0C0C0]">CEP<input aria-label="CEP" className={field+' mt-1'} inputMode="numeric" autoComplete="postal-code" placeholder="00000-000" maxLength={9} value={cep} onChange={e=>{const digits=e.target.value.replace(/\D/g,'').slice(0,8);const formatted=digits.length>5?digits.slice(0,5)+'-'+digits.slice(5):digits;if(formatted===cep)return;currentCep.current=formatted;onCepChange(formatted);onAddressChange('')}} aria-busy={busy}/></label>
   {message&&<p role="status" className="text-[11px] text-[#C0C0C0]">{message}</p>}
-  <label className="block text-[11px] font-semibold text-[#C0C0C0]">Rua, bairro e cidade *<textarea rows={2} required maxLength={150} className={field+' mt-1'} autoComplete="address-line1" placeholder="Preenchido pelo CEP ou digite manualmente" value={address} onChange={e=>onAddressChange(e.target.value)}/></label>
-  <label className="block text-[11px] font-semibold text-[#C0C0C0]">Número da casa *<input ref={numberRef} required maxLength={20} className={field+' mt-1'} placeholder="Ex.: 120 ou S/N" value={houseNumber} onChange={e=>onHouseNumberChange(e.target.value)}/></label>
-  <label className="block text-[11px] font-semibold text-[#C0C0C0]">Ponto de referência ou complemento (opcional)<input maxLength={80} className={field+' mt-1'} autoComplete="address-line2" placeholder="Ex.: portão azul, próximo à praça, apto 12" value={reference} onChange={e=>onReferenceChange(e.target.value)}/></label>
+  <label className="block text-[11px] font-semibold text-[#C0C0C0]">Rua, bairro e cidade *<textarea aria-label="Rua, bairro e cidade" rows={2} required maxLength={150} className={field+' mt-1'} autoComplete="address-line1" placeholder="Preenchido pelo CEP ou digite manualmente" value={address} onChange={e=>onAddressChange(e.target.value)}/></label>
+  <label className="block text-[11px] font-semibold text-[#C0C0C0]">Número da casa *<input aria-label="Número da casa" ref={numberRef} required maxLength={20} className={field+' mt-1'} placeholder="Ex.: 120 ou S/N" value={houseNumber} onChange={e=>onHouseNumberChange(e.target.value)}/></label>
+  <label className="block text-[11px] font-semibold text-[#C0C0C0]">Ponto de referência ou complemento (opcional)<input aria-label="Ponto de referência ou complemento" maxLength={80} className={field+' mt-1'} autoComplete="address-line2" placeholder="Ex.: portão azul, próximo à praça, apto 12" value={reference} onChange={e=>onReferenceChange(e.target.value)}/></label>
  </section>
 }
+
 
