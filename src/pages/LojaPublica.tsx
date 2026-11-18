@@ -1031,8 +1031,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       {cartOpen && (
         <Dialog.Root open onOpenChange={open=>{if(!open)setCartOpen(false)}}>
           <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm" />
-          <Dialog.Content aria-describedby={undefined} className="commerce-ui checkout-panel fixed inset-y-0 right-0 z-[91] w-full max-w-xl bg-[#121215] border-l border-[#27272A] flex flex-col shadow-2xl">
+          <Dialog.Overlay className="fixed inset-0 z-[140] bg-black/80 backdrop-blur-sm" />
+          <Dialog.Content aria-describedby={undefined} className="commerce-ui checkout-panel fixed inset-y-0 right-0 z-[141] w-full max-w-xl bg-[#121215] border-l border-[#27272A] flex flex-col shadow-2xl">
             {/* Header Carrinho */}
             <div className="px-4 py-3.5 border-b border-[#27272A] flex items-center justify-between">
               <div className="flex items-center gap-2">
