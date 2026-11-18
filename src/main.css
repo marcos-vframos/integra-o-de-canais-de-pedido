@@ -1582,3 +1582,8 @@ div:has(> a[href*='goskip.dev']) {
 .order-sheet [class*="text-[10px]"], .order-sheet [class*="text-[11px]"] { font-size:12px; line-height:1.4; }
 .order-sheet .sc-check-row input { min-height:23px; }
 @media(max-width:480px){ .order-sheet .order-sheet-header:not(.order-sheet-has-preview) { grid-template-columns:80px minmax(0,1fr); } }
+/* Short viewports keep the entire checkout reachable, including the form above its totals. */
+@media(max-height:540px){
+ .checkout-panel { display:block; overflow-y:auto; overscroll-behavior:contain; }
+ .checkout-panel > .flex-1 { overflow:visible; }
+}
