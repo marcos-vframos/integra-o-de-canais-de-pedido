@@ -1,5 +1,7 @@
 export function mapSnapshot(row) {
  const o=row.snapshot
+ const economic=o.analytics_economics??{}
+ const optionalCents=value=>value==null?null:cents(value)
  const cents=value=>{
   const n=Number(value)
   if(!Number.isFinite(n)||n<0)throw Error('invalid_money')
@@ -10,7 +12,9 @@ export function mapSnapshot(row) {
  const items=o.items.map(i=>{
   const quantity=Number(i.qty??i.quantity)
   if(!Number.isSafeInteger(quantity)||quantity<1||!i.itemId)throw Error('invalid_item')
-  return {external_id:String(i.itemId),name:String(i.name??'Produto'),quantity,unit_price_cents:cents(i.price),category:'Cardápio'}
+  const historical=i.analytics_cost
+  const cost=historical?.basis?optionalCents(historical.unit_cost):null
+  return {external_id:String(i.itemId),name:String(i.name??'Produto'),quantity,unit_price_cents:cents(i.price),category:i.category||'Não informada',cost_cents:cost,cost_basis:cost==null?null:String(historical.basis)}
  })
  const gross=items.reduce((s,i)=>s+i.quantity*i.unit_price_cents,0)
  const subtotal=cents(o.subtotal),discount=cents(o.discount),freight=cents(o.delivery_fee),total=cents(o.total)
@@ -18,7 +22,7 @@ export function mapSnapshot(row) {
  return {external_id:String(row.order_id),revision:Number(row.id),order:{
   occurred_at:o.created_at,updated_at:o.updated_at,status,phase:phases[o.status]??status,
   channel:o.origin,modality:/entrega|delivery/i.test(o.delivery_type)?'delivery':/local|mesa/i.test(o.delivery_type)?'local':'retirada',
-  city:'Pindamonhangaba',items,subtotal_cents:subtotal,discount_cents:discount,freight_cents:freight,total_cents:total
+  city:'Pindamonhangaba',region:o.delivery_fee_region||null,payment_fee_cents:optionalCents(economic.payment_fee),delivery_cost_cents:optionalCents(economic.delivery_cost),items,subtotal_cents:subtotal,discount_cents:discount,freight_cents:freight,total_cents:total
  }}
 }
 
@@ -50,7 +54,7 @@ export async function automaticSync({db,storage,protector,origin,secret,fetcher=
     const response=await fetcher(origin+'/api/connections/sync',{
      method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-     body:JSON.stringify({version:1,records})
+     body:JSON.stringify({version:2,records})
     })
     if(!response.ok)throw Error(response.status===403?'remote_denied':'remote_rejected')
     const result=await response.json()
@@ -79,3 +83,4 @@ export async function automaticSync({db,storage,protector,origin,secret,fetcher=
  }
  return new Response(JSON.stringify({results}),{headers:{'Content-Type':'application/json','Cache-Control':'no-store'}})
 }
+
