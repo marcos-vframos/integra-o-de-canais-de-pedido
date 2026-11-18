@@ -16,8 +16,8 @@ export function accentForeground(hex: string) {
 export function deliveryQuoteReady(deliveryType: string, confirmed: boolean, route: unknown, pending: string, busy: boolean) {
   return deliveryType !== 'entrega' || (confirmed && !!route && !pending && !busy)
 }
-export function recipeCaption(item: {name:string;category:string;recipe?:{ingredientId:string}[]}, stock:{id:string;name:string}[], fallback:string) {
+export function recipeCaption(item: {name:string;category:string;recipe?:{ingredientId:string}[]}, stock:{id:string;code?:string;name:string}[], fallback:string) {
   if (item.category === 'Bebidas' || item.category === 'Combos') return fallback
-  const names = [...new Set((item.recipe || []).map(line => stock.find(s => s.id === line.ingredientId)?.name).filter(Boolean))]
+  const names = [...new Set((item.recipe || []).map(line => stock.find(s => s.id === line.ingredientId || s.code === line.ingredientId || s.name === line.ingredientId)?.name).filter(Boolean))]
   return names.length ? names.join(', ') + '.' : fallback
 }

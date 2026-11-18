@@ -21,7 +21,7 @@ test('ambiguous places remain selectable; duplicate coordinates and other cities
 })
 test('catalog descriptions use the actual recipe and never invent missing ingredients',()=>{
  const item={name:'X-Teste',category:'Carnes',recipe:[{ingredientId:'beef'},{ingredientId:'cheese'},{ingredientId:'unknown'}]}
- assert.equal(recipeCaption(item,[{id:'beef',name:'Hambúrguer'},{id:'cheese',name:'Queijo'}],'Confira a receita'),'Hambúrguer, Queijo.')
+ assert.equal(recipeCaption(item,[{id:'uuid-beef',code:'beef',name:'Hambúrguer'},{id:'uuid-cheese',code:'cheese',name:'Queijo'}],'Confira a receita'),'Hambúrguer, Queijo.')
  assert.equal(recipeCaption(item,[],'Confira a receita'),'Confira a receita')
 })
 test('unverified award and score claims are contextualized and campaign spelling is corrected',()=>{

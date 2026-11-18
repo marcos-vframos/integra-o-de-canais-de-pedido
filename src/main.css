@@ -1538,10 +1538,10 @@ div:has(> a[href*='goskip.dev']) {
 
 
 /* Shared public storefront: readable controls, clear focus and compact purchase surfaces. */
-.landing-scope h1, .landing-scope h2 { font-family: Georgia, 'Times New Roman', serif !important; }
+.landing-scope h1, .landing-scope h1 *, .landing-scope h2, .landing-scope h2 * { font-family: Georgia, 'Times New Roman', serif !important; }
 .commerce-ui { --commerce-accent:var(--landing-vinho,#E10600); }
-.commerce-ui button, .commerce-ui input, .commerce-ui select, .commerce-ui summary,
-.order-sheet button, .order-sheet input { min-height:44px; }
+.commerce-ui button, .commerce-ui input:not([type="checkbox"]):not([type="radio"]), .commerce-ui select, .commerce-ui summary,
+.order-sheet button, .order-sheet input:not([type="checkbox"]):not([type="radio"]) { min-height:44px; }
 .commerce-ui input, .commerce-ui select, .commerce-ui textarea { font-size:16px; }
 .commerce-ui [class*="text-[10px]"], .commerce-ui [class*="text-[11px]"] { font-size:12px; }
 .commerce-ui .text-xs, .checkout-panel .text-xs { font-size:14px; line-height:1.5; }
@@ -1572,3 +1572,13 @@ div:has(> a[href*='goskip.dev']) {
 
 .commerce-ui button:has(> svg:only-child) { min-width:44px; }
 .commerce-ui .order-sheet-confirm { color:var(--commerce-on-accent,#fff); }
+
+.commerce-ui [class*="bg-[#8F0F1B]"] { color:var(--commerce-on-accent,#fff); }
+.commerce-ui [class*="bg-[#8F0F1B]"] svg { color:inherit; }
+.order-sheet .order-sheet-header:not(.order-sheet-has-preview) { grid-template-columns:112px minmax(0,1fr); grid-template-rows:auto; }
+.order-sheet .order-sheet-header:not(.order-sheet-has-preview) .order-sheet-image { grid-column:1; grid-row:1; }
+.order-sheet .order-sheet-header:not(.order-sheet-has-preview) .order-sheet-heading { grid-column:2; grid-row:1; }
+.order-sheet .order-ingredient-row button { min-width:44px; }
+.order-sheet [class*="text-[10px]"], .order-sheet [class*="text-[11px]"] { font-size:12px; line-height:1.4; }
+.order-sheet .sc-check-row input { min-height:23px; }
+@media(max-width:480px){ .order-sheet .order-sheet-header:not(.order-sheet-has-preview) { grid-template-columns:80px minmax(0,1fr); } }

@@ -230,7 +230,7 @@ export default function FeaturedMenu() {
                         {fmtBRL(item.price)}
                       </span>
                     </div>
-                    <p className="text-xs sm:text-sm text-[#C4C4C4] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#C4C4C4] leading-relaxed line-clamp-3">
                       {recipeCaption(item, stock, productCaption(item))}
                     </p>
                   </div>
