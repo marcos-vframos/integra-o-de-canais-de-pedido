@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react'
 import type {CounterDelivery} from '@/types/loyolas'
 import {DeliveryAddressFields} from './DeliveryAddressFields'
+import {DeliveryMapPicker} from './DeliveryMapPicker'
 import {searchDeliveryLocations,deliveryAddressCandidates,type DeliverySearchResult} from '@/lib/deliveryLocationSearch'
 import {loadDeliveryQuote} from '@/lib/deliveryRouting'
 import {fmtBRL} from '@/lib/seeds'
@@ -43,6 +44,7 @@ export default function CounterDeliveryAddress({delivery,onChange,onFeeChange}:{
   <DeliveryAddressFields address={street} onAddressChange={value=>update({customerStreet:value})} cep={cep} onCepChange={value=>update({customerCep:value})} houseNumber={number} onHouseNumberChange={value=>update({customerHouseNumber:value})} reference={reference} onReferenceChange={value=>update({customerReference:value})}/>
   {candidates.length>0&&<fieldset className="space-y-2 rounded-xl border border-amber-500/40 p-3"><legend className="text-sm font-semibold">Selecione o endereço correto</legend>{candidates.map(point=><button key={point.id} type="button" className="block min-h-11 w-full rounded-lg border border-white/20 p-3 text-left text-sm" onClick={()=>{setChosen({key:locationKey,point});setCandidates([])}}>{point.label}</button>)}</fieldset>}
   <p role="status" className="text-xs text-zinc-300">{message}</p>
+  <details className="rounded-lg border border-white/10 p-2 text-sm"><summary className="min-h-11 cursor-pointer py-2">Ajustar ponto de entrega no mapa</summary><p className="mb-2 text-xs text-zinc-300">Use se a busca não localizar a rua correta. Clique no local ou arraste o pino; a taxa será recalculada pelo ponto escolhido.</p><DeliveryMapPicker lat={chosen?.key===locationKey?chosen.point.lat!:-22.9238} lng={chosen?.key===locationKey?chosen.point.lng!:-45.474} onChangeCoords={(lat,lng)=>{setChosen({key:locationKey,point:{id:'manual',label:street,street,city:'Pindamonhangaba',lat,lng,provider:'Coordenadas'}});setCandidates([])}}/></details>
   {delivery.deliveryAddressStatus==='error'&&<button type="button" className="sc-btn-ghost text-xs" onClick={()=>setRetry(v=>v+1)}>Recalcular taxa pelo endereço</button>}
  </div>
 }
