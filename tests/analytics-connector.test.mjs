@@ -111,6 +111,13 @@ test('Real Analytics HTTP contract with two fictitious companies', {skip:!localA
  assert.equal(setup.status,200)
  const cookie = setup.headers.get('set-cookie').split(';')[0]
  const admin = {Cookie:cookie,'X-CSRF-Token':(await setup.json()).csrf}
+ // Build this fixture through the real admin API; never depend on a pre-seeded database.
+ for(let i=0;i<2;i++){
+  const company=await network('/api/save',{table:'companies',data:{name:'HTTP QA '+i,city:'Teste',segment:'Food',active:'Ativa'}},admin)
+  assert.equal(company.status,200);dest[i]=(await company.json()).id
+  const product=await network('/api/save',{table:'products',data:{company_id:dest[i],name:'Produto QA '+i,category:'Teste',price_cents:1250}},admin)
+  assert.equal(product.status,200);prod[i]=(await product.json()).id
+ }
  const seenTokens=[]
  const {act}=harness(async(url,options)=>{
   const response=await fetch(local.origin+new URL(url).pathname,options)
@@ -186,3 +193,4 @@ test('Published setup can generate codes while claim and synthetic sends remain 
  assert.equal(outbound,0)
  assert.equal((await call('disconnect')).body.state,'disconnected')
 })
+

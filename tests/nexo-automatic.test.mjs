@@ -27,3 +27,11 @@ test('v2 only exports explicitly recorded historical costs and fees',()=>{
  assert.equal(mapSnapshot(row).order.payment_fee_cents,null)
  assert.equal(mapSnapshot(row).order.items[0].cost_cents,null)
 })
+test('only explicit transitions and pseudonyms leave the source',()=>{
+ const snapshot={...row.snapshot,customer_key:'cx1-'+'a'.repeat(64),analytics_events:[{external_id:'ready-1',type:'ready',occurred_at:row.snapshot.updated_at,customer_phone:'Não exportar'}]}
+ const value=mapSnapshot({...row,snapshot})
+ assert.equal(value.order.customer_key,snapshot.customer_key)
+ assert.equal(value.order.events.length,1)
+ assert.equal(value.order.city,'Não informada')
+ assert.ok(!JSON.stringify(value).includes('Não exportar'))
+})
