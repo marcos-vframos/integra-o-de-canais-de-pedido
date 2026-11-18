@@ -44,3 +44,17 @@ export async function searchDeliveryLocations(mode:LocationSearchMode,value:stri
  cache.set(url,results)
  return structuredClone(results)
 }
+
+
+/** Keep ambiguous geocoder results explicit instead of charging for the first hit. */
+export function deliveryAddressCandidates(results:DeliverySearchResult[],city='Pindamonhangaba') {
+ const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()
+ const candidates:DeliverySearchResult[]=[]
+ for(const result of results){
+  if(result.lat===undefined||result.lng===undefined||!valid(result.lat,result.lng))continue
+  if(result.city&&normalize(result.city)!==normalize(city))continue
+  if(candidates.some(other=>Math.abs(other.lat!-result.lat!)<.0001&&Math.abs(other.lng!-result.lng!)<.0001))continue
+  candidates.push(result)
+ }
+ return candidates
+}

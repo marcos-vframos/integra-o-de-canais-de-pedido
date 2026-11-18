@@ -1,3 +1,4 @@
+import {accentForeground} from '@/lib/commercePresentation'
 import {approvedLandingImages} from '@/lib/approvedLandingImages'
 import { marqueeBlocks, selectedMessages, type MarqueeBlock } from '@/lib/landingCommunications'
 import { savedFieldsMatch } from '@/lib/persistence'
@@ -510,6 +511,7 @@ export function LandingProvider({ children }: { children: React.ReactNode }) {
     root.style.setProperty('--landing-bg-secondary', colors.bgSecondary)
     root.style.setProperty('--landing-bg-card', colors.bgCard)
     root.style.setProperty('--landing-vinho', colors.accentVinho)
+    root.style.setProperty('--commerce-on-accent', accentForeground(colors.accentVinho))
     root.style.setProperty('--landing-vinho-hover', colors.accentVinhoHover)
     root.style.setProperty('--landing-silver', colors.accentSilver)
   }, [content.activeColors])
@@ -592,3 +594,4 @@ export function useLandingContent() {
   }
   return ctx
 }
+

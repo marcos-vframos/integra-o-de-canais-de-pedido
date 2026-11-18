@@ -29,15 +29,15 @@ export function OrderSheet({ title, price, image, preview, children, footer, onC
           <div className="order-sheet-handle" aria-hidden="true"><span /></div>
           <Dialog.Close className="order-sheet-close" aria-label="Fechar personalização"><X size={18} /></Dialog.Close>
           <div className="order-sheet-scroll">
-          <header className={'order-sheet-header' + (preview ? ' order-sheet-has-preview' : '')}>
+          <header className="order-sheet-header">
             <div className="order-sheet-image">{image}</div>
             <div className="order-sheet-heading">
               <Dialog.Title ref={heading} tabIndex={-1} className="order-sheet-title">{title}</Dialog.Title>
               <p className="order-sheet-price sc-tabular">{price}</p>
               <Dialog.Description className="sr-only">Confira os ingredientes, personalize o produto e adicione ao carrinho.</Dialog.Description>
             </div>
-            {preview}
           </header>
+          {preview && <details className="commerce-preview"><summary>Ver montagem ilustrativa</summary>{preview}</details>}
           <div className="order-sheet-body">{children}</div>
           </div>
           <footer className="order-sheet-footer">{footer}</footer>
@@ -46,3 +46,4 @@ export function OrderSheet({ title, price, image, preview, children, footer, onC
     </Dialog.Root>
   )
 }
+

@@ -18,7 +18,7 @@ export default function Index() {
   const [activeSection, setActiveSection] = useState('inicio')
 
   useEffect(() => {
-    const ids=['inicio','historia','cardapio','avaliacoes','instagram','localizacao']
+    const ids=['inicio','cardapio','historia','avaliacoes','instagram','localizacao']
     let frame=0
     const measure=()=>{frame=0;let active='inicio';for(const id of ids){const el=document.getElementById(id);if(el&&el.getBoundingClientRect().top<=160)active=id}setActiveSection(active)}
     const update=()=>{if(!frame)frame=requestAnimationFrame(measure)}
@@ -31,10 +31,9 @@ export default function Index() {
   return (
     <div
       id="landing-container"
-      className="landing-scope w-full min-h-screen overflow-x-hidden text-[#F3F4F6] overscroll-y-auto"
+      className="landing-scope commerce-ui w-full min-h-screen overflow-x-hidden text-[#F3F4F6] overscroll-y-auto"
       style={{ backgroundColor: 'var(--landing-bg-primary, #07140B)' }}
     >
-      <SeasonalCampaignOverlay />
       {/* 1. Header Fixo com acesso ao cardápio nativo */}
       <Header activeSection={activeSection} />
 
@@ -45,9 +44,10 @@ export default function Index() {
         {/* 3. Faixa Marquee contínua fixada entre o topo ou na transição da história */}
         <Marquee />
         {/* 4. História e Tradição (100vh) */}
-        <Story />
+
         {/* 5. Cardápio em Destaque conectado ao menu do PocketBase em tempo real (100vh) */}
         <FeaturedMenu />
+        <Story />
         {/* O motor da loja vive na propria landing: sem segundo catalogo nem outra rota. */}
         <Suspense fallback={<p role="status">Carregando loja…</p>}><LojaPublica embedded /></Suspense>
         {/* 6. Avaliações dos Clientes & Prova Social (100vh) */}

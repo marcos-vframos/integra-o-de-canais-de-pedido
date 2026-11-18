@@ -1,3 +1,4 @@
+import {recipeCaption} from '@/lib/commercePresentation'
 import MenuSubcategoryTabs from '@/components/MenuSubcategoryTabs'
 import { currentMenuSubcategory, matchesMenuSubcategory } from '@/lib/menuSubcategories'
 import { productCaption, preparationLabel, menuOrder, productFallbackImage } from '@/lib/productPresentation'
@@ -6,7 +7,7 @@ import { useState, useEffect } from 'react'
 import { ArrowUpRight, AlertCircle, Search } from 'lucide-react'
 import pb, { backendConfigured } from '@/lib/pocketbase/client'
 import useRealtime from '@/hooks/use-realtime'
-import type { MenuItem } from '@/types/loyolas'
+import type { MenuItem, InventoryItem } from '@/types/loyolas'
 import { fmtBRL, seedMenu } from '@/lib/seeds'
 
 import { useLandingContent } from '@/context/LandingContentContext'
@@ -17,6 +18,8 @@ export default function FeaturedMenu() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedSubcategory, setSelectedSubcategory] = useState('')
   const [menuItems, setMenuItems] = useState<MenuItem[]>(() => backendConfigured ? [] : seedMenu().filter(i=>i.active).map(i=>({ ...i,id:i.code })) as MenuItem[])
+  const [stock,setStock] = useState<InventoryItem[]>([])
+  const [loadError,setLoadError] = useState(false)
   const [isOpen, setIsOpen] = useState(true)
   const [loading, setLoading] = useState(backendConfigured)
 
@@ -66,7 +69,9 @@ export default function FeaturedMenu() {
 
   const loadMenuAndSettings = () => {
     if (!backendConfigured) { setLoading(false); return }
+    setLoadError(false)
     Promise.all([
+      pb.collection('inventory').getFullList<InventoryItem>().catch(() => []),
       pb.collection('menu').getFullList<MenuItem>({
         filter: 'active = true',
         sort: 'category,name',
@@ -76,7 +81,8 @@ export default function FeaturedMenu() {
         .getFullList()
         .catch(() => []),
     ])
-      .then(([items, settingsList]) => {
+      .then(([inventory, items, settingsList]) => {
+        setStock(inventory)
         const isDraftDemo = import.meta.env.VITE_SUPABASE_DRAFT_MODE === 'true' && items.length === 0
         setMenuItems(isDraftDemo ? seedMenu().filter(x=>x.active).map(x=>({...x,id:x.code})) as MenuItem[] : items)
         const openRec = (settingsList as any[]).find((s) => s.key === 'is_open')
@@ -92,6 +98,7 @@ export default function FeaturedMenu() {
         }
       })
       .catch((err) => {
+        setLoadError(true)
         console.warn('Falha ao carregar menu canônico para a landing:', err)
       })
       .finally(() => {
@@ -132,11 +139,11 @@ export default function FeaturedMenu() {
   return (
     <section
       id="cardapio"
-      className="min-h-screen w-full bg-[#0A150D] text-white relative overflow-y-auto overflow-x-hidden border-b border-white/[0.06] snap-start flex items-center py-20 lg:py-24"
+      className="w-full bg-[#0A150D] text-white relative overflow-y-auto overflow-x-hidden border-b border-white/[0.06] snap-start flex items-center py-12 lg:py-16"
       aria-labelledby="cardapio-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full my-auto">
-        <div className="max-w-2xl mb-12 sm:mb-16">
+        <div className="max-w-2xl mb-6 sm:mb-8">
 
           <h2
             id="cardapio-heading"
@@ -163,6 +170,7 @@ export default function FeaturedMenu() {
               const active = currentCategory === cat
               return (
                 <button
+                  aria-pressed={active}
                   key={cat}
                   type="button"
                   onClick={() => { setActiveCategory(cat); setSelectedSubcategory('') }}
@@ -191,8 +199,9 @@ export default function FeaturedMenu() {
 
         {!searchTerm.trim() && <MenuSubcategoryTabs category={currentCategory} selected={selectedSubcategory} onSelect={setSelectedSubcategory} />}
 
+        {loadError && <div role="alert" className="mb-4 rounded-xl border border-amber-500/40 p-4 text-sm text-amber-200">Não foi possível atualizar o cardápio. <button type="button" onClick={loadMenuAndSettings} className="underline">Tentar novamente</button></div>}
         {loading ? (
-          <div className="py-16 text-center text-[#C4C4C4]">Carregando cardápio atualizado...</div>
+          <div role="status" className="py-16 text-center text-[#C4C4C4]">Carregando cardápio atualizado...</div>
         ) : filteredItems.length === 0 ? (
           <div className="py-12 text-center text-[#C4C4C4] text-sm">
             Nenhum item disponível nesta categoria no momento.
@@ -204,7 +213,7 @@ export default function FeaturedMenu() {
                 key={item.id}
                 className="group bg-[#0D1A11] rounded-md overflow-hidden border border-white/[0.08] hover:border-white/[0.18] transition-all flex flex-col justify-between"
               >
-                <div className="relative h-52 sm:h-56 overflow-hidden bg-[#0A150D]">
+                <div className="relative h-44 sm:h-48 overflow-hidden bg-[#0A150D]">
                   <ProductImage item={item} fallback={productFallbackImage(item)} />
                   {item.category !== 'Bebidas' && <span className="absolute top-3 left-3 bg-[#0A150D]/90 text-[10px] tracking-wider uppercase font-medium text-white px-2.5 py-1 rounded border border-white/10">
                     {item.category}
@@ -222,7 +231,7 @@ export default function FeaturedMenu() {
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-[#C4C4C4] leading-relaxed">
-                      {productCaption(item)}
+                      {recipeCaption(item, stock, productCaption(item))}
                     </p>
                   </div>
 
@@ -246,3 +255,4 @@ export default function FeaturedMenu() {
     </section>
   )
 }
+

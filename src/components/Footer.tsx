@@ -58,7 +58,7 @@ export default function Footer() {
   return (
     <footer
       id="rodape"
-      className="min-h-screen w-full bg-[#07100A] text-white border-t border-white/[0.08] py-20 lg:py-24 relative snap-start flex items-center"
+      className="w-full bg-[#07100A] text-white border-t border-white/[0.08] py-20 lg:py-24 relative snap-start flex items-center"
       role="contentinfo"
       aria-label="Rodapé do Loyolas Lanches"
     >
@@ -140,7 +140,7 @@ export default function Footer() {
                   onClick={(e) => handleNavClick(e, '#avaliacoes')}
                   className="hover:text-white transition-colors"
                 >
-                  Avaliações Verificadas
+                  Avaliações dos clientes
                 </a>
               </li>
               <li>
@@ -208,4 +208,5 @@ export default function Footer() {
     </footer>
   )
 }
+
 

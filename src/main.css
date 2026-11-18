@@ -1446,7 +1446,7 @@ div:has(> a[href*='goskip.dev']) {
 
 /* Public typography follows the product card; administrative screens stay independent. */
 .landing-scope, .landing-scope *, .order-sheet, .order-sheet * {
-  font-family: Georgia, 'Times New Roman', serif !important;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif !important;
 }
 /* Ordering surfaces consume the same six theme tokens as the landing. */
 .order-sheet {
@@ -1535,3 +1535,40 @@ div:has(> a[href*='goskip.dev']) {
  display: inline-flex; width: 42px; min-width: 42px; max-width: 42px;
  height: 38px; min-height: 38px; max-height: 38px; flex: 0 0 42px;
 }
+
+
+/* Shared public storefront: readable controls, clear focus and compact purchase surfaces. */
+.landing-scope h1, .landing-scope h2 { font-family: Georgia, 'Times New Roman', serif !important; }
+.commerce-ui { --commerce-accent:var(--landing-vinho,#E10600); }
+.commerce-ui button, .commerce-ui input, .commerce-ui select, .commerce-ui summary,
+.order-sheet button, .order-sheet input { min-height:44px; }
+.commerce-ui input, .commerce-ui select, .commerce-ui textarea { font-size:16px; }
+.commerce-ui [class*="text-[10px]"], .commerce-ui [class*="text-[11px]"] { font-size:12px; }
+.commerce-ui .text-xs, .checkout-panel .text-xs { font-size:14px; line-height:1.5; }
+.commerce-ui :focus-visible, .order-sheet :focus-visible { outline:2px solid var(--landing-silver,#fff); outline-offset:3px; }
+.commerce-ui [class*="bg-[#E10600]"], .commerce-ui [class*="bg-[var(--landing-vinho)]"],
+.order-sheet .order-sheet-confirm { background:var(--landing-vinho,#E10600); color:var(--commerce-on-accent,#fff); }
+.commerce-ui a[class*="bg-[var(--landing-vinho)]"] svg { color:inherit; }
+.commerce-ui [class*="text-[#E10600]"] { color:var(--landing-silver,#eee); }
+.commerce-ui #cardapio { scroll-margin-top:88px; }
+.order-sheet .order-sheet-header { min-height:0; grid-template-columns:112px minmax(0,1fr); padding:20px; gap:20px; }
+.order-sheet .order-sheet-image { width:112px; height:112px; min-height:0; }
+.order-sheet .order-sheet-title { font-size:24px; line-height:1.2; }
+.order-sheet .order-sheet-price { font-size:20px; }
+.commerce-preview { margin:0 20px 12px; border:1px solid var(--line); border-radius:12px; padding:12px; }
+.commerce-preview summary { cursor:pointer; min-height:32px; font-size:14px; }
+.commerce-preview .sandwich-preview { max-width:280px; margin:auto; }
+.checkout-panel { height:100dvh; }
+.checkout-panel > .flex-1 { min-height:0; }
+@media(max-width:480px){
+ .order-sheet .order-sheet-header { grid-template-columns:80px minmax(0,1fr); gap:12px; padding:16px; }
+ .order-sheet .order-sheet-image { width:80px; height:80px; }
+ .order-sheet .order-sheet-title { font-size:21px; }
+ .checkout-panel > .p-4 { padding:12px; }
+}
+@media(prefers-reduced-motion:reduce){
+ .landing-scope *, .order-sheet * { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+
+.commerce-ui button:has(> svg:only-child) { min-width:44px; }
+.commerce-ui .order-sheet-confirm { color:var(--commerce-on-accent,#fff); }

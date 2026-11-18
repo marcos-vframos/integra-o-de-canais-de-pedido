@@ -1,3 +1,9 @@
+import {evidenceCopy} from '@/lib/commercePresentation'
+import pb from '@/lib/pocketbase/client'
+import type {MenuItem} from '@/types/loyolas'
+import {fmtBRL} from '@/lib/seeds'
+import ProductImage from '@/components/ProductImage'
+import {productFallbackImage} from '@/lib/productPresentation'
 import {approvedLandingImages} from '@/lib/approvedLandingImages'
 import React, { useState, useEffect } from 'react'
 
@@ -72,7 +78,18 @@ import { useLandingContent } from '@/context/LandingContentContext'
 export default function Hero() {
   const { content } = useLandingContent()
   const headlines = content.headlines?.length > 0 ? content.headlines : HERO_HEADLINES
-  const slides = approvedLandingImages(content.heroSlides?.length > 0 ? content.heroSlides : HERO_SLIDES)
+  const [catalog,setCatalog]=useState<MenuItem[]>([])
+  const [paused,setPaused]=useState(false)
+  useEffect(()=>{let active=true;pb.collection('menu').getFullList<MenuItem>({filter:'active = true'}).then(items=>{if(active)setCatalog(items)}).catch(()=>{});return()=>{active=false}},[])
+  const legacyCodes:Record<string,string>={'X-Tudo Especial':'c-xtudo','X-Contra-Filé Tudo':'c-xcontrafiletudo','Dogão Prensado Especial':'h-xhotdogtudo','X-Bacon Supremo':'c-xbacon'}
+  const slides = approvedLandingImages(content.heroSlides?.length > 0 ? content.heroSlides : HERO_SLIDES).map(slide=>{
+    const knownImage=/img.usecurling.com|^\/images\/catalog\//.test(slide.image)
+    const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/gi,'').toLowerCase()
+    const exact=knownImage?catalog.find(item=>normalize(item.name)===normalize(slide.title)):undefined
+    const legacy=knownImage && !!legacyCodes[slide.title]
+    const product=exact||(legacy?catalog.find(item=>item.code===legacyCodes[slide.title]):undefined)
+    return {...slide, product, title:product?.name||(legacy?'Do nosso cardápio':slide.title), price:product?fmtBRL(product.price):(legacy?'Confira no cardápio':slide.price), subtitle:legacy?'Imagem ilustrativa · confira os ingredientes ao pedir':slide.subtitle}
+  })
   const chips =
     content.heroSubtitleChips?.length > 0
       ? content.heroSubtitleChips
@@ -86,29 +103,15 @@ export default function Hero() {
   const [headlineIndex, setHeadlineIndex] = useState(0)
   const [fadeState, setFadeState] = useState<'in' | 'out'>('in')
 
-  // Alterna o headline com transição suave
-  useEffect(() => {
-    if (headlines.length === 0) return
-    const textInterval = setInterval(() => {
-      setFadeState('out')
-      setTimeout(() => {
-        setHeadlineIndex((prev) => (prev + 1) % headlines.length)
-        setFadeState('in')
-      }, 400)
-    }, 5500)
-
-    return () => clearInterval(textInterval)
-  }, [headlines.length])
-
   // Alterna o slide de imagens com crossfade contínuo a cada 4.5s
   useEffect(() => {
-    if (slides.length === 0) return
+    if (slides.length === 0 || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const slideInterval = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % slides.length)
     }, 4500)
 
     return () => clearInterval(slideInterval)
-  }, [slides.length])
+  }, [slides.length, paused])
 
   const safeHeadlineIndex = headlineIndex < headlines.length ? headlineIndex : 0
   const currentHeadline = headlines[safeHeadlineIndex] || HERO_HEADLINES[0]
@@ -117,7 +120,7 @@ export default function Hero() {
   return (
     <section
       id="inicio"
-      className="relative min-h-screen w-full text-white flex items-center justify-center pt-24 pb-12 lg:py-0 overflow-hidden"
+      className="relative min-h-[78vh] w-full text-white flex items-center justify-center pt-28 pb-10 lg:pt-28 lg:pb-12 overflow-hidden"
       aria-label="Apresentação principal"
       style={{ backgroundColor: 'var(--landing-bg-primary, #07140B)' }}
     >
@@ -157,29 +160,20 @@ export default function Hero() {
             </div>
 
             {/* Indicadores de frases alternadas */}
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
               {headlines.map((_, i) => (
                 <button
                   key={i}
                   type="button"
-                  onClick={() => {
-                    setFadeState('out')
-                    setTimeout(() => {
-                      setHeadlineIndex(i)
-                      setFadeState('in')
-                    }, 250)
-                  }}
+                  onClick={() => setHeadlineIndex(i)}
+                  aria-pressed={safeHeadlineIndex===i}
                   aria-label={`Ver mensagem ${i + 1}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    safeHeadlineIndex === i
-                      ? 'w-8 bg-[var(--landing-vinho)]'
-                      : 'w-2 bg-white/20 hover:bg-white/40'
-                  }`}
-                />
+                  className="flex w-11 items-center justify-center rounded-lg hover:bg-white/10"
+                ><span className={'h-1.5 rounded-full '+(safeHeadlineIndex===i?'w-8 bg-white':'w-2 bg-white/30')}/></button>
               ))}
               <span className="ml-2 text-[11px] uppercase tracking-wider text-[#C4C4C4]/70 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-[#E2E8F0]" />
-                {currentHeadline?.badge}
+                {evidenceCopy(currentHeadline?.badge||'','Preparado na hora no Araretama')}
               </span>
             </div>
 
@@ -188,7 +182,7 @@ export default function Hero() {
               {chips.map((chip, idx) => (
                 <React.Fragment key={idx}>
                   {idx > 0 && <span className="text-white/30">•</span>}
-                  <span className={idx === 0 ? 'text-white font-medium' : ''}>{chip}</span>
+                  <span className={idx === 0 ? 'text-white font-medium' : ''}>{evidenceCopy(chip,'Lanches preparados no Araretama')}</span>
                 </React.Fragment>
               ))}
             </div>
@@ -209,19 +203,7 @@ export default function Hero() {
 
             </div>
 
-            {/* Avaliação social */}
-            <div className="pt-4 border-t border-white/[0.08] w-full flex items-center gap-3 text-xs text-[#C4C4C4]">
-              <div className="flex items-center gap-1 text-white font-semibold">
-                <span className="tabular-nums">5,0</span>
-                <div className="flex gap-0.5">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="w-3 h-3 fill-white text-white" />
-                  ))}
-                </div>
-              </div>
-              <span className="text-white/30">|</span>
-              <span>Classificação máxima comprovada no Google e Facebook</span>
-            </div>
+            <p className="pt-4 border-t border-white/10 text-sm text-zinc-300">Retirada no Araretama · Entrega nos endereços atendidos</p>
           </div>
 
           {/* Lado Direito: Carrossel com CROSSFADE suave entre imagens em loop */}
@@ -232,18 +214,19 @@ export default function Hero() {
                 return (
                   <div
                     key={idx}
+                    aria-hidden={!isActive}
                     className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
                       isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
                     }`}
                   >
-                    <img
+                    {slide.product ? <ProductImage item={slide.product} fallback={productFallbackImage(slide.product)} presentation="cover"/> : <img
                       src={slide.image}
                       alt={slide.title}
                       className={`w-full h-full ${(typeof slide.image==='string' && slide.image.startsWith('/images/catalog/'))?'object-contain p-5':'object-cover'} object-center filter contrast-[1.05] transition-transform duration-[6000ms] ease-out ${
                         isActive ? 'scale-105' : 'scale-100'
                       }`}
                       loading={idx === 0 ? 'eager' : 'lazy'}
-                    />
+                    />}
 
                     {/* Gradiente escuro para legibilidade */}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0A150D]/95 via-[#0A150D]/40 to-transparent" />
@@ -252,11 +235,11 @@ export default function Hero() {
                     <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 flex flex-col gap-2">
                       <div className="flex items-center justify-between">
                         <span className="editorial-tag text-emerald-400 font-bold bg-[#0A150D]/80 px-2.5 py-1 rounded border border-white/10">
-                          {slide.tag}
+                          {evidenceCopy(slide.tag,'Destaque do cardápio')}
                         </span>
                         <div className="text-right">
                           <span className="text-[10px] uppercase tracking-wider text-[#C4C4C4] block">
-                            a partir de
+                            no cardápio
                           </span>
                           <span className="font-heading font-extrabold text-[#F3F4F6] text-lg sm:text-xl tabular-nums">
                             {slide.price}
@@ -277,6 +260,7 @@ export default function Hero() {
                 )
               })}
 
+              <button type="button" aria-label={paused?'Retomar carrossel de fotos':'Pausar carrossel de fotos'} aria-pressed={paused} onClick={()=>setPaused(p=>!p)} className="absolute bottom-36 right-4 z-20 rounded-lg border border-white/25 bg-black/80 px-3 text-xs text-white">{paused?'Retomar fotos':'Pausar fotos'}</button>
               {/* Botões seletores de imagem na parte superior */}
               <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 bg-[#0A150D]/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
                 {slides.map((_, i) => (
@@ -285,17 +269,16 @@ export default function Hero() {
                     type="button"
                     onClick={() => setSlideIndex(i)}
                     aria-label={`Ver foto ${i + 1}`}
-                    className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                      slideIndex === i ? 'w-5 bg-[var(--landing-vinho)]' : 'w-2 bg-white/40 hover:bg-white/70'
-                    }`}
-                  />
+                    aria-pressed={slideIndex===i}
+                    className="flex w-11 items-center justify-center rounded-lg hover:bg-white/10"
+                  ><span className={'h-2 rounded-full '+(slideIndex===i?'w-5 bg-white':'w-2 bg-white/40')}/></button>
                 ))}
               </div>
             </div>
 
             {/* Dica de rolagem sutil no Hero */}
             <div className="hidden lg:flex items-center justify-center gap-2 mt-4 text-[11px] uppercase tracking-widest text-[#C4C4C4]/50">
-              <span>Role para explorar tela a tela</span>
+              <span>Conheça o cardápio abaixo</span>
               <ChevronDown className="w-3.5 h-3.5 animate-bounce" />
             </div>
           </div>
@@ -304,3 +287,4 @@ export default function Hero() {
     </section>
   )
 }
+

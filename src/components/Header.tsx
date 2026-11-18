@@ -12,8 +12,8 @@ interface HeaderProps {
 
 const navLinks = [
   { href: '#inicio', label: 'Início', id: 'inicio' },
-  { href: '#historia', label: 'Origem', id: 'historia' },
   { href: '#cardapio', label: 'Cardápio', id: 'cardapio' },
+  { href: '#historia', label: 'Origem', id: 'historia' },
   { href: '#avaliacoes', label: 'Avaliações', id: 'avaliacoes' },
   { href: '#instagram', label: 'Instagram', id: 'instagram' },
   { href: '#localizacao', label: 'Horários & Ponto', id: 'localizacao' },
@@ -231,4 +231,5 @@ export default function Header({ activeSection = 'inicio' }: HeaderProps) {
     </>
   )
 }
+
 

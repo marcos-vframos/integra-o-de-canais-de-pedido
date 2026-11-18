@@ -1,4 +1,7 @@
-import {searchDeliveryLocations} from '@/lib/deliveryLocationSearch'
+import FeaturedMenu from '@/components/FeaturedMenu'
+import * as Dialog from '@radix-ui/react-dialog'
+import {deliveryQuoteReady} from '@/lib/commercePresentation'
+import {searchDeliveryLocations,deliveryAddressCandidates,type DeliverySearchResult} from '@/lib/deliveryLocationSearch'
 import {DeliveryAddressFields} from '@/components/DeliveryAddressFields'
 import {WhatsAppOrderFollow} from '@/components/WhatsAppOrderFollow'
 import {getCustomerToken,rememberTrackedOrder} from '@/lib/customerPortal'
@@ -135,6 +138,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   const [manualPoint,setManualPoint]=useState<{key:string;lat:number;lng:number}|null>(null)
   const [confirmingAddress,setConfirmingAddress]=useState(false)
   const addressConfirmed=confirmedAddress===addressSignature
+  const quoteReady=deliveryQuoteReady(deliveryType,addressConfirmed,deliveryRoute,deliveryFeePending,confirmingAddress||quotingRoute)
+  const [addressCandidates,setAddressCandidates]=useState<DeliverySearchResult[]>([])
+  useEffect(()=>setAddressCandidates([]),[addressKey])
   const confirmationRequest=useRef(0)
   const confirmDeliveryAddress=async()=>{
     if(!customerAddress.trim()||!customerHouseNumber.trim()){setDeliveryFeePending('Preencha a rua, o bairro, a cidade e o número.');return}
@@ -144,8 +150,11 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       let point=manualPoint?.key===addressKey?manualPoint:null
       if(!point){
         const results=await searchDeliveryLocations('address',customerAddress+', '+customerHouseNumber)
-        const result=results.find(r=>r.lat!==undefined&&r.lng!==undefined)
-        if(!result)throw Error('Endereço não localizado. Escolha o ponto no mapa e confirme novamente.')
+        if(signatureRef.current!==signature||request!==confirmationRequest.current)return
+        const candidates=deliveryAddressCandidates(results)
+        if(candidates.length>1){setAddressCandidates(candidates);throw Error('Encontramos mais de um local. Escolha o endereço abaixo ou ajuste o ponto no mapa e confirme.')}
+        const result=candidates[0]
+        if(!result)throw Error('Endereço não localizado em Pindamonhangaba. Escolha o ponto no mapa e confirme novamente.')
         point={key:addressKey,lat:result.lat!,lng:result.lng!}
       }
       if(signatureRef.current!==signature||request!==confirmationRequest.current)return
@@ -854,7 +863,6 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   // The landing cards send the selected canonical product to this single store instance.
   // Its state powers native customization, vouchers, customer account, basket and checkout.
   useEffect(() => {
-    if (!embedded) return
     const chooseProduct = (event: Event) => {
       const itemId = (event as CustomEvent<{ itemId?: string }>).detail?.itemId
       if (!itemId) return
@@ -882,7 +890,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   }
 
   return (
-    <div className={embedded ? "relative w-full bg-[#09090B] text-[#FAFAFA] flex flex-col font-sans selection:bg-[#E10600] selection:text-white" : "min-h-screen bg-[#09090B] text-[#FAFAFA] flex flex-col font-sans selection:bg-[#E10600] selection:text-white"}>
+    <div className={embedded ? "commerce-ui relative w-full bg-[#09090B] text-[#FAFAFA] flex flex-col font-sans selection:bg-[#E10600] selection:text-white" : "landing-scope commerce-ui min-h-screen bg-[#09090B] text-[#FAFAFA] flex flex-col font-sans selection:bg-[#E10600] selection:text-white"}>
       {/* The landing already has its own header; avoid duplicate navigation when embedded. */}
       {!embedded && <header className="sticky top-0 z-30 bg-[#121215]/95 backdrop-blur-md border-b border-[#27272A] px-4 py-3 shadow-md">
         <div className="max-w-3xl mx-auto flex items-center justify-between gap-3">
@@ -965,130 +973,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
 
       {/* 2. Conteúdo Principal: available on legacy /loja, hidden when mounted inside Landing. */}
       {!embedded && (
-      <main className={embedded ? "w-full max-w-5xl mx-auto p-4 pb-7" : "flex-1 max-w-3xl w-full mx-auto p-4 pb-28"}>
-        {/* Barra de Busca */}
-        <div className="relative mb-4">
-          <Search
-            size={16}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A9CA0] pointer-events-none"
-          />
-          <input
-            type="text"
-            placeholder="Buscar por lanche, cachorro-quente, refrigerante..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#121215] border border-[#27272A] text-sm text-white placeholder:text-[#9A9CA0] focus:outline-none focus:border-[#E10600] transition-colors"
-          />
-          {searchTerm && (
-            <button
-              onClick={() => setSearchTerm('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-[#9A9CA0] hover:text-white"
-            >
-              <X size={14} />
-            </button>
-          )}
-        </div>
-
-        {!embedded && <StorePromotionCarousel />}
-
-        {/* Categorias (Pills horizontais) */}
-        <div className="flex flex-wrap items-center gap-2 pb-2 mb-5">
-          {availableCategories.map((cat) => {
-            const active = currentCategory === cat
-            return (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => { setActiveCategory(cat); setSelectedSubcategory('') }}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all select-none cursor-pointer ${
-                  active
-                    ? 'bg-[#E10600] text-white shadow-[0_0_10px_rgba(225,6,0,0.35)]'
-                    : 'bg-[#121215] text-[#C0C0C0] border border-[#27272A] hover:border-[#3f3f46]'
-                }`}
-              >
-                {cat}
-              </button>
-            )
-          })}
-        </div>
-
-        {!searchTerm.trim() && <MenuSubcategoryTabs category={currentCategory} selected={selectedSubcategory} onSelect={setSelectedSubcategory} />}
-
-        {/* Lista de Itens do Cardápio Canônico */}
-        {filteredMenu.length === 0 ? (
-          <div className="text-center py-16 px-4 rounded-2xl border border-dashed border-[#27272A] bg-[#121215]">
-            <p className="text-[#C0C0C0] text-sm font-medium">Nenhum item encontrado.</p>
-            <p className="text-xs text-[#9A9CA0] mt-1">
-              Tente buscar por outro termo ou escolha outra categoria.
-            </p>
-          </div>
-        ) : (
-          <div className={embedded ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
-            {filteredMenu.map((item) => {
-              const hasRecipe = Boolean(item.recipe && item.recipe.length > 0)
-              const recipeDescriptions = hasRecipe
-                ? (item.recipe || [])
-                    .map((r) => stockById(r?.ingredientId)?.name || '')
-                    .filter(Boolean)
-                    .join(', ')
-                : ''
-
-              return (
-                <div
-                  key={item.id}
-                  className="bg-[#121215] border border-[#27272A] rounded-xl p-3.5 flex flex-col justify-between hover:border-[#3f3f46] transition-all group"
-                >
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-bold text-sm text-white leading-snug group-hover:text-[#E10600] transition-colors">
-                        {item.name}
-                      </h3>
-                      <span className="text-xs px-2 py-0.5 rounded bg-[#17171C] text-[#9A9CA0] shrink-0 font-medium">
-                        {item.category}
-                      </span>
-                    </div>
-
-                    {recipeDescriptions && (
-                      <p className="text-[11px] text-[#9A9CA0] line-clamp-2 mt-1 leading-relaxed">
-                        {recipeDescriptions}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between mt-3 pt-2.5 border-t border-[#1f1f23]">
-                    <span className="font-bold text-base text-white font-mono">
-                      {fmtBRL(item.price)}
-                    </span>
-
-                    <div className="flex items-center gap-1.5">
-                      {hasRecipe ? (
-                        <button
-                          type="button"
-                          disabled={!isOpen}
-                          onClick={() => handleOpenCustomize(item)}
-                          className="px-3 py-1.5 rounded-lg bg-[#E10600] hover:bg-[#9E0400] text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                        >
-                          <SlidersHorizontal size={13} />
-                          <span>Personalizar</span>
-                        </button>
-                      ) : (
-                        <button
-                          type="button"
-                          disabled={!isOpen}
-                          onClick={() => handleQuickAdd(item)}
-                          className="px-3 py-1.5 rounded-lg bg-[#E10600] hover:bg-[#9E0400] text-white text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-                        >
-                          <Plus size={13} />
-                          <span>Adicionar</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
+      <main className="w-full pb-28">
+        <div className="mx-auto max-w-7xl px-4 py-6"><StorePromotionCarousel /></div>
+        <FeaturedMenu />
       </main>
 
       )}
@@ -1142,23 +1029,20 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
 
       {/* 4. Drawer de Carrinho e Checkout */}
       {cartOpen && (
-        <div
-          className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm flex justify-end"
-          onClick={() => setCartOpen(false)}
-        >
-          <div
-            className="w-full max-w-md bg-[#121215] border-l border-[#27272A] h-full flex flex-col shadow-2xl animate-in slide-in-from-right duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <Dialog.Root open onOpenChange={open=>{if(!open)setCartOpen(false)}}>
+          <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[90] bg-black/80 backdrop-blur-sm" />
+          <Dialog.Content aria-describedby={undefined} className="commerce-ui checkout-panel fixed inset-y-0 right-0 z-[91] w-full max-w-xl bg-[#121215] border-l border-[#27272A] flex flex-col shadow-2xl">
             {/* Header Carrinho */}
             <div className="px-4 py-3.5 border-b border-[#27272A] flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShoppingBag size={18} className="text-[#E10600]" />
-                <h2 className="font-bold text-base text-white">Seu Pedido</h2>
+                <Dialog.Title className="font-bold text-xl text-white">Seu pedido</Dialog.Title>
               </div>
               <button
                 type="button"
                 onClick={() => setCartOpen(false)}
+                aria-label="Fechar pedido"
                 className="w-8 h-8 rounded-lg bg-[#17171C] text-[#C0C0C0] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X size={16} />
@@ -1214,7 +1098,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                               type="button"
                               onClick={() => handleRemoveCartLine(line.cartLineId)}
                               className="text-[#9A9CA0] hover:text-red-400 p-1 cursor-pointer"
-                              title="Remover item"
+                              title="Remover item" aria-label={`Remover ${item?.name || 'item'} do pedido`}
                             >
                               <Trash2 size={14} />
                             </button>
@@ -1262,6 +1146,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
+                              aria-label={`Diminuir quantidade de ${item?.name || 'item'}`}
                               onClick={() => handleCartQtyChange(line.cartLineId, -1)}
                               className="w-7 h-7 rounded-lg bg-[#27272A] hover:bg-[#3f3f46] text-white flex items-center justify-center transition-colors cursor-pointer"
                             >
@@ -1272,6 +1157,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                             </span>
                             <button
                               type="button"
+                              aria-label={`Aumentar quantidade de ${item?.name || 'item'}`}
                               onClick={() => handleCartQtyChange(line.cartLineId, 1)}
                               className="w-7 h-7 rounded-lg bg-[#27272A] hover:bg-[#3f3f46] text-white flex items-center justify-center transition-colors cursor-pointer"
                             >
@@ -1310,7 +1196,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                           type="text"
                           required
                           placeholder="Como podemos te chamar?"
-                          value={customerName}
+                          aria-label="Seu nome" autoComplete="name" value={customerName}
                           onChange={(e) => setCustomerName(e.target.value)}
                           className="w-full pl-9 pr-3 py-2 bg-[#17171C] border border-[#27272A] rounded-lg text-xs text-white placeholder:text-[#9A9CA0] focus:outline-none focus:border-[#E10600]"
                         />
@@ -1330,7 +1216,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                           type="tel"
                           required
                           placeholder="(12) 99999-9999"
-                          value={customerPhone}
+                          aria-label="WhatsApp com DDD" autoComplete="tel" value={customerPhone}
                           onChange={(e) => setCustomerPhone(e.target.value)}
                           className="w-full pl-9 pr-3 py-2 bg-[#17171C] border border-[#27272A] rounded-lg text-xs text-white placeholder:text-[#9A9CA0] focus:outline-none focus:border-[#E10600]"
                         />
@@ -1375,6 +1261,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                       <div className="mt-3 space-y-3 p-3 bg-zinc-950/60 rounded-xl border border-zinc-800">
                         {deliveryRoute&&addressConfirmed&&<p className="text-xs text-zinc-300">Trajeto: {deliveryRoute.distanceKm.toFixed(1)} km pelas vias · cerca de {Math.ceil(deliveryRoute.durationMinutes)} min, sem incluir preparo.</p>}
                         {deliveryFeePending&&<p role="status" className="text-xs text-amber-300">{deliveryFeePending}</p>}
+                        {addressCandidates.length>0&&<fieldset className="space-y-2 rounded-xl border border-amber-500/40 p-3"><legend className="text-sm font-semibold">Qual é o endereço da entrega?</legend>{addressCandidates.map(candidate=><button key={candidate.id} type="button" className="block w-full rounded-lg border border-white/20 p-3 text-left text-sm hover:bg-white/10" onClick={()=>{const point={key:addressKey,lat:candidate.lat!,lng:candidate.lng!};setManualPoint(point);setDeliveryLat(point.lat);setDeliveryLng(point.lng);setUseMapLocation(true);setAddressCandidates([])}}>{candidate.label}</button>)}</fieldset>}
+
 
                         {/* Botão de Compartilhar Localização com Mapa Real */}
                         <div className="space-y-2">
@@ -1479,7 +1367,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                           <input
                             type="text"
                             readOnly
-                            value={pixEMV}
+                            aria-label="Código Pix copia e cola" value={pixEMV}
                             className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-[10px] text-zinc-300 font-mono truncate"
                           />
                           <button
@@ -1511,7 +1399,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                           <input
                             type="number"
                             placeholder="Ex: 50 ou 100"
-                            value={changeFor}
+                            aria-label="Troco para quanto" value={changeFor}
                             onChange={(e) => setChangeFor(e.target.value)}
                             className="flex-1 px-3 py-2 bg-[#17171C] border border-[#27272A] rounded-lg text-xs text-white placeholder:text-[#9A9CA0] focus:outline-none focus:border-[#E10600]"
                           />
@@ -1564,14 +1452,15 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
             {/* Footer Carrinho / Botão Enviar */}
             {cart.length > 0 && (
               <div className="p-4 border-t border-[#27272A] bg-[#121215] space-y-3">
-                <div className="rounded-xl border border-[#27272A] bg-[#17171C] p-3 space-y-2">
+                <details className="rounded-xl border border-[#27272A] bg-[#17171C] p-3 space-y-2">
+                  <summary className="cursor-pointer text-sm font-semibold">Tenho um cupom</summary>
                   <label className="text-[11px] font-bold uppercase tracking-wide text-zinc-400">Voucher, código ou cupom</label>
                   <div className="flex gap-2">
-                    <input value={voucherCode} onChange={(e)=>setVoucherCode(e.target.value.toUpperCase())} placeholder="Ex.: LOY-A1B2C3" className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs uppercase text-white" />
+                    <input aria-label="Código do cupom" value={voucherCode} onChange={(e)=>setVoucherCode(e.target.value.toUpperCase())} placeholder="Ex.: LOY-A1B2C3" className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs uppercase text-white" />
                     <button type="button" onClick={handleApplyVoucherCode} className="rounded-lg bg-[#E10600] px-3 py-2 text-xs font-bold text-white">Aplicar</button>
                   </div>
-                  {voucherMessage && <p className="text-[11px] text-zinc-400">{voucherMessage}</p>}
-                </div>
+                  {voucherMessage && <p role="status" className="text-sm text-zinc-300">{voucherMessage}</p>}
+                </details>
 
                 <div className="flex items-center justify-between text-xs text-[#C0C0C0]">
                   <span>Subtotal</span>
@@ -1580,9 +1469,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
 
                 {deliveryType === 'entrega' && (
                   <div className="flex items-center justify-between text-xs text-zinc-400">
-                    <span>Taxa de Entrega ({selectedFeeNeighborhood || 'Padrão'})</span>
+                    <span>Entrega{quoteReady && selectedFeeNeighborhood ? ` (${selectedFeeNeighborhood})` : ''}</span>
                     <span className="font-bold text-white font-mono">
-                      {fmtBRL(deliveryFeeValue)}
+                      {quoteReady ? fmtBRL(deliveryFeeValue) : 'A calcular'}
                     </span>
                   </div>
                 )}
@@ -1595,14 +1484,14 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                 )}
 
                 <div className="flex items-center justify-between text-base font-bold pt-1 border-t border-zinc-800">
-                  <span className="text-white">Total</span>
+                  <span className="text-white">{quoteReady ? 'Total' : 'Total parcial · sem frete'}</span>
                   <span className="text-white font-mono text-lg">{fmtBRL(finalTotal)}</span>
                 </div>
 
                 <button
                   type="submit"
                   form="public-checkout-form"
-                  disabled={submitting || !isOpen}
+                  disabled={submitting || !isOpen || !quoteReady}
                   className="w-full py-3 rounded-xl bg-[#E10600] hover:bg-[#9E0400] text-white font-bold text-sm flex items-center justify-center gap-2 transition-all shadow-[0_0_15px_rgba(225,6,0,0.3)] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {submitting ? (
@@ -1610,6 +1499,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                       <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       <span>Enviando Pedido ao Caixa...</span>
                     </>
+                  ) : !quoteReady && isOpen ? (
+                    <span>Confirme o endereço para continuar</span>
                   ) : !isOpen ? (
                     <span>Loja Fechada no Momento</span>
                   ) : (
@@ -1621,8 +1512,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                 </button>
               </div>
             )}
-          </div>
-        </div>
+          </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       )}
 
       {/* 5. Modal de Confirmação Pós-Envio */}
@@ -1696,7 +1588,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
 
       {/* 6. Modal de Customização Reutilizado */}
       <CustomizeModal
-        presentation={embedded ? 'sheet' : 'modal'}
+        presentation="sheet"
         item={customizeItem}
         beverageFlavors={customizeFlavors}
         setBeverageFlavors={setCustomizeFlavors}
@@ -1771,5 +1663,6 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
     </div>
   )
 }
+
 
 

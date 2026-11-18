@@ -1,3 +1,4 @@
+import {evidenceCopy} from '@/lib/commercePresentation'
 import { Award, CheckCircle2 } from 'lucide-react'
 import { AutoCarousel } from '@/components/AutoCarousel'
 import { useLandingContent } from '@/context/LandingContentContext'
@@ -31,7 +32,7 @@ export default function Story() {
   return (
     <section
       id="historia"
-      className="min-h-screen w-full bg-[var(--landing-bg-secondary)] text-white relative overflow-y-auto overflow-x-hidden border-b border-white/[0.06] snap-start flex items-center py-20 lg:py-24"
+      className="w-full bg-[var(--landing-bg-secondary)] text-white relative overflow-y-auto overflow-x-hidden border-b border-white/[0.06] snap-start flex items-center py-16 lg:py-20"
       aria-labelledby="historia-heading"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full my-auto">
@@ -77,7 +78,7 @@ export default function Story() {
               <div className="p-5 rounded-md card-premium">
                 <div className="flex items-center gap-2.5 text-white mb-1.5">
                   <Award className="w-4 h-4 text-white/80" />
-                  <h3 className="font-heading font-semibold text-sm">{storyCard1Title}</h3>
+                  <h3 className="font-heading font-semibold text-sm">{evidenceCopy(storyCard1Title,'Nossa cozinha')}</h3>
                 </div>
                 <p className="text-xs text-[#C4C4C4] leading-relaxed">{storyCard1Desc}</p>
               </div>
@@ -85,9 +86,9 @@ export default function Story() {
               <div className="p-5 rounded-md card-premium">
                 <div className="flex items-center gap-2.5 text-white mb-1.5">
                   <CheckCircle2 className="w-4 h-4 text-white/80" />
-                  <h3 className="font-heading font-semibold text-sm">{storyCard2Title}</h3>
+                  <h3 className="font-heading font-semibold text-sm">{evidenceCopy(storyCard2Title,'Opinião dos clientes')}</h3>
                 </div>
-                <p className="text-xs text-[#C4C4C4] leading-relaxed">{storyCard2Desc}</p>
+                <p className="text-xs text-[#C4C4C4] leading-relaxed">{evidenceCopy(storyCard2Desc,'Consulte os comentários dos clientes nas plataformas de avaliação.')}</p>
               </div>
             </div>
           </div>
@@ -96,3 +97,4 @@ export default function Story() {
     </section>
   )
 }
+

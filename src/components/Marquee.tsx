@@ -1,3 +1,4 @@
+import {evidenceCopy} from '@/lib/commercePresentation'
 import { MARQUEE_ITEMS } from '@/data/loyolasData'
 import { useLandingContent } from '@/context/LandingContentContext'
 
@@ -17,7 +18,7 @@ export default function Marquee() {
         {items.map((text, idx) => (
           <div key={idx} className="flex items-center mx-6 cursor-default">
             <span className="font-heading text-xs tracking-[0.16em] uppercase text-[#E2E8F0]/90">
-              {text}
+              {evidenceCopy(text,'Atendimento no Araretama')}
             </span>
             <span className="inline-block w-1 h-1 rounded-full bg-[#8F0F1B] ml-6 opacity-70" />
           </div>
@@ -26,3 +27,4 @@ export default function Marquee() {
     </aside>
   )
 }
+

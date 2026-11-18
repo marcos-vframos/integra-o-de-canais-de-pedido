@@ -1,3 +1,4 @@
+import {editorialText} from '@/lib/commercePresentation'
 import { useEffect, useRef, useState } from 'react'
 import { Tag } from 'lucide-react'
 import pb from '@/lib/pocketbase/client'
@@ -94,7 +95,7 @@ export default function StorePromotionCarousel() {
           const media = mediaFor(campaign)
           const accent = campaign.palette?.accentVinho || '#E10600'
           return <button key={campaign.id} type="button"
-            aria-label={`Ver detalhes da campanha ${campaign.title}`}
+            aria-label={`Ver detalhes da campanha ${editorialText(campaign.title)}`}
             onClick={event => { triggerRef.current = event.currentTarget; setSelectedId(campaign.id) }}
             className="relative flex min-h-[230px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-5 text-left text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
             {media && (campaignMediaIsVideo(media)
@@ -103,7 +104,7 @@ export default function StorePromotionCarousel() {
             <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/30" />
             <span className="relative z-10 flex h-full flex-1 flex-col">
               <span className="mb-2 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest" style={{ color: accent }}><Tag size={12} />{campaign.badge || 'Campanha ativa'}</span>
-              <span className="block text-xl font-black">{campaign.title}</span>
+              <span className="block text-xl font-black">{editorialText(campaign.title)}</span>
               {campaign.description && <span className="mb-4 mt-2 block line-clamp-3 text-sm text-zinc-200">{campaign.description}</span>}
               <span className="mt-auto self-start rounded-md px-4 py-2 text-xs font-bold text-white" style={{ backgroundColor: accent }}>Ver campanha e benefícios</span>
             </span>
@@ -117,11 +118,11 @@ export default function StorePromotionCarousel() {
         onCloseAutoFocus={event => { event.preventDefault(); triggerRef.current?.focus() }}>
         {selected && <>
           {selected.badge && <span className="pr-8 text-xs font-bold uppercase tracking-widest text-zinc-300">{selected.badge}</span>}
-          <DialogTitle className="pr-6 text-2xl font-black">{selected.title}</DialogTitle>
+          <DialogTitle className="pr-6 text-2xl font-black">{editorialText(selected.title)}</DialogTitle>
           <DialogDescription className="whitespace-pre-line text-sm leading-relaxed text-zinc-200">{selected.description || 'Confira abaixo os detalhes desta campanha.'}</DialogDescription>
           {selectedMedia && (campaignMediaIsVideo(selectedMedia)
             ? <video src={selectedMedia} controls playsInline className="max-h-72 w-full rounded-xl object-contain" />
-            : <img src={selectedMedia} alt={selected.title} className="max-h-72 w-full rounded-xl object-contain" />)}
+            : <img src={selectedMedia} alt={editorialText(selected.title)} className="max-h-72 w-full rounded-xl object-contain" />)}
           <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
             <p className="font-semibold">O que a campanha oferece</p>
             {!!selectedProductIds.length && <p>Escolha um dos produtos participantes abaixo. A cortesia acompanha cada unidade.</p>}
@@ -165,3 +166,4 @@ export default function StorePromotionCarousel() {
     </Dialog>
   </>
 }
+
