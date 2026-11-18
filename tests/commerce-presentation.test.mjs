@@ -30,3 +30,11 @@ test('unverified award and score claims are contextualized and campaign spelling
  assert.equal(evidenceCopy('Pão tostado na hora','Fallback'),'Pão tostado na hora')
  assert.equal(editorialText('BLACK FRAIDAY'),'Black Friday')
 })
+
+test('a similarly named avenue in the same city cannot supply the delivery fee',()=>{
+ const result=(id,street)=>({id,label:street,street,city:'Pindamonhangaba',lat:-22.92,lng:-45.47,provider:'Photon / OpenStreetMap'})
+ const expected='Avenida Prefeito Nicanor Ramos Nogueira, Araretama, Pindamonhangaba - SP'
+ assert.equal(deliveryAddressCandidates([result('wrong','Avenida Prefeito Nicanor Ramos Oliveira')],'Pindamonhangaba',expected).length,0)
+ assert.equal(deliveryAddressCandidates([result('right','Av. Prefeito Nicanor Ramos Nogueira')],'Pindamonhangaba',expected).length,1)
+ assert.equal(deliveryAddressCandidates([result('numeric','Rua 7')],'Pindamonhangaba','Rua 7, Centro').length,1)
+})

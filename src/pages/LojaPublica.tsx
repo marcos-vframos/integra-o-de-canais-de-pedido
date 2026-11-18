@@ -151,7 +151,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       if(!point){
         const results=await searchDeliveryLocations('address',customerAddress+', '+customerHouseNumber)
         if(signatureRef.current!==signature||request!==confirmationRequest.current)return
-        const candidates=deliveryAddressCandidates(results)
+        const candidates=deliveryAddressCandidates(results,'Pindamonhangaba',customerAddress)
         if(candidates.length>1){setAddressCandidates(candidates);throw Error('Encontramos mais de um local. Escolha o endereço abaixo ou ajuste o ponto no mapa e confirme.')}
         const result=candidates[0]
         if(!result)throw Error('Endereço não localizado em Pindamonhangaba. Escolha o ponto no mapa e confirme novamente.')

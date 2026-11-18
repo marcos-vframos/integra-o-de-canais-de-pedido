@@ -47,12 +47,16 @@ export async function searchDeliveryLocations(mode:LocationSearchMode,value:stri
 
 
 /** Keep ambiguous geocoder results explicit instead of charging for the first hit. */
-export function deliveryAddressCandidates(results:DeliverySearchResult[],city='Pindamonhangaba') {
+export function deliveryAddressCandidates(results:DeliverySearchResult[],city='Pindamonhangaba',expectedAddress='') {
  const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase()
+ const roadWords=(value:string)=>normalize(value.split(',')[0]).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(word=>word&&!['rua','avenida','av','r','travessa','alameda','estrada','rodovia','praca','de','da','do','das','dos','e'].includes(word))
+ const expectedWords=roadWords(expectedAddress)
  const candidates:DeliverySearchResult[]=[]
  for(const result of results){
   if(result.lat===undefined||result.lng===undefined||!valid(result.lat,result.lng))continue
   if(result.city&&normalize(result.city)!==normalize(city))continue
+  const candidateWords=roadWords(result.street||result.label)
+  if(expectedWords.length&&!expectedWords.every(word=>candidateWords.includes(word)))continue
   if(candidates.some(other=>Math.abs(other.lat!-result.lat!)<.0001&&Math.abs(other.lng!-result.lng!)<.0001))continue
   candidates.push(result)
  }

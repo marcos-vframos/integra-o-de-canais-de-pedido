@@ -27,7 +27,7 @@ export default function CounterDeliveryAddress({delivery,onChange,onFeeChange}:{
   setMessage('Calculando taxa pelo endereço…')
   const timer=setTimeout(()=>{void (async()=>{
    try{
-    const results=chosen?.key===locationKey?[chosen.point]:deliveryAddressCandidates(await searchDeliveryLocations('address',street+', '+number,'Pindamonhangaba','SP',controller.signal))
+    const results=chosen?.key===locationKey?[chosen.point]:deliveryAddressCandidates(await searchDeliveryLocations('address',street+', '+number,'Pindamonhangaba','SP',controller.signal),'Pindamonhangaba',street)
     if(!alive)return
     if(results.length>1){setCandidates(results);throw Error('Mais de um local encontrado. Selecione o endereço correto abaixo para calcular a taxa.')}
     const point=results[0]
