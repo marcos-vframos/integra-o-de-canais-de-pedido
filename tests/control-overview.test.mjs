@@ -23,9 +23,10 @@ test('financial graph excludes opening balance, pending and reversed entries, an
  assert.equal(series.reduce((s,p)=>s+p.incoming,0),80)
 })
 test('all-history graph groups by month, maintains chronological order and ignores malformed amounts',()=>{
- assert.deepEqual(cashMovementSeries([row('receivable',8,'2026-11-02'),row('receivable',4,'2026-10-20'),row('expense',2,'2026-10-01'),row('expense','bad','2026-10-01')],'all','2026-10-28'),[{date:'2026-10',incoming:4,outgoing:2},{date:'2026-11',incoming:8,outgoing:0}])
+ assert.deepEqual(cashMovementSeries([row('receivable',8,'2026-11-02'),row('receivable',4,'2026-10-20'),row('expense',2,'2026-10-01'),row('expense','bad','2026-10-01')],'all','2026-11-03'),[{date:'2026-10',incoming:4,outgoing:2},{date:'2026-11',incoming:8,outgoing:0}])
 })
 test('completed orders accept both spelling variants and the existing finalized status',()=>{
  for(const status of ['concluido','concluído','finalizado'])assert.equal(completedOrder({status}),true)
  for(const status of ['aceito','pronto','pendente'])assert.equal(completedOrder({status}),false)
 })
+

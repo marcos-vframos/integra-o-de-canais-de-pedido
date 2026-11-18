@@ -1,11 +1,12 @@
+import {eligibleOrder,completedSale} from './orderFacts.ts'
 import type { OrderRecord } from '@/types/loyolas'
 export type ControlKind = 'expense'|'payable'|'receivable'|'opening'|'reconciliation'|'lead'|'interaction'|'quality'|'goal'|'alert'|'cost'|'loss'
 export type ControlRecord = {id:string;kind:ControlKind;data:Record<string,any>;revision:number;created?:string;updated?:string}
 export const controlKinds:ControlKind[]=['expense','payable','receivable','opening','reconciliation','lead','interaction','quality','goal','alert','cost','loss']
-export function validSale(order:OrderRecord){return !/cancelad|recusad|rejeitad/i.test(order.status||'')}
+export const validSale=eligibleOrder
 export function controlSummary(orders:OrderRecord[],records:ControlRecord[],today:string){
- const sales=orders.filter(validSale),live=records.filter(r=>r.data.status!=='void')
- const amount=(kind:ControlKind,settled=false)=>live.filter(r=>r.kind===kind&&(!settled||r.data.status==='settled')).reduce((s,r)=>s+Number(r.data.amount||0),0)
+ const sales=orders.filter(completedSale),live=records.filter(r=>r.data.status!=='void')
+ const amount=(kind:ControlKind,settled=false)=>live.filter(r=>r.kind===kind&&(!settled||r.data.status==='settled')&&(!(r.data.settledDate||r.data.date)||(r.data.settledDate||r.data.date)<=today)).reduce((s,r)=>s+Math.round(Number(r.data.amount||0)*100),0)/100
  const revenue=sales.reduce((s,o)=>s+Number(o.total||0),0)
  const cash=amount('opening')+amount('receivable',true)-amount('expense',true)-amount('payable',true)
  const forecast=(days:number)=>{const end=new Date(today+'T12:00:00Z');end.setUTCDate(end.getUTCDate()+days);const until=end.toISOString().slice(0,10);return cash+live.filter(r=>['payable','receivable'].includes(r.kind)&&r.data.status==='open'&&r.data.date<=until).reduce((s,r)=>s+(r.kind==='receivable'?1:-1)*Number(r.data.amount||0),0)}
@@ -27,3 +28,4 @@ export function productContributions(orders:OrderRecord[],costs:ControlRecord[])
  return [...map.values()].map(p=>{const cost=costs.find(r=>r.kind==='cost'&&r.data.productId===p.id&&r.data.status!=='void');return {...p,cost:cost?Number(cost.data.amount):null,contribution:cost?p.revenue-p.qty*Number(cost.data.amount):null}})
 }
 export const controlToday=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+

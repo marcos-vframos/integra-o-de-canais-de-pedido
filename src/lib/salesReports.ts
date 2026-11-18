@@ -46,7 +46,7 @@ function planExpenses(plan:MonthlyPlan,start:string,end:string){
 }
 function expensesFor(data:ReportData,filters:ReportFilters,start:string,end:string){
  if(filters.expenseBasis==='plan'){const plan=planFor(data.records);if(!plan)throw Error('Cadastre o plano mensal ou selecione despesas lançadas.');return planExpenses(plan,start,end)}
- return money(data.records.filter(r=>['expense','payable','loss'].includes(r.kind)&&r.data.status==='settled'&&inRange(controlDay(r.data.date||r.created),start,end)&&r.data.category!=='stock_purchase').reduce((sum,r)=>sum+(safeNumber(r.data.amount)||0),0))
+ return money(data.records.filter(r=>['expense','payable','loss'].includes(r.kind)&&r.data.status==='settled'&&inRange(controlDay(r.data.settledDate||r.data.date||r.created),start,end)&&!['stock_purchase','variable'].includes(r.data.category)).reduce((sum,r)=>sum+(safeNumber(r.data.amount)||0),0))
 }
 type Line={order:OrderRecord;id:string;name:string;qty:number;revenue:number;variable:number|null;fee:number|null;estimated:boolean;manual:boolean;issues:string[]}
 function productFor(item:OrderItem,menu:MenuItem[]){const exact=menu.find(p=>p.id===item.itemId||p.code===item.itemId);if(exact)return exact;const named=menu.filter(p=>p.name===item.name);return named.length===1?named[0]:undefined}
@@ -108,7 +108,7 @@ export function generateSalesReport(data:ReportData,filters:ReportFilters,genera
  // Closed calendar months with recorded activity, across the whole store. A product
  // absent in an observed month contributes zero; missing store months are not invented.
  const observed=new Set(data.orders.filter(o=>validSale(o)&&completedOrder(o)).map(o=>controlDay(o.created).slice(0,7)).filter(Boolean))
- if(filters.expenseBasis==='entries')for(const r of data.records)if(['expense','payable','loss'].includes(r.kind)&&r.data.status==='settled')observed.add(controlDay(r.data.date||r.created).slice(0,7))
+ if(filters.expenseBasis==='entries')for(const r of data.records)if(['expense','payable','loss'].includes(r.kind)&&r.data.status==='settled')observed.add(controlDay(r.data.settledDate||r.data.date||r.created).slice(0,7))
  const anchor=filters.date<today?filters.date:today
  const history:SalesReport['history']=[],year=Number(anchor.slice(0,4)),month=Number(anchor.slice(5,7))
  for(let ago=filters.historyMonths;ago>=1;ago--){const first=dateString(new Date(Date.UTC(year,month-1-ago,1,12))),key=first.slice(0,7);if(observed.has(key))history.push({month:key,totals:slice(first,endMonth(key)).totals})}
@@ -121,7 +121,7 @@ export function generateSalesReport(data:ReportData,filters:ReportFilters,genera
  return {filters:{...filters},...range,generatedAt,...current,channels,history,annual,notes:[
   'Base: pedidos concluídos; cancelados, recusados e pedidos em andamento ficam fora das vendas.',
   'Custos e resultados são estimados pelos custos atuais cadastrados, não pelo custo histórico de cada venda.',
-  filters.expenseBasis==='plan'?'Despesas do plano mensal proporcionais aos dias decorridos. Lançamentos pagos não são somados novamente.':'Despesas confirmadas por data de lançamento; valores ainda não lançados não estão cobertos. Compras identificadas como estoque ficam fora do resultado.',
+  filters.expenseBasis==='plan'?'Despesas do plano mensal proporcionais aos dias decorridos. Lançamentos pagos não são somados novamente.':'Despesas confirmadas por data de lançamento; valores ainda não lançados não estão cobertos. Compras de estoque e custos variáveis já contemplados na ficha ficam fora deste rateio.',
   'Despesas comuns são distribuídas uma única vez por participação na receita dos produtos de todos os canais; na ausência de receita, pela quantidade.',
   'Frete cobrado é exibido à parte. Custos e taxas do frete não estão apurados neste resultado dos produtos.',
   'Projeção de 12 meses: média dos meses calendários anteriores encerrados com movimento registrado, sem ajuste de sazonalidade. Meses sem registros na loja não são assumidos como zero.',
@@ -141,3 +141,4 @@ export function salesReportCsv(report:SalesReport){
  const cell=(value:string|number|null)=>{if(value===null)return '"Pendente"';let text=typeof value==='number'?String(value).replace('.',','):value;if(typeof value==='string'&&/^\s*[=+@-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'}
  return '\uFEFF'+rows.map(row=>row.map(cell).join(';')).join('\r\n')
 }
+
