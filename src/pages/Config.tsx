@@ -2,6 +2,7 @@ import SettingsNavigation,{SettingsArea} from '@/components/SettingsNavigation'
 import AnalyticsSettings from '@/components/AnalyticsSettings'
 import WhatsAppSettings from '@/components/WhatsAppSettings'
 import PilotActivationCard from '@/components/PilotActivationCard'
+import ManualBackup from '@/components/ManualBackup'
 import SourceCodeDownload from '@/components/SourceCodeDownload'
 import React, { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -303,6 +304,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
     {id:'access',label:'Terminal e acesso',icon:ShieldCheck},
     {id:'install',label:'Instalar aplicativo',icon:Download},
     {id:'pilot',label:'Piloto e ativação',icon:Rocket},
+    {id:'backup',label:'Backup manual',icon:Download},
     {id:'source',label:'Código-fonte',icon:Code2},
   ]
   return (
@@ -673,6 +675,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
 
         </SettingsArea>
         <SettingsArea active={activeSection==='pilot'}><PilotActivationCard /></SettingsArea>
+        <SettingsArea active={activeSection==='backup'}><ManualBackup /></SettingsArea>
         <SettingsArea active={activeSection==='source'}><SourceCodeDownload /></SettingsArea>
 
         <StoreCloseChoiceModal
@@ -686,4 +689,5 @@ export default function Config({panel=false}:{panel?:boolean}) {
     </SettingsNavigation>
   )
 }
+
 
