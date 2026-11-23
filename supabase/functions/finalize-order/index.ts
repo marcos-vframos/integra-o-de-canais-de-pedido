@@ -6,7 +6,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const normalizePhone=(value:unknown)=>{const digits=String(value||'').replace(/\D/g,'');return digits.length===10||digits.length===11?'55'+digits:digits}
 const tenantId = '8c0d61b8-7cf9-44e0-9e17-96832f3848b6'
-const allowed = new Set([
+const allowed = new Set(["https://loyolas-gestao-independente-530iej1zj-sync-squad-hq.vercel.app","https://loyolas-gestao-independente-4vlbm7t5m-sync-squad-hq.vercel.app","https://loyolas-gestao-independente-8ghre9cb6-sync-squad-hq.vercel.app",
   'https://loyolaslanchespinda.vercel.app','https://loyolasgestao.vercel.app','https://integracao-de-canais-de-pedido.vercel.app',
   'https://integracao-de-canais-de-pedido-git-feat-su-4e4eaa-sync-squad-hq.vercel.app',
   'https://loyolas-gestao-independente-git-feat-supab-9fd0ee-sync-squad-hq.vercel.app',
@@ -115,7 +115,7 @@ Deno.serve(async(request: Request) => {
   if (!Array.isArray(payload.items) || payload.items.length<1 || payload.items.length>40)
     return reply(request,422,{error:'Carrinho vazio ou inválido'})
   try {
-    if(origin==='online'&&payload.deliveryType==='entrega'){
+    if(payload.deliveryType==='entrega'){
       const {data:existing}=await admin.from('orders').select('id').eq('tenant_id',tenantId).eq('idempotency_key',payload.clientRequestId).maybeSingle()
       const {data:company}=await admin.from('tenants').select('status').eq('id',tenantId).single()
       if(!existing&&['ACTIVE','TRIAL'].includes(company?.status)){

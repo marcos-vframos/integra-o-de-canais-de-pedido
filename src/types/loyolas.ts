@@ -103,6 +103,8 @@ export interface CartLine {
 }
 
 export interface CounterDelivery {
+  deliveryLat?:number
+  deliveryLng?:number
   customerStreet?:string
   customerCep?:string
   customerHouseNumber?:string
@@ -114,4 +116,5 @@ export interface CounterDelivery {
   customerPhone:string
   customerAddress:string
 }
+
 

@@ -93,6 +93,7 @@ export default function Gestao() {
   const [payment, setPayment] = useState<'Dinheiro' | 'Pix' | 'Cartão'>('Dinheiro')
   const [orderDiscount, setOrderDiscount] = useState<number>(0)
   const [orderDeliveryFee, setOrderDeliveryFee] = useState<number>(0)
+  const [checkoutBusy,setCheckoutBusy]=useState(false)
   const [counterDelivery,setCounterDelivery]=useState<CounterDelivery>({deliveryType:'retirada',customerName:'',customerPhone:'',customerAddress:''})
   const [banner, setBanner] = useState('')
   const [lastFinalizedOrder, setLastFinalizedOrder] = useState<OrderRecord | null>(null)
@@ -679,6 +680,7 @@ export default function Gestao() {
   // Finalize balcão order
   const finalizeOrder = async () => {
     if (cart.length === 0) return
+    if(counterDelivery.deliveryType==='entrega'&&(counterDelivery.customerName.trim().length<2||counterDelivery.customerPhone.replace(/\D/g,'').length<10||!counterDelivery.customerHouseNumber?.trim())){toast({title:'Complete os dados da entrega',description:'Informe nome, telefone com DDD e número da casa (ou S/N).',variant:'destructive'});return}
     if(counterDelivery.deliveryType==='entrega'&&counterDelivery.deliveryAddressStatus!=='ready'){toast({title:'Aguarde o cálculo da taxa pelo endereço',description:'Preencha o CEP ou endereço completo e o número da casa.',variant:'destructive'});return}
 
     const items = cart.map((l) => {
@@ -777,6 +779,7 @@ export default function Gestao() {
 
     if(submittingOrder.current)return
     submittingOrder.current=true
+    setCheckoutBusy(true)
     try {
       const res = await pb.send<{
         success: boolean
@@ -819,7 +822,7 @@ export default function Gestao() {
       console.warn('Erro ao finalizar pedido, verificando offline:', err)
       const status = err?.status || err?.response?.status || err?.data?.code
       const isNetworkFail =
-        !status || status === 0 || status >= 500 || err?.message?.includes?.('fetch')
+        (!status || status === 0) && (err instanceof TypeError || /fetch|network|offline/i.test(err?.message||''))
 
       if (isNetworkFail) {
         handleSaveOffline()
@@ -830,7 +833,7 @@ export default function Gestao() {
           variant: 'destructive',
         })
       }
-    }finally{submittingOrder.current=false}
+    }finally{submittingOrder.current=false;setCheckoutBusy(false)}
   }
 
   // Cardapio CRUD
@@ -1348,6 +1351,7 @@ export default function Gestao() {
 
         {currentTab === 'pedido' && (
           <TabPedido
+            isSubmitting={checkoutBusy}
             onDeleteOrder={handleDeleteOrder}
             delivery={counterDelivery}
             onDeliveryChange={setCounterDelivery}
@@ -1548,5 +1552,6 @@ export default function Gestao() {
     </div>
   )
 }
+
 
 
