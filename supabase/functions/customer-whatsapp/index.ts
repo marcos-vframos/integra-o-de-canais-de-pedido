@@ -1,6 +1,6 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.95.0'
 import {templateMessage,validConnection} from './messages.ts'
-const origins=new Set(['https://loyolaslanchespinda.vercel.app','https://loyolasgestao.vercel.app','https://integracao-de-canais-de-pedido.vercel.app','https://integracao-de-canais-de-pedido-git-feat-su-4e4eaa-sync-squad-hq.vercel.app','https://loyolas-gestao-independente.vercel.app','https://loyolas-gestao-independente-git-feat-supab-9fd0ee-sync-squad-hq.vercel.app'])
+const origins=new Set(["https://loyolas-gestao-independente-530iej1zj-sync-squad-hq.vercel.app","https://loyolas-gestao-independente-4vlbm7t5m-sync-squad-hq.vercel.app",'https://loyolaslanchespinda.vercel.app','https://loyolasgestao.vercel.app','https://integracao-de-canais-de-pedido.vercel.app','https://integracao-de-canais-de-pedido-git-feat-su-4e4eaa-sync-squad-hq.vercel.app','https://loyolas-gestao-independente.vercel.app','https://loyolas-gestao-independente-git-feat-supab-9fd0ee-sync-squad-hq.vercel.app'])
 const hex=(b:ArrayBuffer)=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')
 const random=()=>hex(crypto.getRandomValues(new Uint8Array(32)).buffer)
 const digest=async(s:string)=>hex(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))
