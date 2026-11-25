@@ -4,7 +4,7 @@ export const controlAreas=[
  {id:'finance',title:'Financeiro',pages:[['sales','Vendas concluídas'],['closing','Revisão de fechamento'],['pricing','Custos e precificação'],['cash','Fluxo de caixa'],['expenses','Registro de despesas'],['payables','Contas a pagar'],['receivables','Contas a receber'],['reconciliation','Conciliação financeira'],['profit','Produtos e margens']]},
  {id:'operation',title:'Operação',pages:[['operation','Pedidos e capacidade'],['stock','Estoque e desperdício'],['quality','Qualidade dos pedidos']]},
  {id:'relationship',title:'Relacionamento',pages:[['journey','Clientes e leads'],['relationship','Histórico e retornos'],['promotions','Promoções']]},
- {id:'control',title:'Controle',pages:[['goals','Metas e limites'],['sources','Origens e atualização'],['audit','Histórico de ações']]}
+ {id:'control',title:'Controle',pages:[['health','Saúde e conversão'],['goals','Metas e limites'],['sources','Origens e atualização'],['audit','Histórico de ações']]}
 ]
 type Props={section:string;go:(id:string)=>void;menuOpen:boolean;toggleMenu:()=>void;expanded:Record<string,boolean>;toggleArea:(id:string)=>void}
 export default function ControlSidebar({section,go,menuOpen,toggleMenu,expanded,toggleArea}:Props){

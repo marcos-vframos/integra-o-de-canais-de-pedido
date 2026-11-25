@@ -1,3 +1,4 @@
+import {operationMetric} from '../src/lib/operationMetric.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -14,7 +15,8 @@ function adapter(saved, handler, overrides = {}) {
   const calls=[]
   const context = {exports:{}, ENV:{VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_test'},
     localStorage:{getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)},
-    URLSearchParams, File, FormData, crypto, AbortSignal, setInterval, clearInterval,
+    URLSearchParams, File, FormData, crypto, AbortSignal, setInterval, clearInterval, performance,
+    require:name=>{if(name==='../operationMetric')return {operationMetric};throw Error('Unexpected test dependency')},
     fetch:async(url,opts)=>{ calls.push({url,opts}); return handler(url,opts) },
     ...overrides,
   }
@@ -284,4 +286,5 @@ test('dispatch response immediately exposes the confirmed courier, reporting dat
  const saved=await a.pb.collection('orders').update('sale',{status:'pronto',motoboyId:'courier'})
  assert.equal(saved.motoboyId,'courier');assert.equal(saved.motoboyAssignedAt,'2026-10-23T12:00:00Z');assert.equal(saved.created,'2026-10-01T12:00:00Z');assert.equal(saved.deliveryFee,7);assert.equal(saved.total,87)
 })
+
 

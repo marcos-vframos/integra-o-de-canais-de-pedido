@@ -1,3 +1,4 @@
+import {operationMetric} from '../operationMetric'
 /**
  * PocketBase-shaped compatibility adapter implemented against Supabase REST, Auth,
  * Storage and Edge Functions. Allows gradual refactoring of both existing Vite apps.
@@ -154,6 +155,17 @@ const request=async(path:string, options:RequestInit={},preferAuth=true,retried=
     throw e
   }
   return body
+}
+// Metrics never block, repeat or alter operational requests.
+async function measuredOperation<T>(operation:'checkout'|'delivery',payload:unknown,run:()=>Promise<T>):Promise<T>{
+ const started=performance.now(),operator=authStore.record?.id
+ const record=(success:boolean,status:number)=>{
+  if(!operator||!authStore.isValid||authStore.record?.id!==operator||(payload as any)?.action==='capabilities')return
+  const body=payload as any
+  const metric=operationMetric(operation,success,performance.now()-started,status,body?.integrationTest===true||body?.integration_test===true)
+  void request('/rest/v1/rpc/record_operation_metric',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId,...metric})},true).catch(()=>{})
+ }
+ try{const result=await run();const ok=(result as any)?.ok!==false&&(result as any)?.success!==false;record(ok,ok?200:422);return result}catch(error:any){record(false,error?.status||0);throw error}
 }
 const extractWhere=(name:string,filter?:string,query=new URLSearchParams())=>{
   if(!filter)return
@@ -408,13 +420,13 @@ const pb={
       await ensureOperatorSession()
       return request('/rest/v1/rpc/activate_store_pilot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId})},true) as Promise<T>
     }
-    const controlRpc:Record<string,string>={'/backend/v1/control/backup':'export_store_backup','/backend/v1/control/access':'control_access','/backend/v1/control/save':'save_control_record','/backend/v1/control/source-key':'control_source_key'}
+    const controlRpc:Record<string,string>={'/backend/v1/control/health':'owner_operation_health','/backend/v1/control/backup':'export_store_backup','/backend/v1/control/access':'control_access','/backend/v1/control/save':'save_control_record','/backend/v1/control/source-key':'control_source_key'}
     if(controlRpc[path]){
       await ensureOperatorSession()
       return request('/rest/v1/rpc/'+controlRpc[path],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...opts.body as object,p_tenant:tenantId})},true) as Promise<T>
     }
     if(path==='/backend/v1/delivery/routes'){
-      return request('/functions/v1/delivery-routing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opts.body||{})},true) as Promise<T>
+      return measuredOperation('delivery',opts.body,()=>request('/functions/v1/delivery-routing',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opts.body||{})},true)) as Promise<T>
     }
     if(path==='/backend/v1/vouchers/issue' || path==='/backend/v1/delivery/neighborhoods'){
       await ensureOperatorSession()
@@ -435,7 +447,7 @@ const pb={
     }
     if(path!=='/backend/v1/orders/finalize' && path!=='/backend/v1/vouchers/lookup' && path!=='/backend/v1/delivery/lookup')throw new Error('Endpoint não migrado: '+path)
     try{
-      return await request('/functions/v1/finalize-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opts.body||{})},true) as T
+      return await (path==='/backend/v1/orders/finalize'?measuredOperation('checkout',opts.body,()=>request('/functions/v1/finalize-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opts.body||{})},true)):request('/functions/v1/finalize-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(opts.body||{})},true)) as T
     }catch(error:any){error.data=error.response||{error:error.message};throw error}
   },
   autoCancellation(_flag:boolean){/* PocketBase compatibility no-op */},
