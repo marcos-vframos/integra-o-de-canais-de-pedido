@@ -8,12 +8,12 @@ import {packBackup,checkBackupFile,type StoreBackup} from '@/lib/manualBackup'
 export default function ManualBackup(){
  const {user}=useAuth(),input=useRef<HTMLInputElement>(null)
  const [allowed,setAllowed]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[last,setLast]=useState('')
- useEffect(()=>{let active=true;setAllowed(false);setMessage('');try{setLast(localStorage.getItem('loyola-backup-download:'+tenantId+':'+user?.id)||'')}catch{};if(user?.id)void controlAccess().then(ok=>{if(active)setAllowed(ok)}).catch(()=>{});return()=>{active=false}},[user?.id])
+ useEffect(()=>{let active=true;setAllowed(false);setMessage('');try{setLast(localStorage.getItem('loyola-backup-download:'+tenantId+':'+user?.id)||'')}catch{/* Local storage may be unavailable; the backup remains usable. */};if(user?.id)void controlAccess().then(ok=>{if(active)setAllowed(ok)}).catch(()=>{});return()=>{active=false}},[user?.id])
  async function download(){setBusy(true);setMessage('Preparando cópia dos dados no servidor…');try{
   const data=await pb.send<StoreBackup>('/backend/v1/control/backup',{body:{}}),file=await packBackup(data,tenantId),text=JSON.stringify(file)
   await checkBackupFile(text,tenantId)
   const url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='loyola-backup-'+data.created_at.replace(/[:.]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
-  const date=new Date().toISOString();setLast(date);try{localStorage.setItem('loyola-backup-download:'+tenantId+':'+user?.id,date)}catch{}
+  const date=new Date().toISOString();setLast(date);try{localStorage.setItem('loyola-backup-download:'+tenantId+':'+user?.id,date)}catch{/* Local storage may be unavailable; the backup remains usable. */}
   setMessage('Download solicitado: '+Object.values(file.counts).reduce((a,b)=>a+b,0)+' registros. Confira se o arquivo foi salvo no aparelho e guarde uma segunda cópia em outro local.')
  }catch(e:any){setMessage('Backup não concluído. '+e.message)}finally{setBusy(false)}}
  async function verify(file?:File){if(!file)return;setBusy(true);try{if(file.size>100*1024*1024)throw Error('Arquivo acima do limite de 100 MB.');const result=await checkBackupFile(await file.text(),tenantId);setMessage('Integridade e estrutura conferidas: '+Object.values(result.counts).reduce((a,b)=>a+b,0)+' registros, gerados em '+new Date(result.data.created_at).toLocaleString('pt-BR')+'. Esta conferência não restaura nem altera os dados em uso.')}catch(e:any){setMessage('Não foi possível validar: '+e.message)}finally{setBusy(false);if(input.current)input.current.value=''}}
