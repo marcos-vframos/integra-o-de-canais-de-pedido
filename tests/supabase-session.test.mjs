@@ -288,3 +288,24 @@ test('dispatch response immediately exposes the confirmed courier, reporting dat
 })
 
 
+
+test('telemetry failure cannot fail or repeat an accepted checkout and never sends order details',async()=>{
+ const valid={...expired(),expires_at:Date.now()/1000+3600}
+ const a=adapter(valid,(url)=>{if(url.includes('record_operation_metric'))throw Error('telemetry unavailable');return json({success:true,order:{id:'saved'}})})
+ const result=await a.pb.send('/backend/v1/orders/finalize',{body:{customerName:'private name',customerAddress:'private address',integrationTest:true}})
+ assert.equal(result.order.id,'saved')
+ assert.equal(a.calls.filter(c=>c.url.includes('/functions/v1/finalize-order')).length,1)
+ await new Promise(resolve=>setImmediate(resolve))
+ const metric=a.calls.find(c=>c.url.includes('record_operation_metric'))
+ assert.ok(metric)
+ assert.equal(metric.opts.body.includes('private'),false)
+ assert.equal(JSON.parse(metric.opts.body).p_test,true)
+})
+test('anonymous checkout and routing capability reads do not create operator telemetry',async()=>{
+ const a=adapter(null,()=>json({success:true}))
+ await a.pb.send('/backend/v1/orders/finalize',{body:{}})
+ assert.equal(a.calls.some(c=>c.url.includes('record_operation_metric')),false)
+ const b=adapter({...expired(),expires_at:Date.now()/1000+3600},()=>json({roadRouting:true}))
+ await b.pb.send('/backend/v1/delivery/routes',{body:{action:'capabilities'}})
+ assert.equal(b.calls.some(c=>c.url.includes('record_operation_metric')),false)
+})
