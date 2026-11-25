@@ -163,7 +163,7 @@ async function measuredOperation<T>(operation:'checkout'|'delivery',payload:unkn
   if(!operator||!authStore.isValid||authStore.record?.id!==operator||(payload as any)?.action==='capabilities')return
   const body=payload as any
   const metric=operationMetric(operation,success,performance.now()-started,status,body?.integrationTest===true||body?.integration_test===true)
-  void request('/rest/v1/rpc/record_operation_metric',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId,...metric})},true).catch(()=>{})
+  void request('/rest/v1/rpc/record_operation_metric',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId,...metric})},true).catch(()=>{/* Optional monitoring must not block the application. */})
  }
  try{const result=await run();const ok=(result as any)?.ok!==false&&(result as any)?.success!==false;record(ok,ok?200:422);return result}catch(error:any){record(false,error?.status||0);throw error}
 }

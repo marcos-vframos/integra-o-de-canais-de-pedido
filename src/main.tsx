@@ -7,6 +7,6 @@ import { registerServiceWorker } from './lib/pwa/registerServiceWorker'
 
 // Registro do Service Worker para suporte PWA offline
 registerServiceWorker()
-void initializeMonitoring().catch(()=>{})
+void initializeMonitoring().catch(()=>{/* Optional monitoring must not block the application. */})
 
 createRoot(document.getElementById('root')!).render(<App />)
