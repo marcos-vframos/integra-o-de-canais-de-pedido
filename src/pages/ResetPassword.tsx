@@ -1,3 +1,4 @@
+import OwnerPinRecovery from '@/components/OwnerPinRecovery'
 import React, { useState } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -64,6 +65,7 @@ export default function ResetPassword() {
           Escolha uma nova senha de no mínimo 8 caracteres para a sua conta.
         </p>
 
+        <OwnerPinRecovery/>
         {success ? (
           <div className="p-4 rounded-xl bg-[rgba(34,197,94,0.12)] border border-[rgba(34,197,94,0.3)] text-[#22c55e] text-center">
             <p className="text-sm font-semibold">Senha alterada com sucesso!</p>
@@ -119,3 +121,4 @@ export default function ResetPassword() {
     </div>
   )
 }
+

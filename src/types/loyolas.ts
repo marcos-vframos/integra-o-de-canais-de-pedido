@@ -56,6 +56,7 @@ export interface OrderRecord {
   deliveryFeeRegion?: string
   deliveryRoute?: {distanceKm:number;durationMinutes:number;provider:string;traffic:string;calculatedAt:string}
   total: number
+  paymentDetails?: {changeFor?:number;changeDue?:number;[key:string]:unknown}
   payment: 'Dinheiro' | 'Pix' | 'Cartão'
   status?: string
   origin?: 'balcao' | 'online'
@@ -103,6 +104,7 @@ export interface CartLine {
 }
 
 export interface CounterDelivery {
+  changeFor?:string
   deliveryLat?:number
   deliveryLng?:number
   customerStreet?:string

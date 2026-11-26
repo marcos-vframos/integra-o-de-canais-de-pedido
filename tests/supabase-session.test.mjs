@@ -309,3 +309,13 @@ test('anonymous checkout and routing capability reads do not create operator tel
  await b.pb.send('/backend/v1/delivery/routes',{body:{action:'capabilities'}})
  assert.equal(b.calls.some(c=>c.url.includes('record_operation_metric')),false)
 })
+
+test('PIN recovery uses a fresh recovery bearer, never the cached operator session',async()=>{
+ let cleaned=false
+ const a=adapter({...expired(),expires_at:Date.now()/1000+3600},async(url,opts)=>{assert.equal(opts.headers.Authorization,'Bearer pin-recovery-token');assert.equal(JSON.parse(opts.body).p_action,'recover');return json({ok:true})},{window:{location:{hash:'#type=recovery&access_token=pin-recovery-token',pathname:'/reset-password'},history:{replaceState:()=>{cleaned=true}},addEventListener:()=>{}}})
+ await a.resetOwnerPinByRecovery('8264');assert.equal(cleaned,true)
+})
+test('code recovery verifies the code before changing the password with the recovered identity',async()=>{
+ const a=adapter(null,async(url,opts)=>{const b=JSON.parse(opts.body);if(url.includes('/auth/v1/verify')){assert.equal(b.type,'recovery');assert.equal(b.email,'owner@example.invalid');return json({access_token:'proof-token'})}assert.equal(opts.headers.Authorization,'Bearer proof-token');assert.equal(b.password,'new-long-password');return json({})})
+ await a.resetOperatorPasswordByCode('owner@example.invalid','826435','new-long-password');assert.equal(a.calls.length,2)
+})

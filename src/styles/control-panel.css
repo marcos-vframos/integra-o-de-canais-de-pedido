@@ -58,3 +58,15 @@
 .cp-overview .cp-journey button{background:var(--surface-2);color:var(--text)}
 @media(min-width:701px) and (max-width:1550px){.cp-overview .cp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.cp-overview .cp-stat{min-height:132px}}
 @media(max-width:700px){.cp-overview .cp-stat strong{font-size:clamp(18px,4.8vw,22px)}}
+
+/* Collapsed workspace on phones and computers; one scroll surface for the content. */
+.sc-root.cp-root.cp-collapsed-workspace{display:block;min-height:100dvh}
+.cp-collapsed-workspace .cp-sidebar{display:none}
+.cp-collapsed-workspace .cp-sidebar.expanded{display:block;position:fixed;inset:0 auto 0 0;width:min(88vw,340px);height:100dvh;overflow-y:auto;z-index:81;padding:22px 14px}
+.cp-collapsed-workspace .cp-sidebar.expanded nav{display:flex}
+.cp-collapsed-workspace .cp-menu,.cp-collapsed-workspace .cp-menu-backdrop{display:flex}
+.cp-collapsed-workspace .cp-menu-backdrop{position:fixed;inset:0;z-index:80;background:#0009;border:0;width:100%;height:100%}
+.cp-collapsed-workspace .cp-brand{margin-bottom:24px}
+.cp-workspace-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
+.cp-workspace-nav .cp-action{min-width:44px;min-height:44px}
+@media print{.cp-workspace-nav{display:none!important}}

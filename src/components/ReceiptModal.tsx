@@ -206,7 +206,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
             <span>{fmtBRL(ticket.total)}</span>
           </div>
           <div className="receipt-line" style={{ marginTop: 3 }}>
-            Forma de pagamento: <b>{ticket.payment}</b>
+            Forma de pagamento: <b>{ticket.payment}</b>{ticket.payment==='Dinheiro'&&ticket.paymentDetails?.changeFor!==undefined&&<p>Receber: {fmtBRL(ticket.paymentDetails.changeFor)} · Troco: {fmtBRL(ticket.paymentDetails.changeDue||0)}</p>}
           </div>
 
           <hr className="receipt-hr" />
@@ -246,7 +246,7 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
               <div className="receipt-line">Cliente: {ticket.customerName || 'Não informado'}</div>
               <div className="receipt-line">Telefone: {ticket.customerPhone || 'Não informado'}</div>
               <div className="receipt-line">Endereço: {ticket.customerAddress || 'Não informado'}</div>
-              <div className="receipt-line">Forma de pagamento: <b>{ticket.payment || 'Não informada'}</b></div>
+              <div className="receipt-line">Forma de pagamento: <b>{ticket.payment || 'Não informada'}</b></div>{ticket.payment==='Dinheiro'&&ticket.paymentDetails?.changeFor!==undefined&&<div className="receipt-line">Receber: {fmtBRL(ticket.paymentDetails.changeFor)} · Troco: {fmtBRL(ticket.paymentDetails.changeDue||0)}</div>}
               <div className="receipt-line" style={{ marginTop: 8 }}>Anotações:</div>
               <div aria-label="Duas linhas para anotações à mão">
                 <div style={{ height: 24, borderBottom: '1px solid #000' }} />
@@ -270,3 +270,4 @@ export const ReceiptModal: React.FC<ReceiptModalProps> = ({
     </div>
   )
 }
+

@@ -1,3 +1,4 @@
+import PasswordCodeRecovery from '@/components/PasswordCodeRecovery'
 import React, { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -45,6 +46,7 @@ export default function ForgotPassword() {
           Digite seu e-mail cadastrado para receber instruções de redefinição de senha.
         </p>
 
+        <PasswordCodeRecovery email={email}/>
         {sent ? (
           <div className="p-4 rounded-xl bg-[rgba(34,197,94,0.12)] border border-[rgba(34,197,94,0.3)] text-[#22c55e] text-center">
             <CheckCircle className="mx-auto mb-2" size={28} />
@@ -93,3 +95,4 @@ export default function ForgotPassword() {
     </div>
   )
 }
+

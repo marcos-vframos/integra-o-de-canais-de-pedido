@@ -668,6 +668,7 @@ export default function Gestao() {
       deliveryFee: orderDeliveryFee,
       total,
       payment,
+      paymentDetails:payment==='Dinheiro'&&counterDelivery.changeFor?{changeFor:Number(counterDelivery.changeFor),changeDue:Math.round(Math.max(0,Number(counterDelivery.changeFor)-total)*100)/100}:{},
       origin: 'balcao',
       ...counterDelivery,
       status: 'Comanda Balcão (pedido em preparo)',
@@ -729,11 +730,13 @@ export default function Gestao() {
       deliveryFee: orderDeliveryFee,
       total,
       payment,
+      paymentDetails:payment==='Dinheiro'&&counterDelivery.changeFor?{changeFor:Number(counterDelivery.changeFor),changeDue:Math.round(Math.max(0,Number(counterDelivery.changeFor)-total)*100)/100}:{},
       origin: 'balcao' as const,
       ...counterDelivery,
       deductions,
     }
 
+    if(payment==='Dinheiro'&&counterDelivery.changeFor&&(!Number.isFinite(Number(counterDelivery.changeFor))||Number(counterDelivery.changeFor)<total)){toast({title:'Confira o troco',description:'O valor recebido deve ser igual ou maior que o total.',variant:'destructive'});return}
     const fingerprint=JSON.stringify(payload)
     if(!checkoutAttempt.current||checkoutAttempt.current.fingerprint!==fingerprint)checkoutAttempt.current={fingerprint,id:`ord-${crypto.randomUUID()}`}
     const submission={...payload,clientRequestId:checkoutAttempt.current.id}

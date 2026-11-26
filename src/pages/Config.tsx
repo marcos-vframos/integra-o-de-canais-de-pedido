@@ -1,3 +1,4 @@
+import {AccountSecurity} from '@/components/AccountSecurity'
 import ClaritySettings from '@/components/ClaritySettings'
 import SettingsNavigation,{SettingsArea} from '@/components/SettingsNavigation'
 import AnalyticsSettings from '@/components/AnalyticsSettings'
@@ -655,6 +656,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
 
         </SettingsArea>
         <SettingsArea active={activeSection==='access'}>
+        {user&&<AccountSecurity/>}
         {/* Bloco: Terminal e Acesso */}
         <div className="sc-card">
           <div className="flex items-center gap-2 mb-2">

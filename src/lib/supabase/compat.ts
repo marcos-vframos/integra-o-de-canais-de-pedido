@@ -182,6 +182,7 @@ const extractWhere=(name:string,filter?:string,query=new URLSearchParams())=>{
 const toRow=(name:string,item:JsonRow)=>{
   const aliases=invert(name)
   const result:JsonRow={...item}
+  if(name==='orders'&&item.payment_details)result.paymentDetails=item.payment_details
   if(name==='orders'&&item.payment_details?.deliveryRoute)result.deliveryRoute=item.payment_details.deliveryRoute
   for(const [key,val] of Object.entries(item)){
     const converted=aliases[key]|| (key==='created_at'?'created':key==='updated_at'?'updated':null)
@@ -421,7 +422,7 @@ const pb={
       await ensureOperatorSession()
       return request('/rest/v1/rpc/activate_store_pilot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId})},true) as Promise<T>
     }
-    const controlRpc:Record<string,string>={'/backend/v1/experience/save':'save_clarity_configuration','/backend/v1/control/health':'owner_operation_health','/backend/v1/control/backup':'export_store_backup','/backend/v1/control/access':'control_access','/backend/v1/control/save':'save_control_record','/backend/v1/control/source-key':'control_source_key'}
+    const controlRpc:Record<string,string>={'/backend/v1/control/pin':'owner_pin_action','/backend/v1/experience/save':'save_clarity_configuration','/backend/v1/control/health':'owner_operation_health','/backend/v1/control/backup':'export_store_backup','/backend/v1/control/access':'control_access','/backend/v1/control/save':'save_control_record','/backend/v1/control/source-key':'control_source_key'}
     if(controlRpc[path]){
       await ensureOperatorSession()
       return request('/rest/v1/rpc/'+controlRpc[path],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...opts.body as object,p_tenant:tenantId})},true) as Promise<T>
@@ -487,3 +488,31 @@ export async function analyticsConnectionRequest(
 }
 
 
+
+// Account recovery proofs stay in memory. Never persist codes, PINs or recovery tokens.
+export async function changeOperatorPassword(currentPassword:string,newPassword:string){
+ if(newPassword.length<8)throw Error('A senha de login precisa ter pelo menos 8 caracteres.')
+ const email=authStore.record?.email;if(!email)throw Error('Entre novamente para alterar a senha.')
+ const verified=await request('/auth/v1/token?grant_type=password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:currentPassword})},false)
+ await request('/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+verified.access_token},body:JSON.stringify({password:newPassword})},false)
+ authStore.clear()
+}
+export async function recoveryCodeToken(email:string,code:string){
+ if(!/^\d{6,10}$/.test(code))throw Error('Informe o código recebido por e-mail.')
+ const verified=await request('/auth/v1/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.trim(),token:code,type:'recovery'})},false)
+ if(!verified.access_token)throw Error('Código inválido ou expirado.')
+ return verified.access_token as string
+}
+export async function resetOperatorPasswordByCode(email:string,code:string,password:string){
+ if(password.length<8)throw Error('A senha de login precisa ter pelo menos 8 caracteres.')
+ const access=await recoveryCodeToken(email,code)
+ await request('/auth/v1/user',{method:'PUT',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({password})},false);authStore.clear()
+}
+export async function resetOwnerPinByRecovery(pin:string,proof?:{email:string;code:string}){
+ if(!/^\d{4}$/.test(pin))throw Error('O PIN precisa ter quatro dígitos.')
+ const hash=new URLSearchParams(window.location.hash.slice(1))
+ const access=proof?await recoveryCodeToken(proof.email,proof.code):hash.get('type')==='recovery'?hash.get('access_token'):null
+ if(!access)throw Error('Abra o link recente enviado ao seu e-mail ou informe o código recebido.')
+ const result=await request('/rest/v1/rpc/owner_pin_action',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({p_tenant:tenantId,p_action:'recover',p_new_pin:pin})},false)
+ window.history.replaceState(null,'',window.location.pathname);return result
+}
