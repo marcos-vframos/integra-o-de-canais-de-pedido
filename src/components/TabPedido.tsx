@@ -189,7 +189,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
       {/* Coluna Direita: Comanda */}
       <div className="space-y-4 min-w-0"><button type="button" className="sm:hidden fixed bottom-3 left-3 right-3 z-40 min-h-12 rounded-xl bg-blue-700 text-white font-bold shadow-xl" onClick={()=>setComandaOpen(true)}>Revisar pedido · {cart.reduce((n,line)=>n+line.qty,0)} itens · {fmtBRL(finalTotal)}</button><div data-checkout-shell className={comandaOpen?'sc-card max-sm:fixed max-sm:inset-0 max-sm:z-[100] max-sm:overflow-y-auto max-sm:rounded-none max-sm:pb-6':'sc-card'}>
         <div className="flex justify-between items-center gap-2"><h2 className="sc-title">Comanda</h2><button type="button" className="sc-icon-btn opacity-60 hover:opacity-100" aria-label={comandaOpen?'Recolher comanda':'Abrir comanda'} onClick={()=>setComandaOpen(v=>!v)}>{comandaOpen?<X size={14}/>:<Plus size={14}/>}</button></div><div hidden={!comandaOpen}>
-        <CheckoutSteps step={checkoutStep} onBack={()=>{setStepError('');setCheckoutStep(v=>Math.max(0,v-1))}}/>
+        <CheckoutSteps paymentLabel="Pagamento e desconto" step={checkoutStep} onBack={()=>{setStepError('');setCheckoutStep(v=>Math.max(0,v-1))}}/>
         {stepError&&<p role="alert" className="my-2 text-sm text-amber-300">{stepError}</p>}
         <div hidden={checkoutStep!==0}>
         {isOffline ? (
@@ -446,14 +446,13 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           {isSubmitting?'Registrando pedido…':isOffline ? 'Finalizar pedido (salvar na fila offline)' : 'Confirmar e finalizar pedido'}
         </button>}
         </div>
-        <button
-          hidden={checkoutStep!==3}
+        {checkoutStep===3&&<button
           className="sc-btn-secondary"
           disabled={cart.length === 0}
           onClick={onPrintCartDraft}
         >
           <Printer size={14} /> Imprimir comanda
-        </button>
+        </button>}
       </div></div><OrderSequence onDelete={onDeleteOrder} orders={orders} onUpdated={onOrderUpdated} onPrint={onPrintOrderTicket} onDispatch={order=>setDispatchTarget({order,key:Date.now()})}/>{dispatchTarget&&<TabPedidosOnline key={dispatchTarget.key} orders={orders} dispatchOrder={dispatchTarget.order} onPrintOrderTicket={onPrintOrderTicket} onOrderUpdated={order=>{if(order)onOrderUpdated(order)}}/>}</div>
     </div>
   )
