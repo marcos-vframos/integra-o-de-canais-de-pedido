@@ -7,7 +7,7 @@ export function addressQuery(address:string,number:string){const [street,...rest
 const words=(s:string)=>normalize(s).replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w&&!['rua','avenida','av','r','travessa','alameda','estrada','rodovia','praca','de','da','do','das','dos','e','residencial','resdiencial','jardim','bairro','vila','conjunto','habitacional'].includes(w))
 function editDistance(a:string,b:string){let row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]===b[j-1]?0:1));row=next}return row[b.length]}
 function sameNeighborhood(a:string,b:string){const left=words(a),right=words(b);return left.length>0&&left.every(w=>right.includes(w))}
-function corroboratedRoad(expected:string,actual:string){const left=words(expected),right=words(actual);const common=left.filter(w=>right.includes(w));return left.length>=3&&common.length>=2&&common.length/left.length>=2/3&&left.every(w=>right.includes(w)||right.some(r=>w.length>=5&&r.length>=5&&editDistance(w,r)<=2))}
+function corroboratedRoad(expected:string,actual:string){const left=words(expected),right=words(actual);const common=[...new Set(left.filter(w=>right.includes(w)))];return left.length>=3&&common.length>=2&&common.length/left.length>=2/3&&left.every(w=>right.includes(w)||right.some(r=>w.length>=5&&r.length>=5&&editDistance(w,r)<=2))}
 export function addressMatches(rows:DeliverySearchResult[],street:string,cep:string,number:string,neighborhood=''):AddressPoint[]{
  const strict=deliveryAddressCandidates(rows,'Pindamonhangaba',street),postal=digits(cep),house=normalize(number).replace(/\s/g,'')
  let matches=rows.flatMap(row=>{

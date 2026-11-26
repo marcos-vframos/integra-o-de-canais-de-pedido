@@ -3,7 +3,6 @@ import {protectClarityPrivateArea} from '@/lib/clarityRuntime'
 import FeaturedMenu from '@/components/FeaturedMenu'
 import * as Dialog from '@radix-ui/react-dialog'
 import {deliveryQuoteReady} from '@/lib/commercePresentation'
-import {searchDeliveryLocations,deliveryAddressCandidates,type DeliverySearchResult} from '@/lib/deliveryLocationSearch'
 import {DeliveryAddressFields} from '@/components/DeliveryAddressFields'
 import {WhatsAppOrderFollow} from '@/components/WhatsAppOrderFollow'
 import {getCustomerToken,rememberTrackedOrder} from '@/lib/customerPortal'
@@ -35,7 +34,6 @@ import {
 } from '@/components/CustomerAuthDrawer'
 import { OrderReceiptModal } from '@/components/OrderReceiptModal'
 import { generatePixPayload } from '@/lib/pix'
-import {loadDeliveryQuote,type RoadRoute} from '@/lib/deliveryRouting'
 import { breadKind, accumulateDeductions, addonUnitTotal, breadSurcharge, hasBread, breadName, extraUnitPrice, type BreadChoice } from '@/lib/orderCustomization'
 
 export interface CustomerCartLine {
