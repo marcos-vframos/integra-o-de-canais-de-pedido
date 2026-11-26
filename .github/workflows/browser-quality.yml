@@ -1,7 +1,7 @@
 name: Qualidade de navegação
 on:
   push:
-    branches: [feat-supabase-runtime-loyolas-20261019, feat/owner-observability-20261125, feat/clarity-consented-public-20261126, fix/automatic-delivery-address-20261126]
+    branches: [feat-supabase-runtime-loyolas-20261019, feat/owner-observability-20261125, feat/clarity-consented-public-20261126, fix/automatic-delivery-address-20261126, feat/sequential-checkout-20261126]
   pull_request:
   workflow_dispatch:
 permissions:

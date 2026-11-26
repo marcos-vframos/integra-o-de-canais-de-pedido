@@ -3,7 +3,7 @@ import {useLandingContent} from '@/context/LandingContentContext'
 import type { MenuItem } from '@/types/loyolas'
 import { sodaImages } from '@/lib/productPresentation'
 import { generatedCatalogImage, GENERATED_CATALOG } from '@/lib/generatedCatalogImages'
-export default function ProductImage({ item, fallback, presentation = 'card' }: { item: MenuItem; fallback: string; presentation?: 'card' | 'cover' }) {
+export default function ProductImage({ item, fallback, presentation = 'card', interactive=true }: { interactive?:boolean; item: MenuItem; fallback: string; presentation?: 'card' | 'cover' }) {
   const {content}=useLandingContent()
   const gallery=content.productMedia?.[item.id]
   const images=gallery?.images||[]
@@ -14,7 +14,7 @@ export default function ProductImage({ item, fallback, presentation = 'card' }: 
   useEffect(()=>{if(!gallery?.carousel||images.length<2||paused||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;const timer=setInterval(()=>setIndex(i=>(i+1)%images.length),5000);return()=>clearInterval(timer)},[gallery?.carousel,images.length,paused])
   if(images.length) return <div className="relative h-full w-full" onMouseEnter={()=>setPaused(true)} onMouseLeave={()=>setPaused(false)} onFocus={()=>setPaused(true)} onBlur={()=>setPaused(false)} aria-label={'Imagens de '+item.name}>
     <img src={images[gallery?.carousel?index%images.length:0]} alt={item.name} className="h-full w-full bg-[#101312] object-contain" loading="lazy"/>
-    {gallery?.carousel&&images.length>1&&<div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-black/60 p-1">{images.map((_,i)=><button key={i} type="button" aria-label={'Ver imagem '+(i+1)+' de '+item.name} aria-pressed={index===i} onClick={e=>{e.stopPropagation();setIndex(i)}} className="flex h-8 w-8 items-center justify-center"><span className={'h-2 w-2 rounded-full '+(index===i?'bg-white':'bg-zinc-500')}/></button>)}</div>}
+    {interactive&&gallery?.carousel&&images.length>1&&<div className="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-2 rounded-full bg-black/60 p-1">{images.map((_,i)=><button key={i} type="button" aria-label={'Ver imagem '+(i+1)+' de '+item.name} aria-pressed={index===i} onClick={e=>{e.stopPropagation();setIndex(i)}} className="flex h-8 w-8 items-center justify-center"><span className={'h-2 w-2 rounded-full '+(index===i?'bg-white':'bg-zinc-500')}/></button>)}</div>}
   </div>
   const catalogImage=generatedCatalogImage(item,presentation)
   if(catalogImage)return <img src={catalogImage} alt={item.name} className="h-full w-full object-contain object-center p-2" loading={presentation==='cover'?'eager':'lazy'} decoding="async"/>
@@ -36,3 +36,4 @@ export default function ProductImage({ item, fallback, presentation = 'card' }: 
   const beverageImage = soda ? drink : /água|agua/i.test(item.name) ? 'https://images.tcdn.com.br/img/img_prod/1170916/agua_mineral_crystal_sem_gas_500ml_57090_1_6472a1e1d42fbbaacf384b9b0e57e67f.jpg' : /suco/i.test(item.name) ? '/images/suco-tropical.jpg' : coverImage
   return <img src={item.category === 'Bebidas' ? beverageImage : coverImage} alt={item.name} className={'h-full w-full ' + (item.category === 'Bebidas' ? 'bg-white object-contain p-3' : 'object-contain object-center bg-[var(--landing-bg-card)] p-2')} loading={presentation === 'cover' ? 'eager' : 'lazy'}/>
 }
+

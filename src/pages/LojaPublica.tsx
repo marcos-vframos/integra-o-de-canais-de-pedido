@@ -1,3 +1,6 @@
+import {OrderLineSummary} from '@/components/OrderLineSummary'
+import {CheckoutSteps,CheckoutNext} from '@/components/CheckoutSteps'
+import {matchesProductSearch} from '@/lib/productSearch'
 import {useAutomaticDeliveryQuote} from '@/hooks/useAutomaticDeliveryQuote'
 import {protectClarityPrivateArea} from '@/lib/clarityRuntime'
 import FeaturedMenu from '@/components/FeaturedMenu'
@@ -86,6 +89,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
     }
   })
   const [cartOpen, rawSetCartOpen] = useState(false)
+  const [checkoutStep,setCheckoutStep]=useState(0)
+  useEffect(()=>{if(cart.length===0)setCheckoutStep(0)},[cart.length])
   const setCartOpen=(open:boolean)=>{if(open)protectClarityPrivateArea();rawSetCartOpen(open)}
   const [availableOffers, setAvailableOffers] = useState<PromotionalCampaign[]>([])
 
@@ -296,12 +301,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       const itemCat = (item.category || '').trim() || 'Outros'
       if (itemCat === 'Complementos') return false
       const matchCat = itemCat === currentCategory
-      const query = searchTerm.toLowerCase().trim()
-      const matchSearch =
-        !query ||
-        (item.name || '').toLowerCase().includes(query) ||
-        itemCat.toLowerCase().includes(query)
-      return matchCat && matchSearch && (Boolean(query) || matchesMenuSubcategory(item, currentMenuSubcategory(currentCategory, selectedSubcategory)))
+      const query = searchTerm.trim()
+      const matchSearch = matchesProductSearch(item,query)
+      return (Boolean(query)||matchCat) && matchSearch && (Boolean(query) || matchesMenuSubcategory(item, currentMenuSubcategory(currentCategory, selectedSubcategory)))
     }))
   }, [menu, currentCategory, searchTerm, selectedSubcategory])
 
@@ -989,7 +991,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
         <Dialog.Root open onOpenChange={open=>{if(!open)setCartOpen(false)}}>
           <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 z-[140] bg-black/80 backdrop-blur-sm" />
-          <Dialog.Content aria-describedby={undefined} className="commerce-ui checkout-panel fixed inset-y-0 right-0 z-[141] w-full max-w-xl bg-[#121215] border-l border-[#27272A] flex flex-col shadow-2xl">
+          <Dialog.Content data-checkout-shell aria-describedby={undefined} className="commerce-ui checkout-panel fixed inset-y-0 right-0 z-[141] w-full max-w-xl bg-[#121215] border-l border-[#27272A] flex flex-col shadow-2xl">
             {/* Header Carrinho */}
             <div className="px-4 py-3.5 border-b border-[#27272A] flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -1006,8 +1008,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
               </button>
             </div>
 
+            {cart.length>0&&<div className="px-4"><CheckoutSteps step={checkoutStep} onBack={()=>{setErrorMsg('');setCheckoutStep(v=>Math.max(0,v-1))}}/></div>}
             {/* Corpo Carrinho com Scroll */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div data-checkout-scroll className="flex-1 overflow-y-auto p-4 space-y-4">
               {errorMsg && (
                 <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-300 text-xs flex items-center gap-2">
                   <AlertCircle size={15} className="shrink-0 text-red-400" />
@@ -1020,7 +1023,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                   Seu carrinho está vazio no momento.
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div hidden={checkoutStep!==0} className="space-y-3">
                   <div className="text-xs font-bold text-[#9A9CA0] uppercase tracking-wider">
                     Itens adicionados
                   </div>
@@ -1131,10 +1134,11 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
               {/* Formulário de Identificação do Cliente */}
               {cart.length > 0 && (
                 <form
-                  onSubmit={handleCheckout}
+                  noValidate onSubmit={e=>{if(checkoutStep!==3){e.preventDefault();return}void handleCheckout(e)}}
                   id="public-checkout-form"
                   className="space-y-4 pt-2 border-t border-[#27272A]"
                 >
+                  <fieldset hidden={checkoutStep!==1} disabled={checkoutStep!==1} className="min-w-0 space-y-4">
                   <div className="text-xs font-bold text-[#9A9CA0] uppercase tracking-wider">
                     Dados para o Pedido
                   </div>
@@ -1275,8 +1279,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                     {wantsInvoice && <><input value={invoiceDocument} onChange={e=>setInvoiceDocument(e.target.value)} placeholder="CPF/CNPJ para a nota" className="w-full rounded-lg border border-zinc-700 bg-[#17171C] px-3 py-2 text-xs text-white"/><p className="text-[10px] text-zinc-500">A nota incluirá produtos, quantidades, adicionais, remoções, descontos e taxa de entrega. A autorização fiscal será processada pelo emissor fiscal conectado ao estabelecimento.</p></>}
                   </div>
 
+                  </fieldset>
                   {/* Forma de Pagamento */}
-                  <div>
+                  <div hidden={checkoutStep!==2}>
                     <label className="block text-xs font-semibold text-[#C0C0C0] mb-1.5">
                       Forma de Pagamento
                     </label>
@@ -1305,45 +1310,6 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                         )
                       })}
                     </div>
-
-                    {payment === 'Pix' && integrationTestMode && <p role="status" className="text-sm">Pix em teste: o pedido será registrado sem QR Code ou cobrança. Não faça transferência.</p>}
-                    {payment === 'Pix' && !integrationTestMode && (
-                      <div className="mt-2.5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2 text-center">
-                        <div className="text-xs font-bold text-white flex items-center justify-center gap-1.5">
-                          <QrCode size={14} className="text-[#E10600]" />
-                          <span>Pague via Pix Copia e Cola / QR Code Real</span>
-                        </div>
-                        <img
-                          src={pixQrCodeUrl}
-                          alt="QR Code Pix"
-                          className="w-36 h-36 mx-auto bg-white p-1.5 rounded-lg border border-zinc-700 shadow"
-                        />
-                        <div className="flex items-center gap-2 pt-1">
-                          <input
-                            type="text"
-                            readOnly
-                            aria-label="Código Pix copia e cola" value={pixEMV}
-                            className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-[10px] text-zinc-300 font-mono truncate"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              navigator.clipboard.writeText(pixEMV)
-                              setPixCopied(true)
-                              setTimeout(() => setPixCopied(false), 2000)
-                            }}
-                            className="px-2.5 py-1 bg-[#E10600] hover:bg-[#9E0400] text-white text-[11px] font-bold rounded flex items-center gap-1 cursor-pointer"
-                          >
-                            {pixCopied ? <Check size={12} /> : <Copy size={12} />}
-                            <span>{pixCopied ? 'Copiado!' : 'Copiar'}</span>
-                          </button>
-                        </div>
-                        <p className="text-[10px] text-zinc-500">
-                          Chave Pix: {pixKey} • O operador confirmará o pagamento no painel ao
-                          despachar
-                        </p>
-                      </div>
-                    )}
 
                     {payment === 'Dinheiro' && (
                       <div className="mt-2.5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2">
@@ -1400,6 +1366,60 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                       </div>
                     )}
                   </div>
+                <section hidden={checkoutStep!==2} aria-label="Cupom de desconto" className="rounded-xl border border-[#27272A] bg-[#17171C] p-3 space-y-2">
+                  <label className="text-[11px] font-bold uppercase tracking-wide text-zinc-400">Voucher, código ou cupom</label>
+                  <div className="flex gap-2">
+                    <input aria-label="Código do cupom" value={voucherCode} onChange={(e)=>setVoucherCode(e.target.value.toUpperCase())} placeholder="Ex.: LOY-A1B2C3" className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs uppercase text-white" />
+                    <button type="button" onClick={handleApplyVoucherCode} className="rounded-lg bg-[#E10600] px-3 py-2 text-xs font-bold text-white">Aplicar</button>
+                  </div>
+                  {voucherMessage && <p role="status" className="text-sm text-zinc-300">{voucherMessage}</p>}
+                </section>
+                  <section hidden={checkoutStep!==3} aria-label="Resumo final do pedido" className="space-y-3 rounded-xl border border-white/15 p-3">
+                    <h3 className="font-bold">Confira antes de enviar</h3>
+                    <p className="text-sm whitespace-pre-line">{customerName} · {customerPhone}<br/>{deliveryType==='entrega'?`${customerAddress}, Nº ${customerHouseNumber}${customerReference?' · '+customerReference:''}`:'Retirada no balcão'}</p>
+                    <p className="text-sm">Pagamento: {payment}{payment==='Cartão'?' · '+cardType:payment==='Dinheiro'&&changeFor?' · Troco para '+fmtBRL(Number(changeFor)):''}</p>
+                    {cart.map(line=><OrderLineSummary key={line.cartLineId} line={line} name={menuById(line.itemId)?.name||'Item'} total={fmtBRL(calculateLineTotal(line))} ingredientName={id=>stockById(id)?.name||id.replace(/^ing-/,'').replace(/-/g,' ')}/>)}
+                    <p className="text-xs text-zinc-400">Para alterar itens, dados ou pagamento, use a seta de voltar. Seus dados serão mantidos.</p>
+                    {checkoutStep===3 && payment === 'Pix' && integrationTestMode && <p role="status" className="text-sm">Pix em teste: o pedido será registrado sem QR Code ou cobrança. Não faça transferência.</p>}
+                    {checkoutStep===3 && payment === 'Pix' && !integrationTestMode && (
+                      <div className="mt-2.5 p-3 rounded-xl bg-zinc-950 border border-zinc-800 space-y-2 text-center">
+                        <div className="text-xs font-bold text-white flex items-center justify-center gap-1.5">
+                          <QrCode size={14} className="text-[#E10600]" />
+                          <span>Pague via Pix Copia e Cola / QR Code Real</span>
+                        </div>
+                        <img
+                          src={pixQrCodeUrl}
+                          alt="QR Code Pix"
+                          className="w-36 h-36 mx-auto bg-white p-1.5 rounded-lg border border-zinc-700 shadow"
+                        />
+                        <div className="flex items-center gap-2 pt-1">
+                          <input
+                            type="text"
+                            readOnly
+                            aria-label="Código Pix copia e cola" value={pixEMV}
+                            className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-2 py-1 text-[10px] text-zinc-300 font-mono truncate"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              navigator.clipboard.writeText(pixEMV)
+                              setPixCopied(true)
+                              setTimeout(() => setPixCopied(false), 2000)
+                            }}
+                            className="px-2.5 py-1 bg-[#E10600] hover:bg-[#9E0400] text-white text-[11px] font-bold rounded flex items-center gap-1 cursor-pointer"
+                          >
+                            {pixCopied ? <Check size={12} /> : <Copy size={12} />}
+                            <span>{pixCopied ? 'Copiado!' : 'Copiar'}</span>
+                          </button>
+                        </div>
+                        <p className="text-[10px] text-zinc-500">
+                          Chave Pix: {pixKey} • O operador confirmará o pagamento no painel ao
+                          despachar
+                        </p>
+                      </div>
+                    )}
+
+                  </section>
                 </form>
               )}
             </div>
@@ -1407,16 +1427,9 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
             {/* Footer Carrinho / Botão Enviar */}
             {cart.length > 0 && (
               <div className="p-4 border-t border-[#27272A] bg-[#121215] space-y-3">
-                <details className="rounded-xl border border-[#27272A] bg-[#17171C] p-3 space-y-2">
-                  <summary className="cursor-pointer text-sm font-semibold">Tenho um cupom</summary>
-                  <label className="text-[11px] font-bold uppercase tracking-wide text-zinc-400">Voucher, código ou cupom</label>
-                  <div className="flex gap-2">
-                    <input aria-label="Código do cupom" value={voucherCode} onChange={(e)=>setVoucherCode(e.target.value.toUpperCase())} placeholder="Ex.: LOY-A1B2C3" className="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-950 px-3 py-2 text-xs uppercase text-white" />
-                    <button type="button" onClick={handleApplyVoucherCode} className="rounded-lg bg-[#E10600] px-3 py-2 text-xs font-bold text-white">Aplicar</button>
-                  </div>
-                  {voucherMessage && <p role="status" className="text-sm text-zinc-300">{voucherMessage}</p>}
-                </details>
 
+
+                <div hidden={checkoutStep!==3}>
                 <div className="flex items-center justify-between text-xs text-[#C0C0C0]">
                   <span>Subtotal</span>
                   <span className="font-bold text-white font-mono">{fmtBRL(subtotal)}</span>
@@ -1438,12 +1451,17 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                   </div>
                 )}
 
+                </div>
                 <div className="flex items-center justify-between text-base font-bold pt-1 border-t border-zinc-800">
                   <span className="text-white">{quoteReady ? 'Total' : automaticDelivery.status==='estimate'?'Total estimado · com frete':'Total parcial · sem frete'}</span>
                   <span className="text-white font-mono text-lg">{fmtBRL(finalTotal)}</span>
                 </div>
 
-                <button
+                {checkoutStep<3?<CheckoutNext disabled={submitting} onClick={()=>{
+                  setErrorMsg('')
+                  if(checkoutStep===1){if(!customerName.trim()||customerPhone.replace(/\D/g,'').length<10){setErrorMsg('Informe seu nome e WhatsApp com DDD.');return}if(deliveryType==='entrega'&&(!quoteReady||!customerHouseNumber.trim())){setErrorMsg('Informe o número e aguarde o cálculo da taxa.');return}}
+                  setCheckoutStep(v=>v+1)
+                }}/>:<button
                   type="submit"
                   form="public-checkout-form"
                   disabled={submitting || !isOpen || !quoteReady}
@@ -1455,7 +1473,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                       <span>Enviando Pedido ao Caixa...</span>
                     </>
                   ) : !quoteReady && isOpen ? (
-                    <span>Confirme o endereço para continuar</span>
+                    <span>Revise o endereço na etapa 2</span>
                   ) : !isOpen ? (
                     <span>Loja Fechada no Momento</span>
                   ) : (
@@ -1464,7 +1482,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                       <span>Confirmar e Enviar Pedido</span>
                     </>
                   )}
-                </button>
+                </button>}
               </div>
             )}
           </Dialog.Content>

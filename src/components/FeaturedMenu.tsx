@@ -1,3 +1,4 @@
+import {matchesProductSearch,productQuickCode} from '@/lib/productSearch'
 import {recipeCaption} from '@/lib/commercePresentation'
 import MenuSubcategoryTabs from '@/components/MenuSubcategoryTabs'
 import { currentMenuSubcategory, matchesMenuSubcategory } from '@/lib/menuSubcategories'
@@ -130,7 +131,7 @@ export default function FeaturedMenu() {
     if (itemCat === 'Complementos') return false
     const query = searchTerm.trim().toLowerCase()
     if (query) {
-      return item.name.toLowerCase().includes(query) || itemCat.toLowerCase().includes(query)
+      return matchesProductSearch(item,query)
     }
     return itemCat === currentCategory && matchesMenuSubcategory(item, currentMenuSubcategory(currentCategory, selectedSubcategory))
   }))
@@ -192,7 +193,7 @@ export default function FeaturedMenu() {
             <Search size={17} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
             <input id="landing-search-product" type="search" value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              placeholder="Buscar lanche, cachorro-quente, bebida..."
+              placeholder="Buscar por nome, código ou tag: xis, bacon, frango…"
               className="w-full rounded-lg border border-white/10 bg-[#101417] px-10 py-3 text-sm text-white outline-none focus:border-[#E10600]" />
           </div>
         </div>
@@ -224,7 +225,7 @@ export default function FeaturedMenu() {
                   <div>
                     <div className="flex items-baseline justify-between gap-3 mb-2">
                       <h3 className="font-heading font-semibold text-lg text-white group-hover:text-white transition-colors">
-                        {item.name}
+                        {item.name} <span className="font-mono text-xs text-zinc-400">#{productQuickCode(item)}</span>
                       </h3>
                       <span className="font-heading font-semibold text-base text-white tabular-nums shrink-0">
                         {fmtBRL(item.price)}

@@ -15,7 +15,7 @@ import { sandwichPreviewLayers } from '@/lib/sandwichPreview'
 
 function CustomizeFrame({ sheet, item, children, footer, preview, onClose }: { sheet: boolean; item: MenuItem; children: React.ReactNode; footer: React.ReactNode; preview?:React.ReactNode; onClose: () => void }) {
   if (sheet) return <OrderSheet key={item.id} title={item.name} price={fmtBRL(item.price)} image={<ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover" />} preview={preview} footer={footer} onClose={onClose}>{children}</OrderSheet>
-  return <div className="sc-modal-backdrop" onClick={onClose}><div className="sc-modal" onClick={e => e.stopPropagation()}><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14} /></button></div>{children}{footer}</div></div>
+  return <div className="sc-modal-backdrop" onClick={onClose}><div className="sc-modal" onClick={e => e.stopPropagation()}><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14} /></button></div><div className="mb-4 h-36 w-full overflow-hidden rounded-xl bg-black/20"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div>{children}{footer}</div></div>
 }
 
 interface CustomizeModalProps {
@@ -477,3 +477,4 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
     </CustomizeFrame>
   )
 }
+

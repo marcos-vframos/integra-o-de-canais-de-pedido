@@ -1,3 +1,8 @@
+import {OrderLineSummary} from '@/components/OrderLineSummary'
+import {CheckoutSteps,CheckoutNext} from './CheckoutSteps'
+import ProductImage from './ProductImage'
+import {productFallbackImage} from '@/lib/productPresentation'
+import {matchesProductSearch,productQuickCode} from '@/lib/productSearch'
 import TabPedidosOnline from './TabPedidosOnline'
 import CounterCustomerLookup from './CounterCustomerLookup'
 import CounterDeliveryAddress from './CounterDeliveryAddress'
@@ -5,7 +10,7 @@ import {OrderSequence} from './OrderSequence'
 import type {OrderRecord,CounterDelivery} from '@/types/loyolas'
 import MenuSubcategoryTabs from '@/components/MenuSubcategoryTabs'
 import { currentMenuSubcategory, matchesMenuSubcategory } from '@/lib/menuSubcategories'
-import React, { useState } from 'react'
+import React, { useEffect,useState } from 'react'
 import { Search, X, Pencil, Minus, Plus, Trash2, Printer } from 'lucide-react'
 import type { MenuItem, InventoryItem, CartLine } from '@/types/loyolas'
 import { CATEGORIES, PAYMENTS, fmtBRL, padTicket } from '@/lib/seeds'
@@ -66,8 +71,11 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
   resolveStockItem,
 }) => {
   const [dispatchTarget,setDispatchTarget]=useState<{order:OrderRecord;key:number}|null>(null)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [comandaOpen,setComandaOpen]=useState(true)
+  const [searchOpen, setSearchOpen] = useState(true)
+  const [checkoutStep,setCheckoutStep]=useState(0)
+  const [stepError,setStepError]=useState('')
+  useEffect(()=>{if(!cart.length)setCheckoutStep(0)},[cart.length])
+  const [comandaOpen,setComandaOpen]=useState(()=>!window.matchMedia('(max-width: 639px)').matches)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedSubcategory, setSelectedSubcategory] = useState('')
 
@@ -85,7 +93,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
   const visibleMenu = menu
     .filter((m) => m.active)
     .filter((m) => (normalizedQuery ? true : m.category === categoryFilter && matchesMenuSubcategory(m, currentMenuSubcategory(categoryFilter, selectedSubcategory))))
-    .filter((m) => !normalizedQuery || normalizeText(m.name).includes(normalizedQuery))
+    .filter((m) => matchesProductSearch(m,searchQuery))
 
   const subtotal = cart.reduce((sum, line) => {
     const item = menuById(line.itemId)
@@ -123,7 +131,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
               autoFocus
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar por nome do item..."
+              placeholder="Nome, código ou tag: xis, bacon, frango…"
             />
             {searchQuery && (
               <button
@@ -167,6 +175,8 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
                   item.category === 'Complementos' ? onAddToCart(item) : onOpenCustomize(item)
                 }
               >
+                <div className="h-24 w-full overflow-hidden rounded-lg bg-black/20 mb-2"><ProductImage item={item} fallback={productFallbackImage(item)} interactive={false}/></div>
+                <div className="text-xs font-mono text-sky-300">#{productQuickCode(item)}</div>
                 <div className="sc-menu-item-name">{item.name}</div>
                 <div className="sc-menu-item-price sc-tabular">{fmtBRL(item.price)}</div>
                 <div className="sc-menu-item-cat">{item.category}</div>
@@ -177,8 +187,11 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
       </div>
 
       {/* Coluna Direita: Comanda */}
-      <div className="space-y-4 min-w-0"><div className="sc-card">
+      <div className="space-y-4 min-w-0"><button type="button" className="sm:hidden fixed bottom-3 left-3 right-3 z-40 min-h-12 rounded-xl bg-blue-700 text-white font-bold shadow-xl" onClick={()=>setComandaOpen(true)}>Revisar pedido · {cart.reduce((n,line)=>n+line.qty,0)} itens · {fmtBRL(finalTotal)}</button><div data-checkout-shell className={comandaOpen?'sc-card max-sm:fixed max-sm:inset-0 max-sm:z-[100] max-sm:overflow-y-auto max-sm:rounded-none max-sm:pb-6':'sc-card'}>
         <div className="flex justify-between items-center gap-2"><h2 className="sc-title">Comanda</h2><button type="button" className="sc-icon-btn opacity-60 hover:opacity-100" aria-label={comandaOpen?'Recolher comanda':'Abrir comanda'} onClick={()=>setComandaOpen(v=>!v)}>{comandaOpen?<X size={14}/>:<Plus size={14}/>}</button></div><div hidden={!comandaOpen}>
+        <CheckoutSteps step={checkoutStep} onBack={()=>{setStepError('');setCheckoutStep(v=>Math.max(0,v-1))}}/>
+        {stepError&&<p role="alert" className="my-2 text-sm text-amber-300">{stepError}</p>}
+        <div hidden={checkoutStep!==0}>
         {isOffline ? (
           <div className="mb-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90">
             <div className="font-semibold text-amber-300 flex items-center gap-1.5">
@@ -296,6 +309,8 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           })
         )}
 
+        </div>
+        <div hidden={checkoutStep!==2}>
         {cart.length > 0 && (
           <div className="mt-3 pt-3 border-t border-[var(--line)] space-y-2">
             <div className="flex items-center justify-between text-xs text-[var(--muted)]">
@@ -396,7 +411,8 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           </div>
         )}
 
-        <section aria-label="Entrega ou retirada do pedido" className="rounded-xl border border-[var(--line)] p-3 my-3 space-y-3">
+        </div>
+        <section hidden={checkoutStep!==1} aria-label="Entrega ou retirada do pedido" className="rounded-xl border border-[var(--line)] p-3 my-3 space-y-3">
           <h3 className="text-sm font-bold">Entrega ou retirada</h3>
           <div className="grid grid-cols-2 gap-2">{([['retirada','Retirada no balcão'],['entrega','Entrega']] as const).map(([type,label])=><button type="button" key={type} className={'sc-pay-btn '+(delivery.deliveryType===type?'active':'')} aria-pressed={delivery.deliveryType===type} onClick={()=>{onDeliveryChange({...delivery,deliveryType:type});if(type==='retirada')setOrderDeliveryFee(0)}}>{label}</button>)}</div>
           {delivery.deliveryType==='entrega'&&<div className="space-y-3">
@@ -410,7 +426,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           <span className="sc-cart-total-val sc-tabular">{fmtBRL(finalTotal)}</span>
         </div>
 
-        <div className="sc-pay-row">
+        <div hidden={checkoutStep!==2}><div className="sc-pay-row">
           {PAYMENTS.map((p) => (
             <button
               key={p}
@@ -422,11 +438,16 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           ))}
         </div>
 
-        {delivery.deliveryType==='entrega'&&delivery.deliveryAddressStatus!=='ready'&&<p role="status" className="mb-2 text-sm text-amber-300">{delivery.deliveryAddressStatus==='error'?'Endereço ou taxa pendente. Confira a mensagem no endereço e selecione a sugestão correta.':'Aguardando endereço, número e cálculo da taxa de entrega.'}</p>}
-        <button type="button" className="sc-btn-primary" disabled={cart.length === 0||isSubmitting} onClick={onFinalizeOrder}>
-          {isSubmitting?'Registrando pedido…':isOffline ? 'Finalizar pedido (salvar na fila offline)' : 'Finalizar pedido (Balcão)'}
-        </button>
+        </div>
+        <section hidden={checkoutStep!==3} aria-label="Revisão final da comanda" className="my-3 space-y-2 rounded-xl border border-white/15 p-3 text-sm"><h3 className="font-bold">Confira antes de finalizar</h3>{cart.map(line=><OrderLineSummary key={line.cartLineId} line={line} name={menuById(line.itemId)?.name||'Item'} ingredientName={id=>resolveStockItem(id)?.name||id.replace(/^ing-/,'').replace(/-/g,' ')}/>)}<p>{delivery.deliveryType==='entrega'?`${delivery.customerName} · ${delivery.customerPhone}`:'Retirada no balcão'}</p>{delivery.deliveryType==='entrega'&&<p>{delivery.customerAddress}, Nº {delivery.customerHouseNumber} · {delivery.customerReference}</p>}<p>Pagamento: {payment}</p><p>Subtotal {fmtBRL(subtotal)} · Desconto {fmtBRL(effectiveDiscount)} · Entrega {fmtBRL(orderDeliveryFee)}</p></section>
+        {checkoutStep===1&&delivery.deliveryType==='entrega'&&delivery.deliveryAddressStatus!=='ready'&&<p role="status" className="mb-2 text-sm text-amber-300">{delivery.deliveryAddressStatus==='error'?'Endereço ou taxa pendente. Confira a mensagem no endereço e selecione a sugestão correta.':'Aguardando endereço, número e cálculo da taxa de entrega.'}</p>}
+        <div className="sticky bottom-0 bg-[var(--surface)] py-2">
+        {checkoutStep<3?<CheckoutNext disabled={!cart.length||isSubmitting} onClick={()=>{setStepError('');if(checkoutStep===1&&delivery.deliveryType==='entrega'&&(delivery.customerName.trim().length<2||delivery.customerPhone.replace(/\D/g,'').length<10||!delivery.customerHouseNumber?.trim()||delivery.deliveryAddressStatus!=='ready')){setStepError('Complete nome, telefone, endereço e número; aguarde a taxa.');return}setCheckoutStep(v=>v+1)}}/>:<button type="button" className="sc-btn-primary" disabled={cart.length === 0||isSubmitting} onClick={onFinalizeOrder}>
+          {isSubmitting?'Registrando pedido…':isOffline ? 'Finalizar pedido (salvar na fila offline)' : 'Confirmar e finalizar pedido'}
+        </button>}
+        </div>
         <button
+          hidden={checkoutStep!==3}
           className="sc-btn-secondary"
           disabled={cart.length === 0}
           onClick={onPrintCartDraft}
