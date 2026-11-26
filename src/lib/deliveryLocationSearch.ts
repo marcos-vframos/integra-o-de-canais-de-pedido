@@ -1,5 +1,5 @@
 export type LocationSearchMode='neighborhood'|'cep'|'street'|'address'|'place'|'coordinates'
-export type DeliverySearchResult={id:string;label:string;street?:string;neighborhood?:string;city?:string;state?:string;cep?:string;lat?:number;lng?:number;provider:'ViaCEP'|'Photon / OpenStreetMap'|'Coordenadas'}
+export type DeliverySearchResult={id:string;label:string;street?:string;houseNumber?:string;neighborhood?:string;city?:string;state?:string;cep?:string;lat?:number;lng?:number;provider:'ViaCEP'|'Photon / OpenStreetMap'|'Coordenadas'}
 const cache=new Map<string,DeliverySearchResult[]>()
 const clean=(value:unknown)=>String(value??'').trim()
 const valid=(lat:number,lng:number)=>Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180
@@ -19,7 +19,7 @@ export function photonResults(data:any):DeliverySearchResult[]{
   if(!valid(Number(lat),Number(lng))||lat===null||lng===null||f.geometry?.type!=='Point')return []
   if(p.countrycode&&String(p.countrycode).toUpperCase()!=='BR')return []
   const label=[p.name,[p.street,p.housenumber].filter(Boolean).join(' '),p.district||p.locality,p.city||p.county,p.state,p.postcode].filter(Boolean)
-  return [{id:'photon:'+String(p.osm_type||'')+':'+String(p.osm_id||index),label:[...new Set(label)].join(', '),lat:Number(lat),lng:Number(lng),street:clean(p.street),neighborhood:clean(p.district||p.locality),city:clean(p.city||p.county),state:clean(p.state),cep:clean(p.postcode),provider:'Photon / OpenStreetMap' as const}]
+  return [{id:'photon:'+String(p.osm_type||'')+':'+String(p.osm_id||index),label:[...new Set(label)].join(', '),lat:Number(lat),lng:Number(lng),street:clean(p.street||((p.type==='street'||p.osm_key==='highway')?p.name:'')),houseNumber:clean(p.housenumber),neighborhood:clean(p.locality||p.district),city:clean(p.city||p.county),state:clean(p.state),cep:clean(p.postcode),provider:'Photon / OpenStreetMap' as const}]
  })
 }
 export async function searchDeliveryLocations(mode:LocationSearchMode,value:string,city='Pindamonhangaba',state='SP',signal?:AbortSignal,fetcher:typeof fetch=fetch):Promise<DeliverySearchResult[]>{

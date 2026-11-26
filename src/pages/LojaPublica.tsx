@@ -1,3 +1,4 @@
+import {useAutomaticDeliveryQuote} from '@/hooks/useAutomaticDeliveryQuote'
 import {protectClarityPrivateArea} from '@/lib/clarityRuntime'
 import FeaturedMenu from '@/components/FeaturedMenu'
 import * as Dialog from '@radix-ui/react-dialog'
@@ -122,60 +123,17 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   const [pixCopied, setPixCopied] = useState(false)
 
   // Entrega com mapa e taxas
-  const [selectedFeeNeighborhood, setSelectedFeeNeighborhood] = useState<string>('')
-  const [deliveryFeeValue, setDeliveryFeeValue] = useState<number>(0)
-  const [deliveryFeePending, setDeliveryFeePending] = useState('Confirme o endereço para calcular a taxa.')
-  const [deliveryRoute,setDeliveryRoute]=useState<RoadRoute|null>(null)
-  const [quotingRoute,setQuotingRoute]=useState(false)
-  const [useMapLocation, setUseMapLocation] = useState(false)
-  const [deliveryLat, setDeliveryLat] = useState<number>(-22.9238)
-  const [deliveryLng, setDeliveryLng] = useState<number>(-45.474)
-  const [locatingUser, setLocatingUser] = useState(false)
-
-  const addressKey=JSON.stringify([customerAddress.trim(),customerCep,customerHouseNumber.trim()])
-  const addressSignature=JSON.stringify([addressKey,customerHouseNumber.trim(),customerReference.trim(),deliveryLat,deliveryLng])
-  const signatureRef=useRef(addressSignature);signatureRef.current=addressSignature
-  const [confirmedAddress,setConfirmedAddress]=useState('')
-  const [quoteRevision,setQuoteRevision]=useState(0)
-  const [manualPoint,setManualPoint]=useState<{key:string;lat:number;lng:number}|null>(null)
-  const [confirmingAddress,setConfirmingAddress]=useState(false)
-  const addressConfirmed=confirmedAddress===addressSignature
-  const quoteReady=deliveryQuoteReady(deliveryType,addressConfirmed,deliveryRoute,deliveryFeePending,confirmingAddress||quotingRoute)
-  const [addressCandidates,setAddressCandidates]=useState<DeliverySearchResult[]>([])
-  useEffect(()=>setAddressCandidates([]),[addressKey])
-  const confirmationRequest=useRef(0)
-  const confirmDeliveryAddress=async()=>{
-    if(!customerAddress.trim()||!customerHouseNumber.trim()){setDeliveryFeePending('Preencha a rua, o bairro, a cidade e o número.');return}
-    const signature=addressSignature,request=++confirmationRequest.current
-    setConfirmingAddress(true);setDeliveryFeePending('Localizando endereço…')
-    try{
-      let point=manualPoint?.key===addressKey?manualPoint:null
-      if(!point){
-        const results=await searchDeliveryLocations('address',customerAddress+', '+customerHouseNumber)
-        if(signatureRef.current!==signature||request!==confirmationRequest.current)return
-        const candidates=deliveryAddressCandidates(results,'Pindamonhangaba',customerAddress)
-        if(candidates.length>1){setAddressCandidates(candidates);throw Error('Encontramos mais de um local. Escolha o endereço abaixo ou ajuste o ponto no mapa e confirme.')}
-        const result=candidates[0]
-        if(!result)throw Error('Endereço não localizado em Pindamonhangaba. Escolha o ponto no mapa e confirme novamente.')
-        point={key:addressKey,lat:result.lat!,lng:result.lng!}
-      }
-      if(signatureRef.current!==signature||request!==confirmationRequest.current)return
-      setDeliveryLat(point.lat);setDeliveryLng(point.lng);setManualPoint(point);setUseMapLocation(true)
-      setQuoteRevision(v=>v+1)
-      setConfirmedAddress(JSON.stringify([addressKey,customerHouseNumber.trim(),customerReference.trim(),point.lat,point.lng]))
-    }catch(error:any){if(signatureRef.current===signature){setDeliveryFeePending(error.message);setUseMapLocation(true)}}
-    finally{if(request===confirmationRequest.current)setConfirmingAddress(false)}
-  }
-  useEffect(()=>{
-    if(deliveryType!=='entrega'||!addressConfirmed){setDeliveryRoute(null);setDeliveryFeeValue(0);setSelectedFeeNeighborhood('');setQuotingRoute(false);setDeliveryFeePending('Confirme o endereço para calcular a taxa.');return}
-    let alive=true
-    setQuotingRoute(true);setDeliveryRoute(null);setDeliveryFeePending('Calculando trajeto viário e frete…')
-    loadDeliveryQuote({lat:deliveryLat,lng:deliveryLng}).then(quote=>{
-      if(!alive)return
-      setDeliveryRoute(quote.route);setDeliveryFeeValue(quote.fee);setSelectedFeeNeighborhood(quote.nearestName);setDeliveryFeePending('')
-    }).catch(error=>{if(alive)setDeliveryFeePending(error.message)}).finally(()=>{if(alive)setQuotingRoute(false)})
-    return()=>{alive=false}
-  },[deliveryType,deliveryLat,deliveryLng,addressConfirmed,addressSignature,quoteRevision])
+  const [useMapLocation,setUseMapLocation]=useState(false)
+  const [locatingUser,setLocatingUser]=useState(false)
+  const automaticDelivery=useAutomaticDeliveryQuote(customerAddress,customerCep,customerHouseNumber,deliveryType==='entrega'&&cartOpen)
+  const deliveryLat=automaticDelivery.point?.lat??-22.9238,deliveryLng=automaticDelivery.point?.lng??-45.474
+  const deliveryRoute=automaticDelivery.route,deliveryFeeValue=automaticDelivery.fee,selectedFeeNeighborhood=automaticDelivery.region
+  const addressConfirmed=automaticDelivery.status==='ready'
+  const confirmingAddress=automaticDelivery.status==='locating',quotingRoute=automaticDelivery.status==='quoting'
+  const deliveryFeePending=addressConfirmed?'':automaticDelivery.message
+  const quoteReady=deliveryQuoteReady(deliveryType,addressConfirmed,deliveryRoute,deliveryFeePending,automaticDelivery.busy)
+  const addressCandidates=automaticDelivery.candidates
+  useEffect(()=>{if(automaticDelivery.point)setUseMapLocation(true)},[automaticDelivery.point])
 
   // Auth do Cliente & CRM / Campanhas
   const [authDrawerOpen, rawSetAuthDrawerOpen] = useState(false)
@@ -586,9 +544,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       (pos) => {
         const lat = pos.coords.latitude
         const lng = pos.coords.longitude
-        setManualPoint({key:addressKey,lat,lng})
-        setDeliveryLat(lat)
-        setDeliveryLng(lng)
+        automaticDelivery.chooseCoordinates(lat,lng)
         setUseMapLocation(true)
         setLocatingUser(false)
       },
@@ -1264,7 +1220,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                       <div className="mt-3 space-y-3 p-3 bg-zinc-950/60 rounded-xl border border-zinc-800">
                         {deliveryRoute&&addressConfirmed&&<p className="text-xs text-zinc-300">Trajeto: {deliveryRoute.distanceKm.toFixed(1)} km pelas vias · cerca de {Math.ceil(deliveryRoute.durationMinutes)} min, sem incluir preparo.</p>}
                         {deliveryFeePending&&<p role="status" className="text-xs text-amber-300">{deliveryFeePending}</p>}
-                        {addressCandidates.length>0&&<fieldset className="space-y-2 rounded-xl border border-amber-500/40 p-3"><legend className="text-sm font-semibold">Qual é o endereço da entrega?</legend>{addressCandidates.map(candidate=><button key={candidate.id} type="button" className="block w-full rounded-lg border border-white/20 p-3 text-left text-sm hover:bg-white/10" onClick={()=>{const point={key:addressKey,lat:candidate.lat!,lng:candidate.lng!};setManualPoint(point);setDeliveryLat(point.lat);setDeliveryLng(point.lng);setUseMapLocation(true);setAddressCandidates([])}}>{candidate.label}</button>)}</fieldset>}
+                        {addressCandidates.length>0&&<fieldset className="space-y-2 rounded-xl border border-amber-500/40 p-3"><legend className="text-sm font-semibold">Qual é o endereço da entrega?</legend>{addressCandidates.map(candidate=><button key={candidate.id} type="button" className="block w-full rounded-lg border border-white/20 p-3 text-left text-sm hover:bg-white/10" onClick={()=>{automaticDelivery.choosePoint(candidate);setUseMapLocation(true)}}>{candidate.label}</button>)}</fieldset>}
 
 
                         {/* Botão de Compartilhar Localização com Mapa Real */}
@@ -1298,19 +1254,17 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                             <DeliveryMapPicker
                               lat={deliveryLat}
                               lng={deliveryLng}
-                              onChangeCoords={(lat, lng) => {
-                                setManualPoint({key:addressKey,lat,lng})
-                                setDeliveryLat(lat)
-                                setDeliveryLng(lng)
-
-                              }}
+                              hasLocation={Boolean(automaticDelivery.point)}
+                              onChangeCoords={automaticDelivery.chooseCoordinates}
                             />
                           )}
                         </div>
 
                         <DeliveryAddressFields address={customerAddress} onAddressChange={setCustomerAddress} cep={customerCep} onCepChange={setCustomerCep} houseNumber={customerHouseNumber} onHouseNumberChange={setCustomerHouseNumber} reference={customerReference} onReferenceChange={setCustomerReference}/>
-                        <button type="button" onClick={()=>void confirmDeliveryAddress()} disabled={confirmingAddress||quotingRoute} className="inline-flex items-center gap-1.5 rounded border border-zinc-600 px-2.5 py-1.5 text-[11px] text-zinc-200 hover:bg-zinc-800 disabled:opacity-50"><Check size={12}/>{confirmingAddress?'Localizando…':quotingRoute?'Calculando taxa…':addressConfirmed&&deliveryRoute?'Endereço confirmado · recalcular':'Confirmar endereço e calcular taxa'}</button>
-                        <p className="text-[10px] text-zinc-400">Confira o endereço e o pino no mapa. Alterações exigem nova confirmação, inclusive ao preencher por CEP.</p>
+                        <p className="text-[11px] text-zinc-300">O CEP ou endereço inicia o cálculo automaticamente. Alterar rua, CEP, número ou pino recalcula a taxa; complemento não altera a localização.</p>
+                        {automaticDelivery.status==='estimate'&&<p className="text-sm text-amber-300">Taxa estimada: {fmtBRL(automaticDelivery.fee)}{automaticDelivery.region?' · '+automaticDelivery.region:''}. Informe o número para concluir.</p>}
+                        {addressConfirmed&&<p role="status" className="text-sm text-emerald-300">Taxa de entrega: {fmtBRL(deliveryFeeValue)}{selectedFeeNeighborhood?' · '+selectedFeeNeighborhood:''}. {automaticDelivery.message}</p>}
+                        {automaticDelivery.status==='error'&&<button type="button" onClick={automaticDelivery.retry} className="text-xs underline">Tentar localizar novamente</button>}
                       </div>
                     )}
                   </div>
@@ -1474,7 +1428,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                   <div className="flex items-center justify-between text-xs text-zinc-400">
                     <span>Entrega{quoteReady && selectedFeeNeighborhood ? ` (${selectedFeeNeighborhood})` : ''}</span>
                     <span className="font-bold text-white font-mono">
-                      {quoteReady ? fmtBRL(deliveryFeeValue) : 'A calcular'}
+                      {quoteReady ? fmtBRL(deliveryFeeValue) : automaticDelivery.status==='estimate'?fmtBRL(deliveryFeeValue)+' (estimativa)':'A calcular'}
                     </span>
                   </div>
                 )}
@@ -1487,7 +1441,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                 )}
 
                 <div className="flex items-center justify-between text-base font-bold pt-1 border-t border-zinc-800">
-                  <span className="text-white">{quoteReady ? 'Total' : 'Total parcial · sem frete'}</span>
+                  <span className="text-white">{quoteReady ? 'Total' : automaticDelivery.status==='estimate'?'Total estimado · com frete':'Total parcial · sem frete'}</span>
                   <span className="text-white font-mono text-lg">{fmtBRL(finalTotal)}</span>
                 </div>
 

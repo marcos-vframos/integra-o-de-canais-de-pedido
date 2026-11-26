@@ -4,6 +4,7 @@ interface DeliveryMapPickerProps {
   lat: number
   lng: number
   onChangeCoords: (lat: number, lng: number) => void
+  hasLocation?: boolean
   disabled?: boolean
 }
 
@@ -12,13 +13,14 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
   lng,
   onChangeCoords,
   disabled = false,
+  hasLocation = true,
 }) => {
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapInstanceRef = useRef<any>(null)
   const markerInstanceRef = useRef<any>(null)
 
-  const latest=useRef({lat,lng,disabled,onChangeCoords})
-  latest.current={lat,lng,disabled,onChangeCoords}
+  const latest=useRef({lat,lng,disabled,hasLocation,onChangeCoords})
+  latest.current={lat,lng,disabled,hasLocation,onChangeCoords}
 
   useEffect(() => {
     let isMounted = true
@@ -90,6 +92,7 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
 
           const marker = L.marker([latest.current.lat, latest.current.lng], {
             draggable: !latest.current.disabled,
+            opacity:latest.current.hasLocation?1:0,
             icon: customIcon,
           }).addTo(map)
 
@@ -125,16 +128,17 @@ export const DeliveryMapPicker: React.FC<DeliveryMapPickerProps> = ({
   useEffect(()=>{
     const marker=markerInstanceRef.current,map=mapInstanceRef.current
     if(!marker||!map)return
+    marker.setOpacity(hasLocation?1:0)
     const current=marker.getLatLng()
-    if(current.lat!==lat||current.lng!==lng){marker.setLatLng([lat,lng]);map.panTo([lat,lng])}
+    if(hasLocation&&(current.lat!==lat||current.lng!==lng)){marker.setLatLng([lat,lng]);map.panTo([lat,lng])}
     if(disabled)marker.dragging?.disable();else marker.dragging?.enable()
-  },[lat,lng,disabled])
+  },[lat,lng,disabled,hasLocation])
 
   return (
-    <div className="relative w-full rounded-xl overflow-hidden border border-[#27272A] bg-zinc-950 shadow-inner">
+    <div aria-label="Mapa do endereço de entrega" data-delivery-lat={hasLocation?lat:undefined} data-delivery-lng={hasLocation?lng:undefined} className="relative w-full rounded-xl overflow-hidden border border-[#27272A] bg-zinc-950 shadow-inner">
       <div ref={mapContainerRef} className="w-full h-48 sm:h-56 z-0" />
       <div className="absolute top-2 left-2 z-10 bg-black/75 backdrop-blur-md px-2.5 py-1 rounded text-[11px] text-zinc-300 border border-white/10 pointer-events-none">
-        Arraste o pino para refinar seu local exato
+        {hasLocation?'Arraste o pino para refinar seu local exato':'Preencha o endereço ou clique no local da entrega'}
       </div>
     </div>
   )
