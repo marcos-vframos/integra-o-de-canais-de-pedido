@@ -1,3 +1,4 @@
+import ManagementTabs from '@/components/ManagementTabs'
 import type {CounterDelivery} from '@/types/loyolas'
 import {LayoutDashboard,Calculator} from 'lucide-react'
 import { hasDrinkFlavor, validDrinkFlavor, flavorQuantityLines, isBeverage } from '@/lib/beverages'
@@ -1311,25 +1312,7 @@ export default function Gestao() {
         )}
 
         {/* 2. Tabs */}
-        <div className="sc-tabs">
-          {TABS.map((t) => {
-            const Icon = t.icon
-            return (
-              <button
-                key={t.id}
-                className={`sc-tab relative ${currentTab === t.id ? 'active' : ''}`}
-                onClick={() => setTab(t.id)}
-              >
-                <Icon size={14} /> {t.label}
-                {typeof t.badge === 'number' && t.badge > 0 && (
-                  <span className="ml-1.5 px-1.5 py-0.2 rounded-full bg-[var(--red)] text-white text-[10px] font-bold animate-pulse">
-                    {t.badge}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
+        <ManagementTabs tabs={TABS} currentTab={currentTab} onSelect={setTab}/>
 
         {/* 3. Tab Contents */}
         {currentTab === 'online' && (

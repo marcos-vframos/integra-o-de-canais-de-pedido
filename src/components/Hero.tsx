@@ -79,7 +79,6 @@ export default function Hero() {
   const { content } = useLandingContent()
   const headlines = content.headlines?.length > 0 ? content.headlines : HERO_HEADLINES
   const [catalog,setCatalog]=useState<MenuItem[]>([])
-  const [paused,setPaused]=useState(false)
   useEffect(()=>{let active=true;pb.collection('menu').getFullList<MenuItem>({filter:'active = true'}).then(items=>{if(active)setCatalog(items)}).catch(()=>{});return()=>{active=false}},[])
   const legacyCodes:Record<string,string>={'X-Tudo Especial':'c-xtudo','X-Contra-Filé Tudo':'c-xcontrafiletudo','Dogão Prensado Especial':'h-xhotdogtudo','X-Bacon Supremo':'c-xbacon'}
   const slides = approvedLandingImages(content.heroSlides?.length > 0 ? content.heroSlides : HERO_SLIDES).map(slide=>{
@@ -105,13 +104,13 @@ export default function Hero() {
 
   // Alterna o slide de imagens com crossfade contínuo a cada 4.5s
   useEffect(() => {
-    if (slides.length === 0 || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (slides.length === 0 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const slideInterval = setInterval(() => {
       setSlideIndex((prev) => (prev + 1) % slides.length)
     }, 4500)
 
     return () => clearInterval(slideInterval)
-  }, [slides.length, paused])
+  }, [slides.length])
 
   const safeHeadlineIndex = headlineIndex < headlines.length ? headlineIndex : 0
   const currentHeadline = headlines[safeHeadlineIndex] || HERO_HEADLINES[0]
@@ -260,7 +259,6 @@ export default function Hero() {
                 )
               })}
 
-              <button type="button" aria-label={paused?'Retomar carrossel de fotos':'Pausar carrossel de fotos'} aria-pressed={paused} onClick={()=>setPaused(p=>!p)} className="absolute bottom-36 right-4 z-20 rounded-lg border border-white/25 bg-black/80 px-3 text-xs text-white">{paused?'Retomar fotos':'Pausar fotos'}</button>
               {/* Botões seletores de imagem na parte superior */}
               <div className="absolute top-4 right-4 z-20 flex items-center gap-1.5 bg-[#0A150D]/70 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
                 {slides.map((_, i) => (
