@@ -16,6 +16,7 @@ async function checkout(page:any,quoteHandler?:(route:any)=>Promise<void>){
  await page.route('https://viacep.com.br/ws/**',route=>route.fulfill({json:postal}))
  await page.route('https://photon.komoot.io/**',route=>{const u=new URL(route.request().url()),number=u.searchParams.get('housenumber')||u.searchParams.get('q')?.match(/, (99|200),/)?.[1]||'';return route.fulfill({json:geo(number==='200'?pointB:pointA,number)})})
  await page.goto('/',{waitUntil:'domcontentloaded'})
+ await expect(page.getByRole('button',{name:/Abrir cesta de pedidos com/})).toBeVisible()
  await page.getByRole('button',{name:'Personalizar e pedir Americano sem sair da página',exact:true}).click()
  await page.getByRole('button',{name:'Adicionar ao carrinho',exact:true}).click()
  await page.getByRole('button',{name:/Abrir cesta de pedidos com/}).click()
