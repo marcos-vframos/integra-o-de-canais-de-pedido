@@ -1129,7 +1129,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
                         )}
                         {line.removed && line.removed.length > 0 && (
                           <div className="text-[11px] text-red-400/90 leading-tight">
-                            Sem: {line.removed.join(', ')}
+                            Sem: {line.removed.map(id => stockById(id)?.name || (id.startsWith('ing-') ? id.slice(4).replace(/-/g, ' ') : id)).join(', ')}
                           </div>
                         )}
                         {line.added && line.added.length > 0 && (
