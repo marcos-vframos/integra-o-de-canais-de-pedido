@@ -1,3 +1,4 @@
+import {protectClarityPrivateArea} from '@/lib/clarityRuntime'
 import FeaturedMenu from '@/components/FeaturedMenu'
 import * as Dialog from '@radix-ui/react-dialog'
 import {deliveryQuoteReady} from '@/lib/commercePresentation'
@@ -85,7 +86,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       return []
     }
   })
-  const [cartOpen, setCartOpen] = useState(false)
+  const [cartOpen, rawSetCartOpen] = useState(false)
+  const setCartOpen=(open:boolean)=>{if(open)protectClarityPrivateArea();rawSetCartOpen(open)}
   const [availableOffers, setAvailableOffers] = useState<PromotionalCampaign[]>([])
 
   // Customização
@@ -176,7 +178,8 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
   },[deliveryType,deliveryLat,deliveryLng,addressConfirmed,addressSignature,quoteRevision])
 
   // Auth do Cliente & CRM / Campanhas
-  const [authDrawerOpen, setAuthDrawerOpen] = useState(false)
+  const [authDrawerOpen, rawSetAuthDrawerOpen] = useState(false)
+  const setAuthDrawerOpen=(open:boolean)=>{if(open)protectClarityPrivateArea();rawSetAuthDrawerOpen(open)}
   const [currentCustomer, setCurrentCustomer] = useState<CustomerProfile | null>(null)
   const [customerOrders, setCustomerOrders] = useState<OrderRecord[]>([])
   const [customerCampaigns, setCustomerCampaigns] = useState<CampaignVoucher[]>([])
