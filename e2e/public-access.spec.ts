@@ -42,6 +42,7 @@ test('owner PIN gate blocks dashboard loading until verified and can lock again'
  await page.getByRole('button',{name:'Abrir painel',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Visão do proprietário',exact:true})).toBeVisible()
  await expect.poll(()=>reads).toBeGreaterThan(0)
+ await page.getByRole('button',{name:'Abrir menu lateral',exact:true}).click()
  await page.getByRole('button',{name:'Bloquear painel',exact:true}).click()
  await expect(page.getByLabel('PIN do proprietário',{exact:true})).toBeVisible()
 })
