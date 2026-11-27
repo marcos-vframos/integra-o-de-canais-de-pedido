@@ -424,6 +424,7 @@ const pb={
     }
     const controlRpc:Record<string,string>={'/backend/v1/control/pin':'owner_pin_action','/backend/v1/experience/save':'save_clarity_configuration','/backend/v1/control/health':'owner_operation_health','/backend/v1/control/backup':'export_store_backup','/backend/v1/control/access':'control_access','/backend/v1/control/save':'save_control_record','/backend/v1/control/source-key':'control_source_key'}
     if(path==='/backend/v1/control/shift-history')controlRpc[path]='owner_shift_history'
+    if(path==='/backend/v1/control/shift-period')controlRpc[path]='owner_shift_period'
     if(path==='/backend/v1/control/shift-budget')controlRpc[path]='owner_shift_budget'
     if(controlRpc[path]){
       await ensureOperatorSession()

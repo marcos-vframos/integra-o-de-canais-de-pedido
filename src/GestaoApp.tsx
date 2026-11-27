@@ -1,4 +1,4 @@
-const OwnerModelGallery=lazy(()=>import('@/components/OwnerModelGallery'))
+import OwnerPanelLifecycle from '@/components/OwnerPanelLifecycle'
 const DailyShiftPreview=lazy(()=>import('@/pages/DailyShiftPreview'))
 const AdmLandingPreview=lazy(()=>import('@/pages/AdmLandingPreview'))
 import {PilotRuntimeProvider} from '@/context/PilotRuntimeContext'
@@ -27,7 +27,7 @@ const ConfirmEmailChange=lazy(()=>import('@/pages/ConfirmEmailChange'))
 /** Dedicated administrator PWA. This output must be deployed on its own domain. */
 export default function GestaoApp() {
   return <BrowserRouter>
-    <AuthProvider><PilotRuntimeProvider>
+    <AuthProvider><OwnerPanelLifecycle/><PilotRuntimeProvider>
       <ThemeProvider>
         <LandingProvider>
           <TooltipProvider>
@@ -37,7 +37,7 @@ export default function GestaoApp() {
             <Suspense fallback={<p className="p-6 text-sm" role="status">Carregando módulo…</p>}><Routes>
               <Route path="/previa-adm-landing" element={<AdmLandingPreview/>}/>
               <Route path="/previa-turno" element={<DailyShiftPreview/>}/>
-              <Route path="/modelos-proprietario" element={<main className="sc-root min-h-screen p-4 sm:p-8"><OwnerModelGallery/></main>}/>
+              <Route path="/modelos-proprietario" element={<Navigate to="/painel-de-controle" replace/>}/>
               <Route path="/login" element={<Login />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/reset-password" element={<ResetPassword />} />

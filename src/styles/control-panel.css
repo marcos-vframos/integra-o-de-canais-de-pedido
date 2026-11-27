@@ -70,3 +70,7 @@
 .cp-workspace-nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:24px}
 .cp-workspace-nav .cp-action{min-width:44px;min-height:44px}
 @media print{.cp-workspace-nav{display:none!important}}
+
+/* One shared bottom edge for action buttons and the labeled period selector. */
+.cp-header-tools{align-items:flex-end}.cp-header-tools .cp-action{margin-top:0;height:44px;flex-shrink:0}.cp-header-tools .cp-period{display:flex;flex-direction:column;align-items:stretch;gap:4px}.cp-header-tools .cp-period select{margin:0;height:44px;box-sizing:border-box}
+@media(max-width:700px){.cp-header-tools .cp-period{order:3;width:100%}.cp-header-tools>.cp-action{flex:1}}

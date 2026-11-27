@@ -1,3 +1,4 @@
+import {lockOwnerPanel} from '@/lib/ownerPin'
 import React, { createContext, useContext, useEffect, useState } from 'react'
 type AuthModel = { id: string; email?: string; role?: string; [key: string]: any }
 import { ensureOperatorSession } from '@/lib/supabase/compat'
@@ -70,6 +71,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   const logout = () => {
+    lockOwnerPanel()
     pb.authStore.clear()
     setUser(null)
   }
@@ -92,3 +94,4 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 }
 
 export const useAuth = () => useContext(AuthContext)
+
