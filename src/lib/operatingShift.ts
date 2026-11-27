@@ -1,6 +1,7 @@
 import type {OrderRecord} from '../types/loyolas.ts'
 import {eligibleOrder,completedSale} from './orderFacts.ts'
 import {historicalEconomics} from './ownerInsights.ts'
+import type {ShiftBudget} from './shiftBudget.ts'
 
 export const SHIFT_ZONE='America/Sao_Paulo'
 const localParts=(date:Date)=>Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:SHIFT_ZONE,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(date).map(p=>[p.type,p.value]))
@@ -36,4 +37,4 @@ export function summarizeShift(orders:OrderRecord[],day:string,asOf=Infinity){
  for(const [index,point] of points.entries()){runningRevenue+=Math.round(point.revenue!*100);point.revenue=runningRevenue/100;runningContribution=point.contribution===null||runningContribution===null?null:runningContribution+Math.round(point.contribution*100);point.contribution=runningContribution===null?null:runningContribution/100;if(start+index*3600000>asOf){point.revenue=null;point.contribution=null}}
  return {day,counter,online,unknown,count:eligible.length,completed,revenue:revenue/100,contribution:complete===completed?contribution/100:null,complete,points}
 }
-export type ShiftArchive={day:string;captured_at:string;mode:'automatic'|'reconstructed';payload:{orders:OrderRecord[]}}
+export type ShiftArchive={day:string;captured_at:string;mode:'automatic'|'reconstructed';payload:{orders:OrderRecord[];budget?:ShiftBudget|null}}

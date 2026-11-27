@@ -5,37 +5,35 @@ import type {OrderRecord} from '@/types/loyolas'
 import {fmtBRL} from '@/lib/seeds'
 import {operatingShift,summarizeShift,type ShiftArchive} from '@/lib/operatingShift'
 import pb from '@/lib/pocketbase/client'
+import ShiftChartPlot from './ShiftChartPlot'
+import {budgetResult,shiftBudgetTotals,type ShiftBudget} from '@/lib/shiftBudget'
 import '@/styles/daily-shift.css'
 
-type Props={orders:OrderRecord[];available:boolean;updated?:string|null;now:Date;demo?:boolean}
+type Props={orders:OrderRecord[];available:boolean;updated?:string|null;now:Date;demo?:boolean;budget?:ShiftBudget|null;budgetLoading?:boolean;onBudget?:()=>void}
 const dayLabel=(day:string)=>new Date(day+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'})
-export default function DailyShiftChart({orders,available,updated,now,demo=false}:Props){
- const window=operatingShift(now),[metric,setMetric]=useState('revenue'),[archives,setArchives]=useState<ShiftArchive[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(false),[selected,setSelected]=useState(''),[limit,setLimit]=useState(15)
+export default function DailyShiftChart({orders,available,updated,now,demo=false,budget=null,budgetLoading=false,onBudget}:Props){
+ const window=operatingShift(now),[metric,setMetric]=useState('plannedResult'),[archives,setArchives]=useState<ShiftArchive[]>([]),[error,setError]=useState(''),[loading,setLoading]=useState(false),[selected,setSelected]=useState(''),[limit,setLimit]=useState(15)
  useEffect(()=>{if(!available||demo){setArchives([]);return}let current=true;setLoading(true)
   void pb.send<ShiftArchive[]>('/backend/v1/control/shift-history',{body:{p_limit:limit}}).then(rows=>{if(current){setArchives(rows);setError('')}}).catch(e=>{if(current)setError(e.message||'Histórico indisponível.')}).finally(()=>{if(current)setLoading(false)})
   return()=>{current=false}
  },[available,updated,limit,demo])
  const archived=archives.find(a=>a.day===selected)
  const summary=useMemo(()=>summarizeShift(archived?.payload.orders||orders,archived?.day||window.day,archived?Infinity:now.getTime()),[orders,archived,window.day,now])
- const monetary=metric==='revenue'?summary.revenue:summary.contribution,color=monetary===null?'var(--muted)':monetary<0?'#ef646d':'#32be8a'
+ const selectedBudget=archived?archived.payload.budget||null:budget?.day===window.day?budget:null
+ const budgetTotals=selectedBudget?shiftBudgetTotals(selectedBudget.data):null
+ const monetary=metric==='revenue'?summary.revenue:metric==='contribution'?summary.contribution:selectedBudget?budgetResult(summary.revenue,selectedBudget.data):null,color=monetary===null?'var(--muted)':monetary<0?'#ef646d':'#32be8a'
+ const target=metric==='plannedResult'?budgetTotals?.expectedProfit??null:metric==='revenue'?budgetTotals?.revenueGoal??null:null
+ const moneyLabel=metric==='revenue'?'Faturamento acumulado':metric==='contribution'?'Contribuição acumulada':'Resultado sobre gastos previstos'
  const enabled=available&&(Boolean(archived)||window.active)
- const points=enabled?summary.points:summary.points.map(p=>({...p,counter:0,online:0,revenue:0,contribution:null}))
+ const points=summary.points.map(p=>({...p,...(!enabled?{counter:0,online:0,revenue:null,contribution:null}:{}),plannedResult:enabled&&selectedBudget&&p.revenue!==null?budgetResult(p.revenue,selectedBudget.data):null}))
  return <section className="cp-box cp-daily-shift" aria-label="Pedidos do turno">
   <div className="cp-box-head"><div><h2><BarChart3 size={20}/>Pedidos e faturamento do turno</h2><p className="cp-note">{dayLabel(archived?.day||window.day)} · 17h às 3h do dia seguinte · Brasília</p></div><span className={'shift-phase '+(!archived&&window.active?'live':'')}>{archived?'Turno arquivado':window.active?'Em andamento':'Aguardando 17h'}</span></div>
-  <div className="shift-metrics"><div><span className="shift-key counter"/>Balcão<strong>{available?enabled?summary.counter:0:'—'}</strong></div><div><span className="shift-key online"/>Online<strong>{available?enabled?summary.online:0:'—'}</strong></div><div className="shift-money"><label htmlFor="shift-metric">Terceira métrica</label><select id="shift-metric" value={metric} onChange={e=>setMetric(e.target.value)}><option value="revenue">Faturamento concluído</option><option value="contribution">Contribuição após custos variáveis</option></select><strong style={{color}}>{!available?'Indisponível':!enabled?'R$ 0,00':monetary===null?'Custos incompletos':fmtBRL(monetary)}</strong></div></div>
+  <div className="shift-metrics"><div><span className="shift-key counter"/>Balcão<strong>{available?enabled?summary.counter:0:'—'}</strong></div><div><span className="shift-key online"/>Online<strong>{available?enabled?summary.online:0:'—'}</strong></div><div className="shift-money"><label htmlFor="shift-metric">Terceira métrica</label><select id="shift-metric" value={metric} onChange={e=>setMetric(e.target.value)}><option value="plannedResult">Resultado sobre gastos previstos</option><option value="revenue">Faturamento concluído</option><option value="contribution">Contribuição após custos variáveis</option></select><strong style={{color}}>{!available?'Indisponível':!enabled?'Aguardando 17h':monetary===null?metric==='plannedResult'?'Informe o planejamento':'Custos incompletos':fmtBRL(monetary)}</strong></div></div>
+  {budgetTotals&&<div className="shift-budget-progress"><span>Gastos previstos <strong>{fmtBRL(budgetTotals.total)}</strong></span><span>Lucro esperado <strong>{budgetTotals.expectedProfit===null?'Não informado':fmtBRL(budgetTotals.expectedProfit)}</strong></span><span>Meta de faturamento <strong>{budgetTotals.revenueGoal===null?'Não informada':fmtBRL(budgetTotals.revenueGoal)}</strong></span>{budgetTotals.revenueGoal!==null&&available&&<span>{enabled&&summary.revenue>=budgetTotals.revenueGoal?'Meta alcançada':'Falta faturar'}<strong>{fmtBRL(Math.max(0,budgetTotals.revenueGoal-(enabled?summary.revenue:0)))}</strong></span>}</div>}
+  {!selectedBudget&&metric==='plannedResult'&&<p className="cp-note">{archived?'Este registro não contém planejamento financeiro.':budgetLoading?'Consultando o planejamento do turno…':<>Preencha os gastos previstos para incluir o orçamento no gráfico. <button type="button" className="cp-text-link" onClick={onBudget}>Abrir planejamento</button></>}</p>}
   {!available?<p className="cp-note" role="status">Fonte de pedidos indisponível. Não é possível interpretar os valores.</p>:<>
-   <div className="shift-chart" role="img" aria-label={`Pedidos por hora: ${enabled?summary.counter:0} balcão, ${enabled?summary.online:0} online. ${metric==='revenue'?'Faturamento acumulado':'Contribuição acumulada'} ${enabled&&monetary!==null?fmtBRL(monetary):'não apurada'}.`}>
-    <ResponsiveContainer width="100%" height="100%"><ComposedChart data={points} margin={{top:12,right:4,left:0,bottom:8}} accessibilityLayer>
-     <CartesianGrid stroke="var(--line)" vertical={false}/><XAxis dataKey="hour" stroke="var(--muted)" tickLine={false} axisLine={false} tick={{fontSize:13}} minTickGap={12}/>
-     <YAxis yAxisId="orders" allowDecimals={false} width={34} stroke="var(--muted)" tick={{fontSize:12}}/>
-     <YAxis yAxisId="money" orientation="right" width={64} stroke="var(--muted)" tick={{fontSize:12}} tickFormatter={v=>Number(v).toLocaleString('pt-BR',{notation:'compact'})}/>
-     <Tooltip contentStyle={{background:'var(--surface)',color:'var(--text)',border:'1px solid var(--line)',borderRadius:10}} formatter={(value,name)=>[name==='Balcão'||name==='Online'?`${value} pedidos`:fmtBRL(Number(value)),name]}/>
-     <ReferenceLine yAxisId="money" y={0} stroke="var(--muted)" strokeDasharray="3 3"/>
-     <Bar yAxisId="orders" dataKey="counter" name="Balcão" fill="#b795f5" radius={[4,4,0,0]} maxBarSize={22}/><Bar yAxisId="orders" dataKey="online" name="Online" fill="#57b7ef" radius={[4,4,0,0]} maxBarSize={22}/>
-     <Line yAxisId="money" type="monotone" dataKey={metric} name={metric==='revenue'?'Faturamento acumulado':'Contribuição acumulada'} stroke={color} strokeWidth={3} dot={false} connectNulls={false} isAnimationActive={false}/>
-    </ComposedChart></ResponsiveContainer>
-   </div>
-   <p className="cp-note">Barras: pedidos recebidos por hora, sem testes e cancelamentos. Linha: valor acumulado das vendas concluídas. {summary.unknown>0?`${summary.unknown} pedidos sem canal identificado ficam fora das barras. `:''}{metric==='contribution'?`${summary.complete}/${summary.completed} vendas com custo histórico completo. Verde: contribuição positiva; vermelho: negativa. Não inclui despesas fixas nem tributos não registrados.`:'Faturamento é receita, não lucro. Para avaliar custos, altere a terceira métrica.'}</p>
+   <ShiftChartPlot points={points} metric={metric} color={color} moneyLabel={moneyLabel} target={target} targetLabel={metric==='plannedResult'?'Lucro esperado':'Meta de faturamento'} description={`Pedidos por hora: ${enabled?summary.counter:0} balcão, ${enabled?summary.online:0} online. ${moneyLabel} ${enabled&&monetary!==null?fmtBRL(monetary):'não apurado'}.`}/>
+   <p className="cp-note">Roxo: balcão. Azul: online. Pedidos por hora, sem testes e cancelamentos. Verde/vermelho: valor financeiro acumulado. {summary.unknown>0?`${summary.unknown} pedidos sem canal identificado ficam fora da contagem por canal. `:''}{metric==='plannedResult'?`Faturamento concluído menos todos os gastos previstos informados para o turno. ${budgetTotals&&!budgetTotals.complete?'Planejamento parcial. ':''}É uma estimativa sobre o orçamento, não lucro líquido apurado. Não deduz custos históricos novamente.`:metric==='contribution'?`${summary.complete}/${summary.completed} vendas com custo histórico completo. Não inclui despesas fixas nem tributos não registrados.`:'Faturamento é receita, não lucro.'}</p>
    {!window.active&&!archived&&<p className="cp-note">O gráfico reiniciou às 3h. O próximo turno começa às 17h. Consulte o período encerrado abaixo.</p>}
   </>}
   <details className="shift-history"><summary><History size={17}/><span>Histórico diário</span><small>{demo?'Prévia sem registros reais':archives.length?`${archives.length} turnos carregados`:'Registros encerrados às 3h'}</small><ChevronDown size={16}/></summary><div>
