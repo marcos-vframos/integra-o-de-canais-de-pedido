@@ -16,7 +16,7 @@ export function orderShiftDay(value?:string){
  const p=localParts(d),hour=Number(p.hour),day=`${p.year}-${p.month}-${p.day}`
  return hour>=17?day:hour<3?addShiftDay(day,-1):null
 }
-export type ShiftPoint={hour:string;counter:number;online:number;revenue:number;contribution:number|null}
+export type ShiftPoint={hour:string;counter:number;online:number;revenue:number|null;contribution:number|null}
 export function summarizeShift(orders:OrderRecord[],day:string,asOf=Infinity){
  const {start,end}=shiftBounds(day)
  const eligible=orders.filter(o=>{const t=Date.parse(o.created||'');return t>=start&&t<end&&t<=asOf&&eligibleOrder(o)})
@@ -27,13 +27,13 @@ export function summarizeShift(orders:OrderRecord[],day:string,asOf=Infinity){
   if(o.origin==='balcao'){counter++;point.counter++}else if(o.origin==='online'){online++;point.online++}else unknown++
   if(!completedSale(o))continue
   completed++;const econ=historicalEconomics(o),amount=Math.round(o.total*100)
-  if(Number.isFinite(amount)){revenue+=amount;point.revenue+=amount/100}
+  if(Number.isFinite(amount)){revenue+=amount;point.revenue=(point.revenue||0)+amount/100}
   if(econ.complete){complete++;const c=Math.round(econ.contribution!*100);contribution+=c;if(point.contribution!==null)point.contribution+=c/100}
   else point.contribution=null
  }
  // Cumulative money line: missing costs must not become a later apparent recovery.
  let runningRevenue=0,runningContribution:number|null=0
- for(const point of points){runningRevenue+=Math.round(point.revenue*100);point.revenue=runningRevenue/100;runningContribution=point.contribution===null||runningContribution===null?null:runningContribution+Math.round(point.contribution*100);point.contribution=runningContribution===null?null:runningContribution/100}
+ for(const [index,point] of points.entries()){runningRevenue+=Math.round(point.revenue!*100);point.revenue=runningRevenue/100;runningContribution=point.contribution===null||runningContribution===null?null:runningContribution+Math.round(point.contribution*100);point.contribution=runningContribution===null?null:runningContribution/100;if(start+index*3600000>asOf){point.revenue=null;point.contribution=null}}
  return {day,counter,online,unknown,count:eligible.length,completed,revenue:revenue/100,contribution:complete===completed?contribution/100:null,complete,points}
 }
 export type ShiftArchive={day:string;captured_at:string;mode:'automatic'|'reconstructed';payload:{orders:OrderRecord[]}}

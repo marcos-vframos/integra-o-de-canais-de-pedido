@@ -15,7 +15,7 @@ test('17:00 and 03:00 boundaries use Brasilia independently of host time; month/
 test('turn counts accepted orders; money counts only completed; no tests, cancellations, out-of-hours or future orders',()=>{
  const rows=[order('a','2026-11-27T17:00:00-03:00'),order('b','2026-11-28T02:59:59-03:00','online'),order('c','2026-11-27T18:00:00-03:00','online',{status:'pendente'}),order('d','2026-11-27T18:00:00-03:00','balcao',{status:'cancelado'}),order('e','2026-11-27T18:00:00-03:00','balcao',{paymentDetails:{integrationTest:true}}),order('f','2026-11-27T16:59:59-03:00'),order('g','2026-11-28T03:00:00-03:00')]
  const r=summarizeShift(rows,'2026-11-27');assert.equal(r.counter,1);assert.equal(r.online,2);assert.equal(r.revenue,40);assert.equal(r.contribution,28);assert.equal(r.points[9].online,1)
- assert.equal(summarizeShift(rows,'2026-11-27',Date.parse('2026-11-27T19:00:00-03:00')).revenue,20)
+ const live=summarizeShift(rows,'2026-11-27',Date.parse('2026-11-27T19:00:00-03:00'));assert.equal(live.revenue,20);assert.equal(live.points[3].revenue,null)
  assert.equal(summarizeShift(rows,'2026-11-28').count,0)
 })
 test('unknown channel is reported, missing historical cost remains unknown along entire cumulative line',()=>{
