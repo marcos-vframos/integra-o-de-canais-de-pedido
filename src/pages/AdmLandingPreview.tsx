@@ -1,0 +1,15 @@
+import {useState} from 'react'
+import {ImageIcon,Palette,Sparkles,Store,Type} from 'lucide-react'
+import {Link} from 'react-router-dom'
+import AdmLandingPanel from '@/components/AdmLandingPanel'
+import {PUBLIC_LANDING_URL} from '@/lib/publicLanding'
+
+const groups=[{key:'texts',title:'Textos e conteúdo',description:'Hero, mensagens, história, contatos e rodapé',icon:Type},{key:'images',title:'Imagens e uploads',description:'Slides, fotos, galeria e imagens da página',icon:ImageIcon},{key:'themes',title:'Temas e campanhas',description:'Paletas, cores e promoções sazonais',icon:Palette},{key:'stories',title:'Stories',description:'Publicações, mídia e campanhas em destaque',icon:Sparkles},{key:'hours',title:'Funcionamento da loja',description:'Horários, localização e controle aberto ou fechado',icon:Store}]
+export default function AdmLandingPreview(){
+ const [opened,setOpened]=useState<string|null>(null),[title,setTitle]=useState('Seu lanche, do seu jeito'),[theme,setTheme]=useState('#8f0f1b'),[status,setStatus]=useState('Horário automático')
+ return <main style={{minHeight:'100vh',background:'#090a0f',color:'#f3f4f6',fontFamily:'system-ui',padding:'24px 16px'}}><div style={{maxWidth:1100,margin:'auto'}}><header className="adm-workspace-intro"><div><h1 style={{fontSize:24,fontWeight:700}}>Área administrativa da Landing Page</h1><p>Prévia com dados fictícios. Sem leitura nem gravação de dados reais.</p></div><a className="sc-btn-secondary" href={PUBLIC_LANDING_URL} target="_blank" rel="noreferrer">Ver Landing</a></header><div className="adm-workspace-intro"><p>Abra somente a área necessária. Recolher mantém os campos preenchidos.</p><div className="adm-workspace-actions"><button className="sc-btn-secondary" disabled={!opened} onClick={()=>setOpened(null)}>Recolher tudo</button><Link className="sc-btn-primary" to="/adm-landing">Abrir ADM real</Link></div></div>
+ {groups.map(g=><AdmLandingPanel key={g.key} title={g.title} description={g.description} icon={g.icon} open={opened===g.key} onToggle={()=>setOpened(opened===g.key?null:g.key)}>
+  {g.key==='texts'?<label>Título demonstrativo<input className="sc-input w-full mt-2" value={title} onChange={e=>setTitle(e.target.value)}/><p className="mt-3">Recolha e abra esta área para conferir que o texto foi preservado.</p></label>:g.key==='themes'?<label>Cor da prévia<input type="color" className="block mt-3" value={theme} onChange={e=>setTheme(e.target.value)}/><div className="mt-3 rounded-lg p-5 text-white" style={{background:theme}}>Sua paleta demonstrativa</div></label>:g.key==='hours'?<label>Funcionamento demonstrativo<select className="sc-input w-full mt-2" value={status} onChange={e=>setStatus(e.target.value)}>{['Horário automático','Aberto manualmente','Fechado manualmente'].map(s=><option key={s}>{s}</option>)}</select></label>:<p>{g.key==='images'?'No ADM real: inclusão e edição de slides, fotos e galerias.':'No ADM real: edição de stories e campanhas.'} Esta prévia demonstra a organização recolhida.</p>}
+ </AdmLandingPanel>)}
+ </div></main>
+}

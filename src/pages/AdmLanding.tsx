@@ -1,3 +1,5 @@
+import AdmLandingPanel from '@/components/AdmLandingPanel'
+import {PUBLIC_LANDING_URL} from '@/lib/publicLanding'
 import React, { useState, useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -36,11 +38,11 @@ export default function AdmLanding() {
   const location = useLocation()
   const requestedReturn = (location.state as { returnTo?: unknown } | null)?.returnTo
   // Restrict return destinations to known internal management routes.
-  const returnTo = requestedReturn === '/gestao' || requestedReturn === '/config' ? requestedReturn : '/'
+  const returnTo = requestedReturn === '/gestao' || requestedReturn === '/config' ? requestedReturn : '/gestao'
   const returnLabel = returnTo === '/gestao' ? 'Voltar ao Gestor' : returnTo === '/config' ? 'Voltar às Configurações' : 'Voltar à Landing Page'
   const draftTouched = useRef(false)
   const { content, loading: contentLoading, saveSection } = useLandingContent()
-  const [activeTab, setActiveTab] = useState<'textos' | 'imagens' | 'temas' | 'loja' | 'stories'>('textos')
+  const [activeTab, setActiveTab] = useState<'textos' | 'imagens' | 'temas' | 'loja' | 'stories' | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [saveSuccess, setSaveSuccess] = useState(false)
   const [allHeadlines, setAllHeadlines] = useState(content.headlines)
@@ -493,7 +495,7 @@ export default function AdmLanding() {
   const isStoreCurrentlyOpen = forceOpen ? true : forceClosed ? false : autoStatus.isOpen
 
   return (
-    <div onClickCapture={e=>{if(!contentLoading && (e.target as HTMLElement).closest('button'))draftTouched.current=true}} onChangeCapture={() => { draftTouched.current = true }} className="min-h-screen bg-[#090a0f] text-[#f3f4f6] font-sans">
+    <div onClickCapture={e=>{if(!contentLoading && (e.target as HTMLElement).closest('button') && !(e.target as HTMLElement).closest('[data-admin-navigation]'))draftTouched.current=true}} onChangeCapture={() => { draftTouched.current = true }} className="min-h-screen bg-[#090a0f] text-[#f3f4f6] font-sans">
       {/* Barra de Topo do Painel Administrativo */}
       <header className="sticky top-0 z-50 bg-[#12141c]/95 backdrop-blur-md border-b border-white/10 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -511,7 +513,7 @@ export default function AdmLanding() {
                 Área Administrativa • Landing Page
               </h1>
               <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                CMS PocketBase
+                Conteúdo da página
               </span>
             </div>
             <p className="text-xs text-zinc-400">
@@ -540,7 +542,7 @@ export default function AdmLanding() {
           </div>
 
           <a
-            href={import.meta.env.VITE_LANDING_URL || 'https://integracao-de-canais-de-pedido-git-feat-su-4e4eaa-sync-squad-hq.vercel.app/'}
+            href={PUBLIC_LANDING_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium transition-colors"
@@ -566,86 +568,10 @@ export default function AdmLanding() {
       {/* Depois de autenticar, o banner desaparece e os campos gravam normalmente. */}
             {/* Navegação por Abas do Painel */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 py-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 mb-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setActiveTab('stories')} className={'rounded-lg px-4 py-2 text-xs font-semibold ' + (activeTab === 'stories' ? 'bg-[#8F0F1B] text-white' : 'bg-zinc-900 text-zinc-400')}>Stories</button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('textos')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'textos'
-                  ? 'bg-[#8F0F1B] text-white shadow'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800'
-              }`}
-            >
-              <Type className="w-4 h-4" />
-              <span>Textos & Conteúdo</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('imagens')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'imagens'
-                  ? 'bg-[#8F0F1B] text-white shadow'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800'
-              }`}
-            >
-              <ImageIcon className="w-4 h-4" />
-              <span>Imagens & Upload</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('temas')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'temas'
-                  ? 'bg-[#8F0F1B] text-white shadow'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800'
-              }`}
-            >
-              <Palette className="w-4 h-4" />
-              <span>Paleta de Cores Adobe & Temas</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('loja')}
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
-                activeTab === 'loja'
-                  ? 'bg-[#8F0F1B] text-white shadow'
-                  : 'bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800'
-              }`}
-            >
-              <Store className="w-4 h-4" />
-              <span>Controle Aberto / Fechado</span>
-            </button>
-          </div>
-
-          {activeTab === 'textos' && (
-            <button
-              type="button"
-              disabled={isSaving}
-              onClick={handleSaveAllTexts}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs tracking-wide shadow-md transition-all cursor-pointer disabled:opacity-50"
-            >
-              {saveSuccess ? (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>Salvo com sucesso!</span>
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  <span>{isSaving ? 'Salvando...' : 'Salvar Alterações'}</span>
-                </>
-              )}
-            </button>
-          )}
-        </div>
+        <div className="adm-workspace-intro"><div><strong>Ambientes de edição</strong><p>Abra a área que deseja editar. Recolher preserva as alterações ainda não salvas.</p></div><div className="adm-workspace-actions"><button type="button" data-admin-navigation className="rounded-lg border border-white/15 bg-zinc-900 px-4 py-2 text-zinc-200" onClick={()=>setActiveTab(null)} disabled={!activeTab}>Recolher tudo</button>{activeTab==='textos'&&<button type="button" disabled={isSaving} onClick={handleSaveAllTexts} className="rounded-lg bg-emerald-700 px-4 py-2 text-white">{saveSuccess?'Salvo com sucesso!':isSaving?'Salvando…':'Salvar textos'}</button>}</div></div>
 
         {/* ================= ABA 1: TEXTOS ================= */}
-        {activeTab === 'textos' && (
+        <AdmLandingPanel title="Textos e conteúdo" description="Hero, mensagens, história, contatos e rodapé" icon={Type} open={activeTab==='textos'} onToggle={()=>setActiveTab(activeTab==='textos'?null:'textos')}>
           <div className="space-y-8">
             {/* Seção Hero */}
             <div className="bg-[#12141c] border border-white/10 rounded-2xl p-6 shadow-xl space-y-5">
@@ -980,10 +906,10 @@ export default function AdmLanding() {
               </div>
             </div>
           </div>
-        )}
+        </AdmLandingPanel>
 
         {/* ================= ABA 2: IMAGENS COM UPLOAD ================= */}
-        {activeTab === 'imagens' && (
+        <AdmLandingPanel title="Imagens e uploads" description="Slides, fotos, galeria e imagens da página" icon={ImageIcon} open={activeTab==='imagens'} onToggle={()=>setActiveTab(activeTab==='imagens'?null:'imagens')}>
           <div className="space-y-8">
             <div className="bg-[#12141c] border border-white/10 rounded-2xl p-6 shadow-xl">
               <div className="border-b border-white/10 pb-3 mb-6 flex flex-wrap items-center justify-between gap-2">
@@ -1190,10 +1116,10 @@ export default function AdmLanding() {
               </div>
             </div>
           </div>
-        )}
+        </AdmLandingPanel>
 
         {/* ================= ABA 3: TEMAS E PALETA ADOBE ================= */}
-        {activeTab === 'temas' && (
+        <AdmLandingPanel title="Temas e campanhas" description="Paletas, cores e promoções sazonais" icon={Palette} open={activeTab==='temas'} onToggle={()=>setActiveTab(activeTab==='temas'?null:'temas')}>
           <div className="space-y-8">
             <div className="bg-[#12141c] border border-white/10 rounded-2xl p-6 shadow-xl space-y-6">
               <div className="relative border-b border-white/10 pb-3 flex flex-wrap items-center justify-between gap-4">
@@ -1284,13 +1210,14 @@ export default function AdmLanding() {
 
             </div>
           </div>
-        )}
+          <SeasonalCampaignAdmin/>
+        </AdmLandingPanel>
 
-        {activeTab === 'temas' && <SeasonalCampaignAdmin />}
-        {activeTab === 'stories' && <LandingStoriesAdmin />}
+
+        <AdmLandingPanel title="Stories" description="Publicações, mídia e campanhas em destaque" icon={Sparkles} open={activeTab==='stories'} onToggle={()=>setActiveTab(activeTab==='stories'?null:'stories')}><LandingStoriesAdmin/></AdmLandingPanel>
 
         {/* ================= ABA 4: ABERTO / FECHADO ================= */}
-        {activeTab === 'loja' && (
+        <AdmLandingPanel title="Funcionamento da loja" description="Horários, localização e controle aberto ou fechado" icon={Store} open={activeTab==='loja'} onToggle={()=>setActiveTab(activeTab==='loja'?null:'loja')}>
           <div className="space-y-6">
             <section className="rounded-xl border border-white/10 bg-[#12141c] p-4 text-xs text-zinc-300" aria-label="Sincronização Google Meu Negócio">
               <h2 className="font-bold text-white">Google Meu Negócio · localização e horários</h2>
@@ -1420,7 +1347,7 @@ export default function AdmLanding() {
               </div>
             </div>
           </div>
-        )}
+        </AdmLandingPanel>
       </div>
     </div>
   )
