@@ -1,4 +1,5 @@
 const OwnerModelGallery=lazy(()=>import('@/components/OwnerModelGallery'))
+const DailyShiftPreview=lazy(()=>import('@/pages/DailyShiftPreview'))
 import {PilotRuntimeProvider} from '@/context/PilotRuntimeContext'
 import {lazy,Suspense} from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
@@ -33,6 +34,7 @@ export default function GestaoApp() {
             <Toaster />
             <Sonner />
             <Suspense fallback={<p className="p-6 text-sm" role="status">Carregando módulo…</p>}><Routes>
+              <Route path="/previa-turno" element={<DailyShiftPreview/>}/>
               <Route path="/modelos-proprietario" element={<main className="sc-root min-h-screen p-4 sm:p-8"><OwnerModelGallery/></main>}/>
               <Route path="/login" element={<Login />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />

@@ -1,13 +1,19 @@
-import {useMemo} from 'react'
-import {Banknote,BarChart3,Wallet,Users,Clock,Package,Truck,TriangleAlert,Receipt,CheckCircle2} from 'lucide-react'
+import {useEffect,useMemo,useState} from 'react'
+import {Link} from 'react-router-dom'
+import DailyShiftChart from './DailyShiftChart'
+import {operatingShift,summarizeShift} from '@/lib/operatingShift'
+import {Store,BarChart3,Wallet,Users,Clock,Package,Truck,TriangleAlert,CheckCircle2} from 'lucide-react'
 import type {ControlSnapshot,ControlSource} from '@/hooks/useControlData'
 import {cashMovementSeries,overviewCustomers} from '@/lib/controlOverview'
 import {controlSummary} from '@/lib/controlPanel'
 import {ownerInsights} from '@/lib/ownerInsights'
 import {fmtBRL} from '@/lib/seeds'
 type Attention={key:string;title:string;reason:string;value?:number;target:string}
-type Props={data:ControlSnapshot;sources:ControlSource[];period:string;today:string;go:(area:string)=>void;alerts:Attention[];locked?:boolean}
-export default function ControlOverview({data,sources,period,today,go,alerts,locked=false}:Props){
+type Props={data:ControlSnapshot;sources:ControlSource[];period:string;today:string;go:(area:string)=>void;alerts:Attention[];locked?:boolean;demo?:boolean;previewNow?:Date}
+export default function ControlOverview({data,sources,period,today,go,alerts,locked=false,demo=false,previewNow}:Props){
+ const [clock,setClock]=useState(()=>new Date())
+ useEffect(()=>{const timer=setInterval(()=>setClock(new Date()),1000);return()=>clearInterval(timer)},[])
+ const now=previewNow||clock,window=operatingShift(now),shift=useMemo(()=>summarizeShift(data.orders,window.day,now.getTime()),[data.orders,window.day,now])
  const ok=(table:string)=>!locked&&sources.some(s=>s.table===table&&s.updated&&!s.error)
  const insights=useMemo(()=>ownerInsights(data.orders,period,today),[data.orders,period,today])
  const summary=controlSummary(insights.sales,data.control_records,today)
@@ -18,16 +24,15 @@ export default function ControlOverview({data,sources,period,today,go,alerts,loc
  const oldest=sources.filter(s=>s.updated).map(s=>s.updated!).sort()[0]
  const val=(available:boolean,value:number|null)=>available&&value!==null?fmtBRL(value):'Não apurado'
  const cards=[
-  {label:'Vendas concluídas',icon:BarChart3,value:val(ok('orders'),insights.revenue),note:`${insights.sales.length} pedidos no período · inclui frete`,target:'sales'},
-  {label:'Recebimentos confirmados',icon:Receipt,value:val(ok('control_records'),received),note:'Lançamentos liquidados no período',target:'cash'},
-  {label:'Contribuição registrada',icon:Banknote,value:val(ok('orders'),insights.contribution),note:`Custo histórico completo em ${insights.historicalComplete}/${insights.sales.length} pedidos`,target:'profit'},
-  {label:'Saldo de caixa registrado',icon:Wallet,value:val(ok('control_records')&&summary.cashConfigured,summary.cash),note:summary.cashConfigured?'Posição atual · saldo inicial e liquidações':'Informe o saldo inicial para começar',target:'cash'}
+  {label:'Pedidos balcão',icon:Store,value:ok('orders')?String(window.active?shift.counter:0):'—',note:'Pedidos do turno · 17h às 3h',target:'operation',href:'/gestao?tab=pedido'},
+  {label:'Pedidos online',icon:Package,value:ok('orders')?String(window.active?shift.online:0):'—',note:'Pedidos do turno · 17h às 3h',target:'operation',href:'/gestao?tab=online'},
+  {label:'Caixa',icon:Wallet,value:val(ok('control_records')&&summary.cashConfigured,summary.cash),note:summary.cashConfigured?'Saldo registrado · abrir fluxo de caixa':'Configurar saldo e conferir recebimentos',target:'cash'},
+  {label:'Estoque em atenção',icon:TriangleAlert,value:ok('inventory')?String(data.inventory.filter(i=>i.qty<i.min).length):'—',note:'Itens abaixo do mínimo · conferir reposição',target:'stock'}
  ]
- const priorities=[...alerts].slice(0,4)
  return <div className="cp-overview">
   <div className="cp-overview-status"><span className={'cp-sync '+(ready?'ready':'')}>{locked?'ACESSO PRIVADO':ready?'FONTES CONSULTADAS':'VERIFICAR FONTES'}</span><span>{oldest&&!locked?'Última conferência: '+new Date(oldest).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit'}):'Dados da mesma empresa do Gestor'}</span></div>
-  <div className="cp-stats">{cards.map(c=><button key={c.label} className="cp-stat" onClick={()=>go(c.target)}><span className="cp-stat-icon wine"><c.icon size={21}/></span><div><span>{c.label}</span><strong>{c.value}</strong><small>{c.note}</small></div></button>)}</div>
-  <section className="cp-box cp-priorities"><div className="cp-box-head"><h2><TriangleAlert size={19}/>Precisa da sua decisão</h2><button className="cp-text-link" onClick={()=>go('attention')}>Ver ocorrências</button></div><div className="cp-priority-grid">{priorities.length?priorities.map(a=><button key={a.key} onClick={()=>go(a.target)}><TriangleAlert size={19}/><span><strong>{a.title}</strong><small>{a.reason}</small></span></button>):<p className="cp-note">{locked?'Entre para consultar sua operação.':ready?'Nenhuma ocorrência identificada nas fontes disponíveis.':'Aguarde a conferência das fontes para avaliar as ocorrências.'}</p>}</div></section>
+  <div className="cp-stats">{cards.map(c=>{const content=<><span className="cp-stat-icon wine"><c.icon size={21}/></span><div><span>{c.label}</span><strong>{c.value}</strong><small>{c.note}</small></div></>;return c.href&&!demo?<Link key={c.label} className="cp-stat" to={c.href}>{content}</Link>:<button key={c.label} className="cp-stat" onClick={()=>go(c.target)}>{content}</button>})}</div>
+  <DailyShiftChart orders={data.orders} available={ok('orders')} updated={sources.find(s=>s.table==='orders')?.updated} now={now} demo={demo}/>
   <div className="cp-pair">
    <section className="cp-box"><div className="cp-box-head"><h2><Package size={18}/>Operação agora</h2><button className="cp-text-link" onClick={()=>go('operation')}>Abrir fila atual</button></div><p className="cp-note">Todos os pedidos em aberto, independentemente do período financeiro.</p><div className="cp-operation-grid">{[['pending','Aguardando',Clock],['preparing','Em preparo',Package],['ready','Prontos',CheckCircle2],['dispatch','Em entrega',Truck]].map(([id,label,Icon])=>{const Symbol=Icon as typeof Clock;return <button key={String(id)} className="cp-mini" onClick={()=>go('operation')}><Symbol size={20}/><span>{String(label)}<strong>{ok('orders')?insights.stages[String(id)]:'—'}</strong></span></button>})}</div><p className="cp-note">{ok('orders')?`${insights.unassigned} entregas abertas sem entregador. Tempo médio exige marcos operacionais registrados.`:'Fonte de pedidos indisponível.'}</p><button className="cp-client-row" onClick={()=>go('stock')}>Conferir estoque mínimo<strong>{ok('inventory')?data.inventory.filter(i=>i.qty<i.min).length:'—'}</strong></button></section>
    <section className="cp-box"><div className="cp-box-head"><h2><Wallet size={18}/>Caixa e fechamento</h2><button className="cp-text-link" onClick={()=>go('closing')}>Revisar fechamento</button></div><div className="cp-money-list"><button onClick={()=>go('cash')}><span>Recebido no período<strong>{val(ok('control_records'),received)}</strong></span></button><button onClick={()=>go('expenses')}><span>Saídas confirmadas no período<strong>{val(ok('control_records'),outgoing)}</strong></span></button><button onClick={()=>go('cash')}><span>Posição prevista em 15 dias<strong>{val(ok('control_records')&&summary.cashConfigured,summary.forecast(15))}</strong></span></button></div><p className="cp-note">Vendas, recebimentos e saldo têm bases diferentes. Liquidações são confirmações registradas, sem conexão bancária.</p></section>
