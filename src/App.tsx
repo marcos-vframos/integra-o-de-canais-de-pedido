@@ -1,4 +1,4 @@
-import ClarityPublic from '@/components/ClarityPublic'
+import PublicAggregateMetrics from '@/components/PublicAggregateMetrics'
 import {PilotRuntimeProvider,PublicPilotGate} from '@/context/PilotRuntimeContext'
 import {lazy,Suspense} from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
@@ -20,7 +20,7 @@ export default function App() {
         <BackendStatusNotice />
         <Toaster />
         <Sonner />
-        <PublicPilotGate><ClarityPublic/><Routes>
+        <PublicPilotGate><PublicAggregateMetrics/><Routes>
           <Route path="/" element={<Index />} />
           <Route path="/loja" element={<Suspense fallback={<p role="status">Carregando loja…</p>}><LojaPublica /></Suspense>} />
           <Route path="*" element={<Navigate to="/" replace />} />

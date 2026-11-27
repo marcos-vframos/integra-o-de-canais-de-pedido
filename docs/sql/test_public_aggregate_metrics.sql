@@ -1,0 +1,37 @@
+begin;
+do $test$
+declare tenant uuid:=gen_random_uuid(); other uuid:=gen_random_uuid(); actor uuid:=gen_random_uuid(); sid uuid:=gen_random_uuid(); result jsonb; total bigint;
+begin
+ insert into public.tenants(id,slug,display_name,status) values(tenant,'aggregate-rollback-'||tenant::text,'Aggregate rollback fixture','ACTIVE'),(other,'aggregate-other-'||other::text,'Other rollback fixture','ACTIVE');
+ insert into app_private.public_metric_config(tenant_id,allowed_origin) values(tenant,'https://fixture.example.invalid');
+ perform set_config('request.headers','{"origin":"https://fixture.example.invalid"}',true);
+ if not public.record_public_metric(tenant,'landing','page_view') or not public.record_public_metric(tenant,'landing','page_view') then raise exception 'Valid counts rejected';end if;
+ select count into total from app_private.public_metric_daily where tenant_id=tenant and event='page_view';
+ if total<>2 then raise exception 'Counters did not upsert';end if;
+ if public.record_public_metric(other,'landing','page_view') then raise exception 'Unconfigured tenant accepted';end if;
+ perform set_config('request.headers','{"origin":"https://other.example.invalid"}',true);
+ if public.record_public_metric(tenant,'landing','page_view') then raise exception 'Wrong origin accepted';end if;
+ perform set_config('request.headers','{"origin":"https://fixture.example.invalid"}',true);
+ begin perform public.record_public_metric(tenant,'private-phone','page_view');raise exception 'Private page accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.record_public_metric(tenant,'landing','arbitrary-user-data');raise exception 'Arbitrary event accepted';exception when invalid_parameter_value then null;end;
+ begin perform public.owner_public_metrics(tenant);raise exception 'Anonymous reporting accepted';exception when insufficient_privilege then null;end;
+ insert into auth.users(id,email,created_at,updated_at) values(actor,'aggregate-rollback-'||actor::text||'@example.invalid',now(),now());
+ insert into public.tenant_memberships(tenant_id,user_id,role) values(tenant,actor,'owner');
+ insert into auth.sessions(id,user_id,created_at,updated_at) values(sid,actor,now(),now());
+ insert into app_private.owner_pin_credentials(tenant_id,user_id,pin_hash) values(tenant,actor,'inert-aggregate-fixture');
+ insert into app_private.owner_pin_sessions values(tenant,actor,sid,1,now()+interval '5 minutes');
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',actor,'session_id',sid,'role','authenticated')::text,true);
+ result:=public.owner_public_metrics(tenant,7);
+ if (result->'series'->0->>'count')::bigint<>2 then raise exception 'Report counts wrong';end if;
+ begin perform public.owner_public_metrics(other);raise exception 'Cross tenant reporting accepted';exception when insufficient_privilege then null;end;
+ result:=public.owner_public_metrics(tenant,7,false,1);
+ if (result->>'enabled')::boolean then raise exception 'Pause failed';end if;
+ if public.record_public_metric(tenant,'landing','menu_click') then raise exception 'Paused count accepted';end if;
+ begin perform public.owner_public_metrics(tenant,7,true,1);raise exception 'Stale setting revision accepted';exception when serialization_failure then null;end;
+ perform public.owner_public_metrics(tenant,7,true,2);
+ if not public.record_public_metric(tenant,'landing','menu_click') then raise exception 'Resume failed';end if;
+ begin perform public.save_clarity_configuration(tenant,true,'fixture123',null);raise exception 'Legacy recorder reactivated';exception when invalid_parameter_value then null;end;
+ if has_table_privilege('anon','app_private.public_metric_daily','select') or has_table_privilege('authenticated','app_private.public_metric_daily','insert') or has_function_privilege('anon','public.owner_public_metrics(uuid,integer,boolean,integer)','execute') then raise exception 'Broad counter grants';end if;
+ if exists(select 1 from information_schema.columns where table_schema='app_private' and table_name='public_metric_daily' and column_name not in ('tenant_id','day','page','event','count')) then raise exception 'Unexpected visitor data column';end if;
+end $test$;
+rollback;

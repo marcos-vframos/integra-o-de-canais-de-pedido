@@ -2,7 +2,7 @@ import {OrderLineSummary} from '@/components/OrderLineSummary'
 import {CheckoutSteps,CheckoutNext} from '@/components/CheckoutSteps'
 import {matchesProductSearch} from '@/lib/productSearch'
 import {useAutomaticDeliveryQuote} from '@/hooks/useAutomaticDeliveryQuote'
-import {protectClarityPrivateArea} from '@/lib/clarityRuntime'
+import {protectPublicMetricPrivateArea,recordPublicMetric} from '@/lib/publicMetrics'
 import FeaturedMenu from '@/components/FeaturedMenu'
 import * as Dialog from '@radix-ui/react-dialog'
 import {deliveryQuoteReady} from '@/lib/commercePresentation'
@@ -88,10 +88,11 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
       return []
     }
   })
+  const metricCartSize=useRef(cart.length);metricCartSize.current=cart.length
   const [cartOpen, rawSetCartOpen] = useState(false)
   const [checkoutStep,setCheckoutStep]=useState(0)
   useEffect(()=>{if(cart.length===0)setCheckoutStep(0)},[cart.length])
-  const setCartOpen=(open:boolean)=>{if(open)protectClarityPrivateArea();rawSetCartOpen(open)}
+  const setCartOpen=(open:boolean)=>{if(open)protectPublicMetricPrivateArea();rawSetCartOpen(open)}
   const [availableOffers, setAvailableOffers] = useState<PromotionalCampaign[]>([])
 
   // Customização
@@ -140,7 +141,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
 
   // Auth do Cliente & CRM / Campanhas
   const [authDrawerOpen, rawSetAuthDrawerOpen] = useState(false)
-  const setAuthDrawerOpen=(open:boolean)=>{if(open)protectClarityPrivateArea();rawSetAuthDrawerOpen(open)}
+  const setAuthDrawerOpen=(open:boolean)=>{if(open)protectPublicMetricPrivateArea();rawSetAuthDrawerOpen(open)}
   const [currentCustomer, setCurrentCustomer] = useState<CustomerProfile | null>(null)
   const [customerOrders, setCustomerOrders] = useState<OrderRecord[]>([])
   const [customerCampaigns, setCustomerCampaigns] = useState<CampaignVoucher[]>([])
@@ -361,10 +362,12 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
     if (hasDrinkFlavor(customizeItem)) {
       if (!Object.values(customizeFlavors).some(q=>q>0) || Object.keys(customizeFlavors).some(f=>!validDrinkFlavor(customizeItem,f))) return
       const rows = flavorQuantityLines(customizeItem.id,customizeFlavors)
+      if(!customizeEditingLineId&&!metricCartSize.current)recordPublicMetric('order_start')
       setCart(prev => [...prev.filter(line=>line.cartLineId!==customizeEditingLineId), ...rows.map(row=>({...row,notes:customizeNotes.trim(),removed:isBeverage(customizeItem)?[]:Object.keys(customizeRemoved).filter(k=>customizeRemoved[k]),added:isBeverage(customizeItem)?[]:Object.entries(customizeAdded).filter(([,v])=>v>0).map(([ingredientId,qty])=>({ingredientId,qty})),breadChoice:hasBread(customizeItem,stockById)?customizeBreadChoice:undefined}))])
       handleCloseCustomize()
       return
     }
+    if(!customizeEditingLineId&&!metricCartSize.current)recordPublicMetric('order_start')
     const beverageFlavor = undefined
     const removed = isBeverage(customizeItem) ? [] : Object.keys(customizeRemoved).filter((id) => customizeRemoved[id])
     const added = Object.entries(isBeverage(customizeItem) ? {} : customizeAdded)
@@ -410,6 +413,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
 
   const handleQuickAdd = (item: MenuItem) => {
     if (hasDrinkFlavor(item)) { handleOpenCustomize(item); return }
+    if(!metricCartSize.current)recordPublicMetric('order_start')
     setCart((prev) => {
       const existing = prev.find(
         (l) =>
@@ -469,6 +473,7 @@ export default function LojaPublica({ embedded = false }: LojaPublicaProps) {
         setErrorMsg('Preço da promoção inválido. Consulte o estabelecimento.')
         setCartOpen(true); return
       }
+      if(!metricCartSize.current)recordPublicMetric('order_start')
       setCart(prev => [...prev, {
         cartLineId: 'promo_' + crypto.randomUUID(),
         itemId: product.id, qty:1, removed:[], added:[],

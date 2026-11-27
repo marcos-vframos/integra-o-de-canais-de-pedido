@@ -1,5 +1,4 @@
 import {AccountSecurity} from '@/components/AccountSecurity'
-import ClaritySettings from '@/components/ClaritySettings'
 import SettingsNavigation,{SettingsArea} from '@/components/SettingsNavigation'
 import AnalyticsSettings from '@/components/AnalyticsSettings'
 import WhatsAppSettings from '@/components/WhatsAppSettings'
@@ -302,7 +301,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
     {id:'menu',label:'Cardápio e preços',icon:UtensilsCrossed},
     {id:'landing',label:'Landing page',icon:Store},
     ...(!panel&&import.meta.env.MODE==='gestao'&&user?.role==='owner'?[{id:'analytics',label:'Painel Mestre de Analytics',icon:Link2}]:[]),
-    ...(user?.role==='owner'?[{id:'experience',label:'Análise de navegação',icon:Link2}]:[]),
+    ...(user?.role==='owner'?[{id:'experience',label:'Visitas da landing',icon:Link2}]:[]),
     {id:'whatsapp',label:'WhatsApp',icon:MessageCircle},
     {id:'access',label:'Terminal e acesso',icon:ShieldCheck},
     {id:'install',label:'Instalar aplicativo',icon:Download},
@@ -342,7 +341,7 @@ export default function Config({panel=false}:{panel?:boolean}) {
         </div>
 
         {!panel && import.meta.env.MODE === 'gestao' && user?.role === 'owner' && <SettingsArea active={activeSection==='analytics'}><AnalyticsSettings/></SettingsArea>}
-        <SettingsArea active={activeSection==='experience'}><ClaritySettings/></SettingsArea>
+        <SettingsArea active={activeSection==='experience'}><section className="sc-card space-y-3"><h2>Visitas e interações da landing</h2><p>Métricas agregadas, sem cookies de análise ou gravações de navegação. Consulte as contagens e controle a coleta no painel do proprietário.</p><Link className="sc-btn-secondary" to="/painel-de-controle?area=health">Abrir métricas da landing</Link></section></SettingsArea>
         <SettingsArea active={activeSection==='whatsapp'}><WhatsAppSettings/></SettingsArea>
         {/* Instalação integrada dentro da área acessada pela engrenagem */}
         <SettingsArea active={activeSection==='install'}><div className="sc-card"><PWAInstallBanner variant="settings" /></div></SettingsArea>

@@ -189,6 +189,7 @@ export default function Footer() {
           </div>
         </div>
 
+        <details className="mt-6 text-xs text-[#C4C4C4]/80"><summary className="cursor-pointer">Privacidade da medição de acessos</summary><p className="mt-2">Usamos contagens diárias de acessos à landing, visualizações e cliques no cardápio e inícios de pedido. Essas métricas não guardam identificadores de visitantes, dados de formulários ou gravações de navegação, nem usam cookies de análise. Carrinho, login e pedidos mantêm os recursos necessários ao seu funcionamento.</p></details>
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#C4C4C4]/70">
           <p>© {currentYear} Loyolas Lanches. Todos os direitos reservados.</p>
           <p>Pindamonhangaba - SP</p>

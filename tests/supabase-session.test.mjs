@@ -319,3 +319,12 @@ test('code recovery verifies the code before changing the password with the reco
  const a=adapter(null,async(url,opts)=>{const b=JSON.parse(opts.body);if(url.includes('/auth/v1/verify')){assert.equal(b.type,'recovery');assert.equal(b.email,'owner@example.invalid');return json({access_token:'proof-token'})}assert.equal(opts.headers.Authorization,'Bearer proof-token');assert.equal(b.password,'new-long-password');return json({})})
  await a.resetOperatorPasswordByCode('owner@example.invalid','826435','new-long-password');assert.equal(a.calls.length,2)
 })
+
+test('public aggregate counter always uses anonymous auth, omits cookies/referrer and strips arbitrary fields',async()=>{
+ const a=adapter({access_token:'operator-token',refresh_token:'refresh',expires_at:Date.now()/1000+3600,user:{id:'operator',role:'owner'}},async(url,opts)=>{
+  assert.ok(url.endsWith('/record_public_metric'));assert.equal(opts.credentials,'omit');assert.equal(opts.referrerPolicy,'no-referrer');assert.notEqual(opts.headers.Authorization,'Bearer operator-token')
+  const body=JSON.parse(opts.body);assert.deepEqual(Object.keys(body).sort(),['p_event','p_page','p_tenant']);return json(true)
+ })
+ await a.pb.send('/backend/v1/public-metrics/event',{body:{p_event:'menu_click',p_page:'landing',phone:'must-be-stripped',address:'must-be-stripped',customerToken:'must-be-stripped'}})
+ assert.equal(a.calls.length,1)
+})

@@ -414,6 +414,11 @@ const pb={
     return ''
   }},
   async send<T=any>(path:string,opts:{method?:string;body?:unknown}={}):Promise<T>{
+    if(path==='/backend/v1/public-metrics/status')return request('/rest/v1/rpc/public_metric_status',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId})},false) as Promise<T>
+    if(path==='/backend/v1/public-metrics/event'){
+      const input=opts.body as {p_page?:unknown;p_event?:unknown}|undefined
+      return request('/rest/v1/rpc/record_public_metric',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId,p_page:input?.p_page,p_event:input?.p_event})},false) as Promise<T>
+    }
     if(path==='/backend/v1/experience/status'){return request('/rest/v1/rpc/clarity_status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId})},false) as Promise<T>}
     if(path==='/backend/v1/pilot/status'){
       return request('/rest/v1/rpc/store_pilot_status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId})},false) as Promise<T>
@@ -423,6 +428,7 @@ const pb={
       return request('/rest/v1/rpc/activate_store_pilot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({p_tenant:tenantId})},true) as Promise<T>
     }
     const controlRpc:Record<string,string>={'/backend/v1/control/pin':'owner_pin_action','/backend/v1/experience/save':'save_clarity_configuration','/backend/v1/control/health':'owner_operation_health','/backend/v1/control/backup':'export_store_backup','/backend/v1/control/access':'control_access','/backend/v1/control/save':'save_control_record','/backend/v1/control/source-key':'control_source_key'}
+    if(path==='/backend/v1/control/public-metrics')controlRpc[path]='owner_public_metrics'
     if(path==='/backend/v1/control/shift-history')controlRpc[path]='owner_shift_history'
     if(path==='/backend/v1/control/shift-period')controlRpc[path]='owner_shift_period'
     if(path==='/backend/v1/control/shift-budget')controlRpc[path]='owner_shift_budget'
