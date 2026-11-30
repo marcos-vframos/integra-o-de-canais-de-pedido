@@ -1,0 +1,4239 @@
+{
+  "repository": "marcos-vframos/integra-o-de-canais-de-pedido",
+  "sourceCommit": "7d9362c165b2f196f431f53306e3eaf90b5cb1a3",
+  "sourceBranch": "feat-supabase-runtime-loyolas-20261019",
+  "snapshotDate": "2026-11-30",
+  "complete": true,
+  "files": [
+    {
+      "path": ".env.example",
+      "sha": "a4dbea97b8ba15549baa54063a78a744573dc756",
+      "size": 295
+    },
+    {
+      "path": ".env.supabase.example",
+      "sha": "9b5a342f433c5a28efa9f31269f21178e5cdcef6",
+      "size": 640
+    },
+    {
+      "path": ".github/workflows/browser-quality.yml",
+      "sha": "f7ec11ed4cf4e43d1ffd0434791f5b96e956b8ae",
+      "size": 1066
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha": "67fe6c33b805d13edc9edf8f1eb115261195aeba",
+      "size": 577
+    },
+    {
+      "path": ".gitignore",
+      "sha": "0b962096d2447bf4b4e9fc1524b827e2aee194e1",
+      "size": 630
+    },
+    {
+      "path": ".oxfmtrc.json",
+      "sha": "ca04662ae3841fe40c920b595eaa9959baf6a286",
+      "size": 986
+    },
+    {
+      "path": ".oxlintrc.json",
+      "sha": "204426921b91f510a5880e6e2724e04b7350f9f6",
+      "size": 5759
+    },
+    {
+      "path": "README.md",
+      "sha": "8719a50aa957129550ed1957b07a2d7222670d8e",
+      "size": 2964
+    },
+    {
+      "path": "bun.lockb",
+      "sha": "83e0051acc7e85ea52c09a4341bb3fe85a30e6ce",
+      "size": 244864
+    },
+    {
+      "path": "components.json",
+      "sha": "62e101166a31ade477811bd31f6be1ae44d45423",
+      "size": 414
+    },
+    {
+      "path": "deploy/pocketbase/Dockerfile",
+      "sha": "f2f6625f7896c71054dc6c4004e1e8c5dce0da95",
+      "size": 656
+    },
+    {
+      "path": "deploy/pocketbase/README.md",
+      "sha": "0cb25dd287913eacd1eed8562be2a0027634b78b",
+      "size": 2108
+    },
+    {
+      "path": "docs/ARQUITETURA.md",
+      "sha": "b48bdc8bbd8bc7915fb3191e4a9507b7f8fa0edf",
+      "size": 8702
+    },
+    {
+      "path": "docs/ATUALIZACAO_PEDIDOS_2026-11-12.md",
+      "sha": "dd9c3929b0f20a6c683fa08e457c25f6c6a49c54",
+      "size": 1949
+    },
+    {
+      "path": "docs/BACKUP_MANUAL.md",
+      "sha": "74de3593bbd75c1219ef5e20c522d74d0b886aa7",
+      "size": 2359
+    },
+    {
+      "path": "docs/BUSCA_MAPA_ENDERECOS.md",
+      "sha": "2c8ef1e6b27be41a8545df21124ee7ddeee3c8d8",
+      "size": 2443
+    },
+    {
+      "path": "docs/CATALOGO_VISUAL_V3.md",
+      "sha": "3e10edd2615cd8e59d08286ad9d339612f77c967",
+      "size": 1784
+    },
+    {
+      "path": "docs/CHECKOUT_SEQUENCIAL.md",
+      "sha": "4589ff9f75411606ba831e96067eb41261e5d7a7",
+      "size": 2230
+    },
+    {
+      "path": "docs/CLARITY.md",
+      "sha": "4a137dbbfd38a0d01bbd1fb8bb4ee0f4093ca7b1",
+      "size": 3291
+    },
+    {
+      "path": "docs/DELIVERY_NEIGHBORHOOD_CATALOG.md",
+      "sha": "1dd30479aa42ddc84952fec77e39cf852121fb52",
+      "size": 3830
+    },
+    {
+      "path": "docs/DIAGNOSTICO_PRE_LANCAMENTO_2026-10-22.md",
+      "sha": "6fa0fb8ec36adedf639a41e0f35cf3044b2b19fe",
+      "size": 28531
+    },
+    {
+      "path": "docs/EDITOR_AREAS_ENTREGA.md",
+      "sha": "b06ecd3d436dc4088d4f6e80a17b2489321bd894",
+      "size": 5197
+    },
+    {
+      "path": "docs/ENDERECO_E_TAXA_AUTOMATICA.md",
+      "sha": "ffc967c471ea83f12136b0a76c8af54490a995f5",
+      "size": 3168
+    },
+    {
+      "path": "docs/GOOGLE_BUSINESS_PROFILE.md",
+      "sha": "a43b90eb228cb3ddde48a4d7606bb4d0177bcae8",
+      "size": 2991
+    },
+    {
+      "path": "docs/INTEGRATED_TESTS.md",
+      "sha": "d6f8354e34b92f34db856de2d191409dd0346c93",
+      "size": 1588
+    },
+    {
+      "path": "docs/LANDING_CANONICA_E_ADM.md",
+      "sha": "aae6c96e491682ef33d80825877f93eaf71a14ce",
+      "size": 2735
+    },
+    {
+      "path": "docs/METRICAS_PUBLICAS_AGREGADAS.md",
+      "sha": "a23b3994b92bf97951055b0e0a573da342909651",
+      "size": 4305
+    },
+    {
+      "path": "docs/MIGRACAO_SUPABASE_LOYOLAS.md",
+      "sha": "01e7ccab0b0612c326c7979762b4e9ceb150948e",
+      "size": 9982
+    },
+    {
+      "path": "docs/MONTAGEM_CARDAPIO_20261030.md",
+      "sha": "79a4d6e2cc9119c041f6077464c6617a03b9dc30",
+      "size": 2604
+    },
+    {
+      "path": "docs/NEXO_OPERACIONAL.md",
+      "sha": "f7a0918237c39875af47f096028a9e9562f4d9e0",
+      "size": 2821
+    },
+    {
+      "path": "docs/OBSERVABILIDADE.md",
+      "sha": "124f27215f85fad9c57f802c2ef6993ced4e80bd",
+      "size": 2942
+    },
+    {
+      "path": "docs/OITO_MODELOS_GRAFICO.md",
+      "sha": "5601b9a4ba898405a03418a7268dfddd65a4b991",
+      "size": 1585
+    },
+    {
+      "path": "docs/PAINEL_DE_CONTROLE.md",
+      "sha": "604d2e90e5f2cac545daca231e9000f8e487ee31",
+      "size": 7831
+    },
+    {
+      "path": "docs/PAINEL_PROPRIETARIO_E_TROCO.md",
+      "sha": "54e6492479bd4f0c5241bd6e246c715702b4d0f6",
+      "size": 4779
+    },
+    {
+      "path": "docs/PAINEL_PROPRIETARIO_REVISAO.md",
+      "sha": "cff1e886d94d712f3a8d3eb2b6e15f9c780a6cc1",
+      "size": 3708
+    },
+    {
+      "path": "docs/PERIODO_E_SESSAO_PROPRIETARIO.md",
+      "sha": "3d4685ec797328b5e3a6e6187d8d1532ab94877d",
+      "size": 3125
+    },
+    {
+      "path": "docs/PILOTO_PUBLICO_7_DIAS.md",
+      "sha": "383fea6745e79f6fba38127a002acd241d433535",
+      "size": 4329
+    },
+    {
+      "path": "docs/PLANEJAMENTO_DIARIO_E_GRAFICOS.md",
+      "sha": "6b6da7cd04c0a6a936638db1df72c4568222118a",
+      "size": 4194
+    },
+    {
+      "path": "docs/PLANO_SITE_UNIFICADO_GESTOR_PWA_2026-10-16.md",
+      "sha": "571b383a65bae6664e4076761e673f91ca84f619",
+      "size": 5661
+    },
+    {
+      "path": "docs/PRIMEIRO_OPERADOR_UPLOAD_SUPABASE.md",
+      "sha": "150690fae18630c1b0facd122a1e86213484ce04",
+      "size": 2575
+    },
+    {
+      "path": "docs/RELATORIOS_VENDAS_E_RESULTADO.md",
+      "sha": "a9d4a17827a7c1e981513af14bfbf844d76d710a",
+      "size": 3070
+    },
+    {
+      "path": "docs/RELATORIO_CORRECOES_MOBILE_SUPABASE_20261019.md",
+      "sha": "09807a072178fd918a3a82c30eeb9431afd0d443",
+      "size": 2276
+    },
+    {
+      "path": "docs/ROAD_ROUTING.md",
+      "sha": "612c1c5bf439d7b22833e500815eb53a19020d0b",
+      "size": 2693
+    },
+    {
+      "path": "docs/TURNO_DIARIO_PROPRIETARIO.md",
+      "sha": "9fe427b615f87852c6e47b524097f3064cbde248",
+      "size": 3458
+    },
+    {
+      "path": "docs/VERIFICACAO_TESTES_2026-10-29.md",
+      "sha": "1ec02d73bdb0aab66e9de16c2a80c2d4b34e1b90",
+      "size": 4087
+    },
+    {
+      "path": "docs/WHATSAPP_CLIENTE.md",
+      "sha": "2b7b59504ed6b0c7d340e06577db8fb5583b9a0d",
+      "size": 6093
+    },
+    {
+      "path": "docs/WHATSAPP_MOTOBOYS.md",
+      "sha": "47c7c5b024dec0b5cae309735dc6598eb8a762c8",
+      "size": 4304
+    },
+    {
+      "path": "docs/catalogo-montagem-aprovada-assets.json",
+      "sha": "28f04f463ba46f11cfbfca2bbb214ed92b8ddea9",
+      "size": 25978
+    },
+    {
+      "path": "docs/catalogo-montagem-aprovada-prompts.json",
+      "sha": "460f13409ea8f129b6a72bc16c0cf1ee1ef77561",
+      "size": 375662
+    },
+    {
+      "path": "docs/sql/cash_payment_details.sql",
+      "sha": "d81f4313f713b1c9ea7e79c453bf70e3b7ba5663",
+      "size": 2079
+    },
+    {
+      "path": "docs/sql/clarity_configuration.sql",
+      "sha": "181bb15bff9a615ba8673c02585fa6859a56d6de",
+      "size": 3438
+    },
+    {
+      "path": "docs/sql/nexo_customer_identity.sql",
+      "sha": "cf22b6ed18a82fbeb9784cc8d2be960bc4cab665",
+      "size": 1444
+    },
+    {
+      "path": "docs/sql/nexo_snapshot_customer_v2.sql",
+      "sha": "3af09d55223ca842ef5d254fa7010be45b5b5d24",
+      "size": 1438
+    },
+    {
+      "path": "docs/sql/nexo_snapshot_economics_v2.sql",
+      "sha": "921044f3b9d66783d89dcd7a1fbf83d1d6513820",
+      "size": 1324
+    },
+    {
+      "path": "docs/sql/nexo_snapshot_transitions.sql",
+      "sha": "37185f96285e150543f9253d5e8f5f1e7a52c305",
+      "size": 2282
+    },
+    {
+      "path": "docs/sql/observability.sql",
+      "sha": "f0150ee1609ac2db39403faeb5c013fa86d56417",
+      "size": 4569
+    },
+    {
+      "path": "docs/sql/owner_daily_budget.sql",
+      "sha": "8e50cb23aee51908e5a36e50b77b74fa112d1e5c",
+      "size": 7469
+    },
+    {
+      "path": "docs/sql/owner_daily_shift.sql",
+      "sha": "ca204965411e283a5e2d0df23b959d19926848a3",
+      "size": 4139
+    },
+    {
+      "path": "docs/sql/owner_pin.sql",
+      "sha": "0401ed9ebc1075bf45a377bad03342e606f48a8e",
+      "size": 6636
+    },
+    {
+      "path": "docs/sql/owner_pin_enforce.sql",
+      "sha": "f404c4c46cdcd773469b930508eda17a91dcc3c0",
+      "size": 275
+    },
+    {
+      "path": "docs/sql/owner_pin_refresh_session.sql",
+      "sha": "d99101320ca98f54f9ff753776071d35ffafcbcb",
+      "size": 1562
+    },
+    {
+      "path": "docs/sql/owner_shift_period.sql",
+      "sha": "66a4e76510af419c0bcae8e4f6fe94c5976e5d01",
+      "size": 8472
+    },
+    {
+      "path": "docs/sql/public_aggregate_metrics.sql",
+      "sha": "060b8ecda06feb5ccde5ea183be7b00357fa595e",
+      "size": 6488
+    },
+    {
+      "path": "docs/sql/test_owner_daily_budget.sql",
+      "sha": "70733591cf3eb3567069366eafd1d7ac67af14ab",
+      "size": 4788
+    },
+    {
+      "path": "docs/sql/test_owner_shift_period.sql",
+      "sha": "53c95cf36ada572b3113832fd014fd388ba5b2a3",
+      "size": 5820
+    },
+    {
+      "path": "docs/sql/test_public_aggregate_metrics.sql",
+      "sha": "34683ea6988abccb6758cbd9f6d352d795a29adf",
+      "size": 4215
+    },
+    {
+      "path": "e2e/addressCheckout.ts",
+      "sha": "951c56ad64c8211562a17c4bfb2b639f07dc6fb8",
+      "size": 2482
+    },
+    {
+      "path": "e2e/automatic-address.spec.ts",
+      "sha": "204b53620f30fd730e9e4bb88f0c549e198bc35e",
+      "size": 2438
+    },
+    {
+      "path": "e2e/fixtures/counter.html",
+      "sha": "d6e59ccdd69904d435889409fce25230f411f745",
+      "size": 229
+    },
+    {
+      "path": "e2e/fixtures/counter.tsx",
+      "sha": "2478aa526715629d7f862ad48e1f6ba69c2b7a4f",
+      "size": 2608
+    },
+    {
+      "path": "e2e/public-access.spec.ts",
+      "sha": "d30a29761ecb388d08753fa04c4e30b208adee8e",
+      "size": 3542
+    },
+    {
+      "path": "e2e/public-metrics.spec.ts",
+      "sha": "d4f5d571ed2a5edc4759067b83ebf5f846afb385",
+      "size": 1271
+    },
+    {
+      "path": "e2e/sequential-checkout.spec.ts",
+      "sha": "8c5052c31db511d76961b51e3551c28265f7baf6",
+      "size": 4675
+    },
+    {
+      "path": "index.html",
+      "sha": "a08d6789a593535a62ac822167944eabd223ecfa",
+      "size": 2320
+    },
+    {
+      "path": "netlify.toml",
+      "sha": "f6c3f021e915a8b3245c9a09e7074a7e897c124b",
+      "size": 163
+    },
+    {
+      "path": "package.json",
+      "sha": "66c8655bac87c1f5f5752e11f605e20137efe948",
+      "size": 3598
+    },
+    {
+      "path": "playwright.config.ts",
+      "sha": "fc69fc7ec9f0b4562161f7dec4322eb60838c7ab",
+      "size": 1413
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sha": "2fa1c2adc51962ef8c1fac1a735e002bbf0d4874",
+      "size": 167749
+    },
+    {
+      "path": "pnpm-workspace.yaml",
+      "sha": "418d944a804baba09ba6ebcf6c263ef9fe606b20",
+      "size": 428
+    },
+    {
+      "path": "pocketbase/hooks/order_engine.js",
+      "sha": "d2c7879723aa8a886a781b1cb18bdd1b1bee8db8",
+      "size": 9125
+    },
+    {
+      "path": "pocketbase/hooks/orders_delete.js",
+      "sha": "783c7842ab2c15227e61f2f058c7b736fe0fc74a",
+      "size": 4219
+    },
+    {
+      "path": "pocketbase/hooks/orders_finalize.pb.js",
+      "sha": "b5e677d4ab15f348de5497d5182690fdc6295f6b",
+      "size": 7534
+    },
+    {
+      "path": "pocketbase/hooks/orders_reject.js",
+      "sha": "0cc6906bed90a5627924cc1be2717ea73632e801",
+      "size": 4075
+    },
+    {
+      "path": "pocketbase/migrations/0001_create_collections.js",
+      "sha": "492a442be377e1c7a6b88e06fe29cdc91bfca408",
+      "size": 6101
+    },
+    {
+      "path": "pocketbase/migrations/0002_seed_all_data.js",
+      "sha": "f6ff544e326102d4bff291d924ed7f928de70023",
+      "size": 37284
+    },
+    {
+      "path": "pocketbase/migrations/0003_create_landing_content.js",
+      "sha": "ea7b4a7343161e0eba952de95b7e12028f6aadb1",
+      "size": 990
+    },
+    {
+      "path": "pocketbase/migrations/0004_evolucao_canais.js",
+      "sha": "5a1f55c93baabbaa2650ec336ecfd4112d235db0",
+      "size": 9881
+    },
+    {
+      "path": "pocketbase/migrations/0005_flexible_categories_and_shopping_report.js",
+      "sha": "f2371fab2abe10cca2880ff538aa4e9599802a8f",
+      "size": 1184
+    },
+    {
+      "path": "pocketbase/migrations/0006_fix_menu_categories.js",
+      "sha": "33780451edd0218392e206a84018942e7d7450ea",
+      "size": 1524
+    },
+    {
+      "path": "pocketbase/migrations/0007_secure_collections.js",
+      "sha": "6f17ab7b3c42af753fee318442149681233b88a1",
+      "size": 2465
+    },
+    {
+      "path": "pocketbase/migrations/0008_seasonal_media_upload.js",
+      "sha": "deceb79546e168a3238ccfb25167b438d8ccdbc3",
+      "size": 619
+    },
+    {
+      "path": "postcss.config.js",
+      "sha": "57c614920ab24fd6b0bc79a7c129ed7a538bec58",
+      "size": 128
+    },
+    {
+      "path": "public/apple-touch-icon.svg",
+      "sha": "fc7c2ab6dde5777feba36bc19c06f8d7ec9eb6da",
+      "size": 1562
+    },
+    {
+      "path": "public/data/pindamonhangaba-bairros.geojson",
+      "sha": "21cb25ac68e9ddbc6ff2524c4a0f4d7d5dc88b2f",
+      "size": 305301
+    },
+    {
+      "path": "public/favicon.ico",
+      "sha": "49df1353336f14a3aa45f9a81cc5631ec7f37bfd",
+      "size": 1596
+    },
+    {
+      "path": "public/images/catalog/bread-base-plain-montagem-v2-thumb.webp",
+      "sha": "b488bdf2c09ed3b5236b56b6776c8b6425b5ea25",
+      "size": 16926
+    },
+    {
+      "path": "public/images/catalog/bread-base-plain-montagem-v2.webp",
+      "sha": "c518682ccff2f78400c05307e0af5b34fc35f407",
+      "size": 100054
+    },
+    {
+      "path": "public/images/catalog/bread-top-plain-montagem-v2-thumb.webp",
+      "sha": "dad2dccc3f56072630140c0b1a9f44f2e1739b92",
+      "size": 17984
+    },
+    {
+      "path": "public/images/catalog/bread-top-plain-montagem-v2.webp",
+      "sha": "37eb9b054e193fbf737cba29c597bb73677fe0ff",
+      "size": 134900
+    },
+    {
+      "path": "public/images/catalog/bun-square-base-v3-thumb.webp",
+      "sha": "50040a87d21e81efcc4980d4d25362babc3cfc87",
+      "size": 12576
+    },
+    {
+      "path": "public/images/catalog/bun-square-base-v3.webp",
+      "sha": "bf8ab0d88e3ae28dd051632f0703be6faed4ebdc",
+      "size": 64830
+    },
+    {
+      "path": "public/images/catalog/bun-square-top-v3-thumb.webp",
+      "sha": "aad9fc9394ca51af74773bb8f0698091cab58796",
+      "size": 17742
+    },
+    {
+      "path": "public/images/catalog/bun-square-top-v3.webp",
+      "sha": "7c48226575a0801ceccf22abad9ba3cdf9ae1d13",
+      "size": 117166
+    },
+    {
+      "path": "public/images/catalog/bun-square-whole-v3-thumb.webp",
+      "sha": "921d8cd41a878f09d2d6fd8b1964721093b6710f",
+      "size": 28526
+    },
+    {
+      "path": "public/images/catalog/bun-square-whole-v3.webp",
+      "sha": "2b1bac117c60de06cda0581b91670bf6b5dccdf0",
+      "size": 194474
+    },
+    {
+      "path": "public/images/catalog/c-americano-montagem-v2-thumb.webp",
+      "sha": "7c3c060c383bd92b0f111b298a24006630d395e9",
+      "size": 28092
+    },
+    {
+      "path": "public/images/catalog/c-americano-montagem-v2.webp",
+      "sha": "f60fde0bffa8e5f7ecf78b1b640e43446bc54ba0",
+      "size": 158602
+    },
+    {
+      "path": "public/images/catalog/c-americano-montagem-v3-thumb.webp",
+      "sha": "2cca2eb99f31b30194c93848f62f490f93164dfc",
+      "size": 31432
+    },
+    {
+      "path": "public/images/catalog/c-americano-montagem-v3.webp",
+      "sha": "675e4765f8cb828e7c89482c60a0acdffd6840a5",
+      "size": 188956
+    },
+    {
+      "path": "public/images/catalog/c-bauru-montagem-v2-thumb.webp",
+      "sha": "c6cdec6774e0706e58d295917cf2df5313931d90",
+      "size": 29604
+    },
+    {
+      "path": "public/images/catalog/c-bauru-montagem-v2.webp",
+      "sha": "bd0012afc8f29249a135bd306421ac3d906a1dc0",
+      "size": 170400
+    },
+    {
+      "path": "public/images/catalog/c-bauru-montagem-v3-thumb.webp",
+      "sha": "8e53cb6af321b29989d2f1b8a2d736216f195169",
+      "size": 28538
+    },
+    {
+      "path": "public/images/catalog/c-bauru-montagem-v3.webp",
+      "sha": "c2e5b6a87ce1ad5f8426b9ed4c784bbb519db09d",
+      "size": 168946
+    },
+    {
+      "path": "public/images/catalog/c-contrafile-montagem-v2-thumb.webp",
+      "sha": "7f6fb388ff46a85a794cd6460253a71088ab425c",
+      "size": 34406
+    },
+    {
+      "path": "public/images/catalog/c-contrafile-montagem-v2.webp",
+      "sha": "3933c5a2375b800a9b0fd1483d4fcaef66cc4d97",
+      "size": 204646
+    },
+    {
+      "path": "public/images/catalog/c-contrafile-montagem-v3-thumb.webp",
+      "sha": "7969f51c7fa5a1a1708203822c5b0cbef1002585",
+      "size": 31510
+    },
+    {
+      "path": "public/images/catalog/c-contrafile-montagem-v3.webp",
+      "sha": "034720b84b9c7cc83c3cedb3f34ad05147022317",
+      "size": 184758
+    },
+    {
+      "path": "public/images/catalog/c-hamburguer-montagem-v2-thumb.webp",
+      "sha": "4fd0029f397ae3aec113d0c80767f69da032077e",
+      "size": 33042
+    },
+    {
+      "path": "public/images/catalog/c-hamburguer-montagem-v2.webp",
+      "sha": "e0e4d1c936472aac0533a71e389e7f7f5b2adf87",
+      "size": 196978
+    },
+    {
+      "path": "public/images/catalog/c-hamburguer-montagem-v3-thumb.webp",
+      "sha": "9333ebd187ac6621d6201642fa682ca43d19f414",
+      "size": 30728
+    },
+    {
+      "path": "public/images/catalog/c-hamburguer-montagem-v3.webp",
+      "sha": "68e284b8796f9e04b7195a80b4168d577ddb1e5e",
+      "size": 182416
+    },
+    {
+      "path": "public/images/catalog/c-max-montagem-v2-thumb.webp",
+      "sha": "a4af98035c25361adabce0abe0cfffd5ead44f9a",
+      "size": 32676
+    },
+    {
+      "path": "public/images/catalog/c-max-montagem-v2.webp",
+      "sha": "2aae9ffa951a403c1f97e28dc0efd5e8c2931034",
+      "size": 183604
+    },
+    {
+      "path": "public/images/catalog/c-max-montagem-v3-thumb.webp",
+      "sha": "7b5c0ec89c245c781dfc7193eeedc1461ef46f9e",
+      "size": 31630
+    },
+    {
+      "path": "public/images/catalog/c-max-montagem-v3.webp",
+      "sha": "6dd69e3339433cb57076e8b755e005d42c86f4aa",
+      "size": 190034
+    },
+    {
+      "path": "public/images/catalog/c-misto-montagem-v2-thumb.webp",
+      "sha": "3e631010974e6acff7825925dc58a22f4a34980e",
+      "size": 25154
+    },
+    {
+      "path": "public/images/catalog/c-misto-montagem-v2.webp",
+      "sha": "21529c80b0fdf1f3a9ef616baf7c92a736f46072",
+      "size": 143920
+    },
+    {
+      "path": "public/images/catalog/c-misto-montagem-v3-thumb.webp",
+      "sha": "7c5b78b5db72becea4bf587bfdec3fe1f8acb3cd",
+      "size": 28872
+    },
+    {
+      "path": "public/images/catalog/c-misto-montagem-v3.webp",
+      "sha": "53829cf6e090515c0d90a5681af32821e9a48058",
+      "size": 176446
+    },
+    {
+      "path": "public/images/catalog/c-xbacon-montagem-v2-thumb.webp",
+      "sha": "6f52fe75e247d1f402205fae5f716aa43c8f5fe1",
+      "size": 31984
+    },
+    {
+      "path": "public/images/catalog/c-xbacon-montagem-v2.webp",
+      "sha": "feadb09a48dfb89e55fc08f532ed4a6f30628730",
+      "size": 180584
+    },
+    {
+      "path": "public/images/catalog/c-xbacon-montagem-v3-thumb.webp",
+      "sha": "8d9c81920b718075f890fafd77d7f5527376ac19",
+      "size": 35832
+    },
+    {
+      "path": "public/images/catalog/c-xbacon-montagem-v3.webp",
+      "sha": "65b7131903736d642c60479cf8c44b3c8025996b",
+      "size": 219890
+    },
+    {
+      "path": "public/images/catalog/c-xbaconegg-montagem-v2-thumb.webp",
+      "sha": "ad23643bb0cb3110be45418387d79b2822277c1b",
+      "size": 31350
+    },
+    {
+      "path": "public/images/catalog/c-xbaconegg-montagem-v2.webp",
+      "sha": "a4b28a94d155d4c5e0c4ba0ef1481fd6e88b9c90",
+      "size": 174600
+    },
+    {
+      "path": "public/images/catalog/c-xbaconegg-montagem-v3-thumb.webp",
+      "sha": "8c85fb6b2930af60b8e9910d8d83023094458477",
+      "size": 35272
+    },
+    {
+      "path": "public/images/catalog/c-xbaconegg-montagem-v3.webp",
+      "sha": "f3c6e7cb9fc21bb5bf7f02b768d8a3a471838ab6",
+      "size": 211830
+    },
+    {
+      "path": "public/images/catalog/c-xburguer-montagem-v2-thumb.webp",
+      "sha": "e29e12275adc0109a0b8da4434aa96f6eecebe3a",
+      "size": 26242
+    },
+    {
+      "path": "public/images/catalog/c-xburguer-montagem-v2.webp",
+      "sha": "ba40265bba6fb61639c14a9aead90c67a9bc9185",
+      "size": 147284
+    },
+    {
+      "path": "public/images/catalog/c-xburguer-montagem-v3-thumb.webp",
+      "sha": "dea798330088bcffec9fd607d03dfbdfa1d962bc",
+      "size": 34520
+    },
+    {
+      "path": "public/images/catalog/c-xburguer-montagem-v3.webp",
+      "sha": "50eb536993e9483b6fcdec30c4d850da058a1f49",
+      "size": 222138
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresa-montagem-v2-thumb.webp",
+      "sha": "4b06b94c71287008bf34d5fbbdf37a54f879a103",
+      "size": 31372
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresa-montagem-v2.webp",
+      "sha": "d646980667ae957768abd698b9ff1c49427300a9",
+      "size": 176606
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresa-montagem-v3-thumb.webp",
+      "sha": "efc92bc9e868b953371005f326d2f559bb8f975c",
+      "size": 32352
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresa-montagem-v3.webp",
+      "sha": "055dbb7e32709e7550b664b15d40bc4d147194dc",
+      "size": 201836
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresaegg-montagem-v2-thumb.webp",
+      "sha": "d2561b03d03e51b683862d59aa2e20b608741e4d",
+      "size": 33484
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresaegg-montagem-v2.webp",
+      "sha": "6862025c8db58b6a01feb87d0726f630f85c210a",
+      "size": 190958
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresaegg-montagem-v3-thumb.webp",
+      "sha": "5d13146647d2cb068260ca1127e7ed0a59cea66c",
+      "size": 35802
+    },
+    {
+      "path": "public/images/catalog/c-xcalabresaegg-montagem-v3.webp",
+      "sha": "fd5c5a673a922fd9728b65daf91b9961fc2fd638",
+      "size": 210670
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafile-montagem-v2-thumb.webp",
+      "sha": "058cc1a1921e9972421df09f51c1a674a3d4c12f",
+      "size": 33122
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafile-montagem-v2.webp",
+      "sha": "c06a394c57501f87e62098f62bc0c0e065e9fb40",
+      "size": 186690
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafile-montagem-v3-thumb.webp",
+      "sha": "98d3c32920f9413b1d5842fb64fbe7ca28c8ea79",
+      "size": 29648
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafile-montagem-v3.webp",
+      "sha": "bf2e6a7afc2aeb88292d454f4b4cd91805ba672c",
+      "size": 172914
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebacon-montagem-v2-thumb.webp",
+      "sha": "67d2407d21b89f11830346dc5a7a0cd73da0ceed",
+      "size": 33812
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebacon-montagem-v2.webp",
+      "sha": "c4ad4110f4cddd0d94350933bc6eb03c34ac28cb",
+      "size": 192942
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebacon-montagem-v3-thumb.webp",
+      "sha": "338417e57be97fae591c5399f53b20cabbe88a15",
+      "size": 32902
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebacon-montagem-v3.webp",
+      "sha": "049c9f1ddab7f2c5dee3ad79ce1193fd04495680",
+      "size": 195270
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebaconegg-montagem-v2-thumb.webp",
+      "sha": "f65a95efcc11a939c50c827a737aa077d5423202",
+      "size": 30892
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebaconegg-montagem-v2.webp",
+      "sha": "cd446744bee2138cefe07e8ef0940b80088cd2eb",
+      "size": 177482
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebaconegg-montagem-v3-thumb.webp",
+      "sha": "3cd9309dcaf07fcd782c5a590cbb42e02aace9e4",
+      "size": 40478
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilebaconegg-montagem-v3.webp",
+      "sha": "b9b869ac2d6907ceb278ddcf8f740692ec49cd99",
+      "size": 251422
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresa-montagem-v2-thumb.webp",
+      "sha": "b389312d7fd9ddcce1338f89a000f5bf16971efc",
+      "size": 33078
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresa-montagem-v2.webp",
+      "sha": "8a412ee7cffac80681eaccf577e46898e228164d",
+      "size": 188218
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresa-montagem-v3-thumb.webp",
+      "sha": "3afb843da9cbd83682c4565ab332706ae2c742af",
+      "size": 33584
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresa-montagem-v3.webp",
+      "sha": "e61772a8c155f204c557ae28ef74b082a24385ed",
+      "size": 206248
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresaegg-montagem-v2-thumb.webp",
+      "sha": "3150fe3a4904648bddeaf680000504b862ca1f9f",
+      "size": 31260
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresaegg-montagem-v2.webp",
+      "sha": "a5ded8b35aa4afc540f84b560e41874b65c041b2",
+      "size": 179888
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresaegg-montagem-v3-thumb.webp",
+      "sha": "8f9d016ec726f9cdc57a0d12b1c2978092876d76",
+      "size": 40846
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafilecalabresaegg-montagem-v3.webp",
+      "sha": "cc34d7de57d2a730375d0c725561e50d607c0678",
+      "size": 253454
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafileegg-montagem-v2-thumb.webp",
+      "sha": "e6100369631b44349d2729d365801ef0dc6df11f",
+      "size": 33600
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafileegg-montagem-v2.webp",
+      "sha": "c31e73f411b162217531d269769fac66878b8600",
+      "size": 196738
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafileegg-montagem-v3-thumb.webp",
+      "sha": "2cc6e29210a7e611c25987743c0f5c731147540f",
+      "size": 37456
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafileegg-montagem-v3.webp",
+      "sha": "1e6bb308be171cd4a348911585fa7f41d8306105",
+      "size": 223968
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafiletudo-montagem-v2-thumb.webp",
+      "sha": "3065735f37833d2ad1cf7e7544c22e3ede444c06",
+      "size": 30620
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafiletudo-montagem-v2.webp",
+      "sha": "edd9174dc39046c20155453a10bfb8908ed7e7f9",
+      "size": 168876
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafiletudo-montagem-v3-thumb.webp",
+      "sha": "f031afc710a3220bcc3f23cd4a7df699c27db77b",
+      "size": 43968
+    },
+    {
+      "path": "public/images/catalog/c-xcontrafiletudo-montagem-v3.webp",
+      "sha": "c763181ebe73f382ff61b25511b6c96426ec760c",
+      "size": 266928
+    },
+    {
+      "path": "public/images/catalog/c-xegg-montagem-v2-thumb.webp",
+      "sha": "ae4a1ee7f41da182cff0c15456aa0900443be555",
+      "size": 32256
+    },
+    {
+      "path": "public/images/catalog/c-xegg-montagem-v2.webp",
+      "sha": "4ea33998201c5ac7b53b03c9520d2ec892287798",
+      "size": 181886
+    },
+    {
+      "path": "public/images/catalog/c-xegg-montagem-v3-thumb.webp",
+      "sha": "dfc6e3ba10ae47c4c8e77cd8bcee180a9d9f90df",
+      "size": 42560
+    },
+    {
+      "path": "public/images/catalog/c-xegg-montagem-v3.webp",
+      "sha": "3eca7398b56d30a7feec43d78415c209717bb7ee",
+      "size": 261330
+    },
+    {
+      "path": "public/images/catalog/c-xmax-montagem-v2-thumb.webp",
+      "sha": "93f74637552992722308303bea5b83138a09afce",
+      "size": 31268
+    },
+    {
+      "path": "public/images/catalog/c-xmax-montagem-v2.webp",
+      "sha": "4d636fb980a5939435f003293895e102f607f26a",
+      "size": 179974
+    },
+    {
+      "path": "public/images/catalog/c-xmax-montagem-v3-thumb.webp",
+      "sha": "eb7883e4ce624042b22c656700b380036a772dba",
+      "size": 32222
+    },
+    {
+      "path": "public/images/catalog/c-xmax-montagem-v3.webp",
+      "sha": "6b5ce783105fe2211c9c61e3a69295192727bf78",
+      "size": 163438
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbacon-montagem-v2-thumb.webp",
+      "sha": "b18bd4f5197fbd4c2b5db6b4d132b933c47bd2ff",
+      "size": 33794
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbacon-montagem-v2.webp",
+      "sha": "c11f788a43f18b6a8398fbb01422724969526834",
+      "size": 194694
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbacon-montagem-v3-thumb.webp",
+      "sha": "ea355dc7b2901af073198db26427999511c0bc05",
+      "size": 33178
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbacon-montagem-v3.webp",
+      "sha": "7c0d17ec08df09dba5cd7599bcd0892e2cefbd05",
+      "size": 207048
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbaconegg-montagem-v2-thumb.webp",
+      "sha": "1e71b4c1c1493e444586e02a4b5a30dd3f35504f",
+      "size": 30638
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbaconegg-montagem-v2.webp",
+      "sha": "43d28c8bbd0e9ec691e69793de86dc81dade5f16",
+      "size": 182264
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbaconegg-montagem-v3-thumb.webp",
+      "sha": "01abb1a7563737e5a077f9bf8b1aebacef53940b",
+      "size": 37020
+    },
+    {
+      "path": "public/images/catalog/c-xmaxbaconegg-montagem-v3.webp",
+      "sha": "7b80597e227dbf61e86228f4e48e166fa4a4336a",
+      "size": 227638
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresa-montagem-v2-thumb.webp",
+      "sha": "8675a74bba6a63010059411d3dd6305b484a4f1d",
+      "size": 31138
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresa-montagem-v2.webp",
+      "sha": "307b5d87c772875b399c3db59547d05bd80429f8",
+      "size": 172088
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresa-montagem-v3-thumb.webp",
+      "sha": "d2707330ad7311ce1c2a4ded66a05d2f28ee3025",
+      "size": 32332
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresa-montagem-v3.webp",
+      "sha": "242c793cd660da86cdf7bc87c063bc82824ad8ed",
+      "size": 197550
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresaegg-montagem-v2-thumb.webp",
+      "sha": "6a80a0c7c5923ed65404d4915c910959dbd0ae22",
+      "size": 32620
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresaegg-montagem-v2.webp",
+      "sha": "b5fcdedb97ede3b668780fe7e8233c97fb6dc54c",
+      "size": 191480
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresaegg-montagem-v3-thumb.webp",
+      "sha": "6460f1a7f84c60408a59bcd5cc487b233400d7fb",
+      "size": 34380
+    },
+    {
+      "path": "public/images/catalog/c-xmaxcalabresaegg-montagem-v3.webp",
+      "sha": "9c8137fc83c9a85ad07f9dc7a5817ced97e836a1",
+      "size": 203026
+    },
+    {
+      "path": "public/images/catalog/c-xmaxegg-montagem-v2-thumb.webp",
+      "sha": "acbe770a8f8d1f2cf1396915e3e74f75c1609501",
+      "size": 30586
+    },
+    {
+      "path": "public/images/catalog/c-xmaxegg-montagem-v2.webp",
+      "sha": "2054e8f4446d7fcc94f1e742406c80369eb488da",
+      "size": 184626
+    },
+    {
+      "path": "public/images/catalog/c-xmaxegg-montagem-v3-thumb.webp",
+      "sha": "6cceaf4f5c3d7288e3b4c682a16b20e25ef05449",
+      "size": 32102
+    },
+    {
+      "path": "public/images/catalog/c-xmaxegg-montagem-v3.webp",
+      "sha": "90d8e999ab576914fd4f94cf9360db7938bc9bba",
+      "size": 188222
+    },
+    {
+      "path": "public/images/catalog/c-xmaxtudo-montagem-v2-thumb.webp",
+      "sha": "e678d9f0f70261e4f743808dc7a30255d8233ef4",
+      "size": 31826
+    },
+    {
+      "path": "public/images/catalog/c-xmaxtudo-montagem-v2.webp",
+      "sha": "41ee7433ba0dfbde48315924d4e0ab161eb6a497",
+      "size": 183384
+    },
+    {
+      "path": "public/images/catalog/c-xmaxtudo-montagem-v3-thumb.webp",
+      "sha": "3b873dc2826e4548a0f52c7975aaa8856fa927ac",
+      "size": 33622
+    },
+    {
+      "path": "public/images/catalog/c-xmaxtudo-montagem-v3.webp",
+      "sha": "060836c94e5308fccbb71f522abcf918bfb2dd17",
+      "size": 203194
+    },
+    {
+      "path": "public/images/catalog/c-xsalada-montagem-v2-thumb.webp",
+      "sha": "9a18e4ee956c4e24f1e2d70c0c9a514021874ab4",
+      "size": 30636
+    },
+    {
+      "path": "public/images/catalog/c-xsalada-montagem-v2.webp",
+      "sha": "87c9219fee5c1dd506be0b539983910adbf34b47",
+      "size": 173076
+    },
+    {
+      "path": "public/images/catalog/c-xsalada-montagem-v3-thumb.webp",
+      "sha": "88f66aa2c2b7f11564f25fee0ca7589b37c88d25",
+      "size": 42240
+    },
+    {
+      "path": "public/images/catalog/c-xsalada-montagem-v3.webp",
+      "sha": "3e191212813a28174cb87de2278399e9830f0ac1",
+      "size": 261070
+    },
+    {
+      "path": "public/images/catalog/c-xtudo-montagem-v2-thumb.webp",
+      "sha": "a3e0d8697d390e063a6d09d34069d2aaf989097b",
+      "size": 32024
+    },
+    {
+      "path": "public/images/catalog/c-xtudo-montagem-v2.webp",
+      "sha": "73fcd15488d60455e1d7e30e7d631900ed32f96f",
+      "size": 178926
+    },
+    {
+      "path": "public/images/catalog/c-xtudo-montagem-v3-thumb.webp",
+      "sha": "664fbba6fe518ccd335977a004bcdc4c825c1f0b",
+      "size": 42648
+    },
+    {
+      "path": "public/images/catalog/c-xtudo-montagem-v3.webp",
+      "sha": "2eeeeca3dddc3d42af5705f23b475c2c304fa4cd",
+      "size": 266012
+    },
+    {
+      "path": "public/images/catalog/combo-casal1-montagem-v2-thumb.webp",
+      "sha": "39ba4334cbfa898280c06054538f7f20ddbdbec7",
+      "size": 35816
+    },
+    {
+      "path": "public/images/catalog/combo-casal1-montagem-v2.webp",
+      "sha": "e79fbdcc6f070ab16e5464e72d7016ad6a77ef4c",
+      "size": 202896
+    },
+    {
+      "path": "public/images/catalog/combo-casal1-montagem-v3-thumb.webp",
+      "sha": "c2c6f48ca8ff4317aafa22bd6c887ff403c6b787",
+      "size": 32654
+    },
+    {
+      "path": "public/images/catalog/combo-casal1-montagem-v3.webp",
+      "sha": "8b005c09891efa49e69c2879077600d5f2e8f05c",
+      "size": 194236
+    },
+    {
+      "path": "public/images/catalog/combo-casal2-montagem-v2-thumb.webp",
+      "sha": "4df98462912fb76bac1a317f68eae52f7224cebf",
+      "size": 30938
+    },
+    {
+      "path": "public/images/catalog/combo-casal2-montagem-v2.webp",
+      "sha": "6d2b06735bf5d58db7814bd66d5c4434b2096c26",
+      "size": 175972
+    },
+    {
+      "path": "public/images/catalog/combo-casal2-montagem-v3-thumb.webp",
+      "sha": "b65bf542c97ceca754dac39664f1728e20e4495f",
+      "size": 38296
+    },
+    {
+      "path": "public/images/catalog/combo-casal2-montagem-v3.webp",
+      "sha": "bef86b0c63601665a30f78225f6ff8a4c1332d9b",
+      "size": 228094
+    },
+    {
+      "path": "public/images/catalog/combo-ind1-montagem-v2-thumb.webp",
+      "sha": "4aa4bd20c94c3e2ff94b433a955b103c418f9f11",
+      "size": 30826
+    },
+    {
+      "path": "public/images/catalog/combo-ind1-montagem-v2.webp",
+      "sha": "1a982816a3ee7c1c6f2a827121535540a8b582d9",
+      "size": 169466
+    },
+    {
+      "path": "public/images/catalog/combo-ind1-montagem-v3-thumb.webp",
+      "sha": "ff7c547b17307618371190e25650fac3b4c4cb70",
+      "size": 40032
+    },
+    {
+      "path": "public/images/catalog/combo-ind1-montagem-v3.webp",
+      "sha": "fde829d9d69d623e0a8838e0e3a3cc2abff96c40",
+      "size": 249776
+    },
+    {
+      "path": "public/images/catalog/combo-ind2-montagem-v2-thumb.webp",
+      "sha": "57f4bf4ffa0801d83d0eebfd47d69b8e1ca4c197",
+      "size": 31650
+    },
+    {
+      "path": "public/images/catalog/combo-ind2-montagem-v2.webp",
+      "sha": "1fb2edb65c2354724479efd7acddbb7f36e6d8cd",
+      "size": 177656
+    },
+    {
+      "path": "public/images/catalog/combo-ind2-montagem-v3-thumb.webp",
+      "sha": "4c4dea1d2012ebdb9ae9516e85979427147dd2e0",
+      "size": 29962
+    },
+    {
+      "path": "public/images/catalog/combo-ind2-montagem-v3.webp",
+      "sha": "acd7ba14bc825099bdd3fcd0a9dee16428a30aff",
+      "size": 178404
+    },
+    {
+      "path": "public/images/catalog/combo-infantil-montagem-v2-thumb.webp",
+      "sha": "221433706ce88bd1eefdf99a184c38f10db8de2b",
+      "size": 24032
+    },
+    {
+      "path": "public/images/catalog/combo-infantil-montagem-v2.webp",
+      "sha": "ece26db7bcd18f639ae2011ce64271228eeaf6e0",
+      "size": 133528
+    },
+    {
+      "path": "public/images/catalog/combo-infantil-montagem-v3-thumb.webp",
+      "sha": "8662dc3355aa8f4626086d5df64d6161a28d4e46",
+      "size": 38012
+    },
+    {
+      "path": "public/images/catalog/combo-infantil-montagem-v3.webp",
+      "sha": "b8fd13e9937aff4b646d9be004ff8fca4023eab4",
+      "size": 229600
+    },
+    {
+      "path": "public/images/catalog/e-especialgourmet-montagem-v2-thumb.webp",
+      "sha": "2e190c15f6e7c36ecb8f7313f272dc1d76613e40",
+      "size": 42830
+    },
+    {
+      "path": "public/images/catalog/e-especialgourmet-montagem-v2.webp",
+      "sha": "bc2d2a580756197f69524ff46ceb328cf75af3e5",
+      "size": 253194
+    },
+    {
+      "path": "public/images/catalog/e-especialgourmet-montagem-v3-thumb.webp",
+      "sha": "427240269d31b6e3285a6c200c3b400bbd6f890b",
+      "size": 43694
+    },
+    {
+      "path": "public/images/catalog/e-especialgourmet-montagem-v3.webp",
+      "sha": "09a6944f1218ddfb31f96134edeb86930f0a0316",
+      "size": 267286
+    },
+    {
+      "path": "public/images/catalog/e-xbrocolis-montagem-v2-thumb.webp",
+      "sha": "ef6a5df4ebeac2f39792c084f98da8027ce3a033",
+      "size": 32630
+    },
+    {
+      "path": "public/images/catalog/e-xbrocolis-montagem-v2.webp",
+      "sha": "9c21e19451d3dabfa7290c2f3112563a00a07472",
+      "size": 192676
+    },
+    {
+      "path": "public/images/catalog/e-xbrocolis-montagem-v3-thumb.webp",
+      "sha": "a6fa7dae587b67449f1238752ad8af23ddb047ee",
+      "size": 41402
+    },
+    {
+      "path": "public/images/catalog/e-xbrocolis-montagem-v3.webp",
+      "sha": "e78e8a363cae25822f1378ae0c8f7eaae0c2e1f0",
+      "size": 256184
+    },
+    {
+      "path": "public/images/catalog/f-carijo-montagem-v2-thumb.webp",
+      "sha": "63756f109adfc48b22eb504fd1480759f32c356c",
+      "size": 33404
+    },
+    {
+      "path": "public/images/catalog/f-carijo-montagem-v2.webp",
+      "sha": "d86cef071944d84e52ce08355e9070d096a8588a",
+      "size": 191302
+    },
+    {
+      "path": "public/images/catalog/f-carijo-montagem-v3-thumb.webp",
+      "sha": "82da266a9ccc243d6b9319387f3d6a81461c3c64",
+      "size": 39788
+    },
+    {
+      "path": "public/images/catalog/f-carijo-montagem-v3.webp",
+      "sha": "2647c081b41388dd855c6704ca733ce03ed49066",
+      "size": 240890
+    },
+    {
+      "path": "public/images/catalog/f-file-montagem-v2-thumb.webp",
+      "sha": "c52668935eb62ee903028aa1ecc1ed135707831e",
+      "size": 31274
+    },
+    {
+      "path": "public/images/catalog/f-file-montagem-v2.webp",
+      "sha": "2dc06b9c52c71b735011c6ae77fcc9eb66b1eb17",
+      "size": 179966
+    },
+    {
+      "path": "public/images/catalog/f-file-montagem-v3-thumb.webp",
+      "sha": "0d034a8186b1fb2d49dc218cd6958cbf0675dad8",
+      "size": 44240
+    },
+    {
+      "path": "public/images/catalog/f-file-montagem-v3.webp",
+      "sha": "5c95e2a238084bfa013eef88540f3063e13b8345",
+      "size": 272382
+    },
+    {
+      "path": "public/images/catalog/f-xcarijo-montagem-v2-thumb.webp",
+      "sha": "da9b56aeed1e9cca84688772ac9d200563400d86",
+      "size": 31996
+    },
+    {
+      "path": "public/images/catalog/f-xcarijo-montagem-v2.webp",
+      "sha": "7319a11e3a60b89a2100cf4e4d635fb732e20501",
+      "size": 183802
+    },
+    {
+      "path": "public/images/catalog/f-xcarijo-montagem-v3-thumb.webp",
+      "sha": "dfb45e62ba93a54d19e7695d06e530cf940877b8",
+      "size": 43436
+    },
+    {
+      "path": "public/images/catalog/f-xcarijo-montagem-v3.webp",
+      "sha": "2c4c4cf18f7762197644b41b7a26851bec67f5e4",
+      "size": 256284
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobacon-montagem-v2-thumb.webp",
+      "sha": "c1d9cc25c78d98934e1eee0d5ab81ed38bc77e5c",
+      "size": 30602
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobacon-montagem-v2.webp",
+      "sha": "18770e79aabf0b40766f701f9c869526cadf226a",
+      "size": 164974
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobacon-montagem-v3-thumb.webp",
+      "sha": "23410f20b1ecdd5444b2405f2a7dd624b890cb8d",
+      "size": 45338
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobacon-montagem-v3.webp",
+      "sha": "620a753b13a0a51b8db37629d366b7368ac08af3",
+      "size": 272000
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobaconegg-montagem-v2-thumb.webp",
+      "sha": "249dc31dd4ac193ae5ba41d73497c7bb8f381bdf",
+      "size": 32334
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobaconegg-montagem-v2.webp",
+      "sha": "af2465de3c5268ac10634b0ae82deb09a167e017",
+      "size": 179824
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobaconegg-montagem-v3-thumb.webp",
+      "sha": "9489a87b2c61db13c338d636358a3278873c4fd6",
+      "size": 41488
+    },
+    {
+      "path": "public/images/catalog/f-xcarijobaconegg-montagem-v3.webp",
+      "sha": "f0e5eb4c621d918a9342859061d5d9b4d828c6c2",
+      "size": 249212
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresa-montagem-v2-thumb.webp",
+      "sha": "5d00f90046b43278b4f35475f21025c507db7f3b",
+      "size": 33196
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresa-montagem-v2.webp",
+      "sha": "4b4cb7aa633f0bb3b6af8dc7faaa3b60542f54f7",
+      "size": 193578
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresa-montagem-v3-thumb.webp",
+      "sha": "f8f1f2d1a20989aecb94264bb1abd2691e58c9c9",
+      "size": 44380
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresa-montagem-v3.webp",
+      "sha": "23df9e14e1ae8c48467e75852033a87e0abbf4a0",
+      "size": 272672
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresaegg-montagem-v2-thumb.webp",
+      "sha": "3a7d0d4b40aaa6f86a71987c9b0e816be183f6ba",
+      "size": 31732
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresaegg-montagem-v2.webp",
+      "sha": "e4a90ead7fa415f1f189c74dc851a681d23faa43",
+      "size": 183970
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresaegg-montagem-v3-thumb.webp",
+      "sha": "d04417de4521ff8d5fdd18e6f494970d385f475f",
+      "size": 44782
+    },
+    {
+      "path": "public/images/catalog/f-xcarijocalabresaegg-montagem-v3.webp",
+      "sha": "e4bb0a05ae95b192bc7866c8c0c6e7ddfa38e8c1",
+      "size": 270810
+    },
+    {
+      "path": "public/images/catalog/f-xcarijoegg-montagem-v2-thumb.webp",
+      "sha": "bd8fcc9166fda92438f8edbbc09fa3302e252dc6",
+      "size": 33078
+    },
+    {
+      "path": "public/images/catalog/f-xcarijoegg-montagem-v2.webp",
+      "sha": "2d394282d96046bb5bd93b3c8940ce66ba5a287d",
+      "size": 189982
+    },
+    {
+      "path": "public/images/catalog/f-xcarijoegg-montagem-v3-thumb.webp",
+      "sha": "365a58368cbdffd1a17e49cdc7abc93e01d42e69",
+      "size": 44670
+    },
+    {
+      "path": "public/images/catalog/f-xcarijoegg-montagem-v3.webp",
+      "sha": "37680e22583aad42a90afe29a512b4a6e1b0c840",
+      "size": 277504
+    },
+    {
+      "path": "public/images/catalog/f-xcarijotudo-montagem-v2-thumb.webp",
+      "sha": "cccbe7d53c80030ca79732282eee2394bd00602d",
+      "size": 30682
+    },
+    {
+      "path": "public/images/catalog/f-xcarijotudo-montagem-v2.webp",
+      "sha": "3c54a1f4f65a4045ac7eac04d68eda705607f5d2",
+      "size": 173048
+    },
+    {
+      "path": "public/images/catalog/f-xcarijotudo-montagem-v3-thumb.webp",
+      "sha": "ce65d55e7e77bc05a5d99aea65c1b77ec678c25d",
+      "size": 43874
+    },
+    {
+      "path": "public/images/catalog/f-xcarijotudo-montagem-v3.webp",
+      "sha": "9aa5c34cf61bca283c7c50b9802d91eed25ea079",
+      "size": 268850
+    },
+    {
+      "path": "public/images/catalog/f-xfile-montagem-v2-thumb.webp",
+      "sha": "331fbba4a90b32992dd37b785d2deb72d5b11939",
+      "size": 30040
+    },
+    {
+      "path": "public/images/catalog/f-xfile-montagem-v2.webp",
+      "sha": "36c3bb2b1b662d849d83396dd99a8466525f82df",
+      "size": 169130
+    },
+    {
+      "path": "public/images/catalog/f-xfile-montagem-v3-thumb.webp",
+      "sha": "3325c628f2af0a7455844add51f66d1378acb4bb",
+      "size": 40326
+    },
+    {
+      "path": "public/images/catalog/f-xfile-montagem-v3.webp",
+      "sha": "f766e9ff3940511e8fe1671e11fa44ccfb7a8997",
+      "size": 244832
+    },
+    {
+      "path": "public/images/catalog/f-xfilebacon-montagem-v2-thumb.webp",
+      "sha": "d11e1a7741fa4720db0c2549635f9c35d5fb22b4",
+      "size": 31498
+    },
+    {
+      "path": "public/images/catalog/f-xfilebacon-montagem-v2.webp",
+      "sha": "f3987d87679a1c719a3b8d235f2ac50a7d108e2e",
+      "size": 178124
+    },
+    {
+      "path": "public/images/catalog/f-xfilebacon-montagem-v3-thumb.webp",
+      "sha": "1fb54f342ca7aac7b56bf3043e7c5f27ec47df80",
+      "size": 43830
+    },
+    {
+      "path": "public/images/catalog/f-xfilebacon-montagem-v3.webp",
+      "sha": "a4da1d23905be8588924e05bc28a7af7f4451453",
+      "size": 271264
+    },
+    {
+      "path": "public/images/catalog/f-xfilebaconegg-montagem-v2-thumb.webp",
+      "sha": "28cfa2b0ed7bee7e965b7c246c3ab9aecbabb1e0",
+      "size": 31140
+    },
+    {
+      "path": "public/images/catalog/f-xfilebaconegg-montagem-v2.webp",
+      "sha": "87eaa81940daafb73554666ce8e534917fb649ce",
+      "size": 174304
+    },
+    {
+      "path": "public/images/catalog/f-xfilebaconegg-montagem-v3-thumb.webp",
+      "sha": "3a5258a32e0645f3de49a3ef1894485203f274ea",
+      "size": 41626
+    },
+    {
+      "path": "public/images/catalog/f-xfilebaconegg-montagem-v3.webp",
+      "sha": "ff1569ed17ec16d2badefab5e109b9d0c178c934",
+      "size": 244740
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresa-montagem-v2-thumb.webp",
+      "sha": "a0deaed2b32a51df8850fbcf915b82f72f41783a",
+      "size": 32640
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresa-montagem-v2.webp",
+      "sha": "040e3eaa618acf771d24fcb5a93a3232367a317b",
+      "size": 184608
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresa-montagem-v3-thumb.webp",
+      "sha": "055beeb82efaf9a9905533efd697f2c2ed0dc545",
+      "size": 44460
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresa-montagem-v3.webp",
+      "sha": "e27edf28423da7e2558a2eba52d5d1bff6fe5296",
+      "size": 276126
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresaegg-montagem-v2-thumb.webp",
+      "sha": "0a0d361d81023596949f2879b48d4884c9a2cb00",
+      "size": 32382
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresaegg-montagem-v2.webp",
+      "sha": "6ecf126508a71c4488a378d12b5ba8d8086d0de1",
+      "size": 180508
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresaegg-montagem-v3-thumb.webp",
+      "sha": "a0c3cff9a726220da0e57f3f814fcfbf6d0ed496",
+      "size": 44770
+    },
+    {
+      "path": "public/images/catalog/f-xfilecalabresaegg-montagem-v3.webp",
+      "sha": "cf96df0c5b85c96e8078aba7f1da1945bde3863b",
+      "size": 274146
+    },
+    {
+      "path": "public/images/catalog/f-xfileegg-montagem-v2-thumb.webp",
+      "sha": "98e195c90d6357d34ef4ec0946325fc6c15ac272",
+      "size": 28964
+    },
+    {
+      "path": "public/images/catalog/f-xfileegg-montagem-v2.webp",
+      "sha": "b750c3c3d89459dcde026d7f4666aa3e4ea4614b",
+      "size": 154046
+    },
+    {
+      "path": "public/images/catalog/f-xfileegg-montagem-v3-thumb.webp",
+      "sha": "d1928101446bca4804e0657aa5d2dc1789d2aee7",
+      "size": 41688
+    },
+    {
+      "path": "public/images/catalog/f-xfileegg-montagem-v3.webp",
+      "sha": "49a48fd21a92e19da8d4316bd42744aea71ba39b",
+      "size": 259452
+    },
+    {
+      "path": "public/images/catalog/f-xfiletudo-montagem-v2-thumb.webp",
+      "sha": "1a60705adccf4b28bdfbf3b864826ea81b931fea",
+      "size": 30284
+    },
+    {
+      "path": "public/images/catalog/f-xfiletudo-montagem-v2.webp",
+      "sha": "dfed89c2f551b8021b521e4bad99cb9cd38fca77",
+      "size": 169470
+    },
+    {
+      "path": "public/images/catalog/f-xfiletudo-montagem-v3-thumb.webp",
+      "sha": "42d44da6d200f459f8804345ef43c2b16193aaf0",
+      "size": 41128
+    },
+    {
+      "path": "public/images/catalog/f-xfiletudo-montagem-v3.webp",
+      "sha": "ab36fc135349e62589a34e3045d99d6c20ac065e",
+      "size": 254420
+    },
+    {
+      "path": "public/images/catalog/g-hamburguergourmet-montagem-v2-thumb.webp",
+      "sha": "8323854e81279535e1a45cba2e0d6fcaea112f71",
+      "size": 31870
+    },
+    {
+      "path": "public/images/catalog/g-hamburguergourmet-montagem-v2.webp",
+      "sha": "ed9d4a5906c886ff3c9d005abde6816c99937478",
+      "size": 194150
+    },
+    {
+      "path": "public/images/catalog/g-hamburguergourmet-montagem-v3-thumb.webp",
+      "sha": "6fcba4704a980f5c6eef3abda91f2ff68cf363b5",
+      "size": 43996
+    },
+    {
+      "path": "public/images/catalog/g-hamburguergourmet-montagem-v3.webp",
+      "sha": "e5bbf6b28cd34d3547f9d4a155fbf5521406d812",
+      "size": 271702
+    },
+    {
+      "path": "public/images/catalog/g-xbaconegggourmet-montagem-v2-thumb.webp",
+      "sha": "e104cfcdad7073d35cbdca2fc2505b8af7ca918b",
+      "size": 32398
+    },
+    {
+      "path": "public/images/catalog/g-xbaconegggourmet-montagem-v2.webp",
+      "sha": "ab6fdfd873540ce4e6f62889ec27167b76772e4e",
+      "size": 182530
+    },
+    {
+      "path": "public/images/catalog/g-xbaconegggourmet-montagem-v3-thumb.webp",
+      "sha": "bc993fc962e0cb855a0dac7ab5e0a4be1a61965f",
+      "size": 41360
+    },
+    {
+      "path": "public/images/catalog/g-xbaconegggourmet-montagem-v3.webp",
+      "sha": "32bdcb2c650893f2d365f1bbe6e47da49205eb53",
+      "size": 258928
+    },
+    {
+      "path": "public/images/catalog/g-xbacongourmet-montagem-v2-thumb.webp",
+      "sha": "bb5ccb7186ea21c43f42a47b54c776f1982722ab",
+      "size": 32934
+    },
+    {
+      "path": "public/images/catalog/g-xbacongourmet-montagem-v2.webp",
+      "sha": "f4a64fcff5718cda9ba557f60a497201a53ded30",
+      "size": 188680
+    },
+    {
+      "path": "public/images/catalog/g-xbacongourmet-montagem-v3-thumb.webp",
+      "sha": "00f97dc6e7c4726a1a3ebd7c61f09fb948ae338a",
+      "size": 42350
+    },
+    {
+      "path": "public/images/catalog/g-xbacongourmet-montagem-v3.webp",
+      "sha": "d7ef95bea9aa951f7605301082da4a2f5d8b6527",
+      "size": 252960
+    },
+    {
+      "path": "public/images/catalog/g-xburguergourmet-montagem-v2-thumb.webp",
+      "sha": "45cdd3c9a8e11474a84e3e62fd8f932a1b90bf12",
+      "size": 30934
+    },
+    {
+      "path": "public/images/catalog/g-xburguergourmet-montagem-v2.webp",
+      "sha": "f9a20d0adaf2bfd78f983181ef7f42889a2bb293",
+      "size": 187358
+    },
+    {
+      "path": "public/images/catalog/g-xburguergourmet-montagem-v3-thumb.webp",
+      "sha": "0c593703424172e706a212f378aac01402b8b942",
+      "size": 39592
+    },
+    {
+      "path": "public/images/catalog/g-xburguergourmet-montagem-v3.webp",
+      "sha": "773c1a2088a89b1a9b341cc19f11d1f933483819",
+      "size": 253108
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresaegggourmet-montagem-v2-thumb.webp",
+      "sha": "c423bede3a6cb062a63cdb17b29d6afc8988b0c0",
+      "size": 32046
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresaegggourmet-montagem-v2.webp",
+      "sha": "daa73a43423e0751932c303a30d0c97514db8ddf",
+      "size": 186600
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresaegggourmet-montagem-v3-thumb.webp",
+      "sha": "19c2726fb3ebf086fa7057d58ab047b2e4cb0cbe",
+      "size": 44550
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresaegggourmet-montagem-v3.webp",
+      "sha": "76d5d68db0cc976bc87d8343d7269f530ada7a97",
+      "size": 269978
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresagourmet-montagem-v2-thumb.webp",
+      "sha": "698c831564576d92373d032db8848af06bfc9dd2",
+      "size": 32186
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresagourmet-montagem-v2.webp",
+      "sha": "2e5272b886ccd47eb7974839681df1e668a930dd",
+      "size": 183850
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresagourmet-montagem-v3-thumb.webp",
+      "sha": "f93392b90fe068c31abafa0f9a9ad6e67d8ccd6e",
+      "size": 42756
+    },
+    {
+      "path": "public/images/catalog/g-xcalabresagourmet-montagem-v3.webp",
+      "sha": "13e8d857456a8d6112b6ed25699d2b55d7fc0015",
+      "size": 263266
+    },
+    {
+      "path": "public/images/catalog/g-xegggourmet-montagem-v2-thumb.webp",
+      "sha": "7ff955424498b946048937247ae51da961e0bada",
+      "size": 31174
+    },
+    {
+      "path": "public/images/catalog/g-xegggourmet-montagem-v2.webp",
+      "sha": "1b370e273634d2e8705bd525c07d6b6bb4f0b508",
+      "size": 180238
+    },
+    {
+      "path": "public/images/catalog/g-xegggourmet-montagem-v3-thumb.webp",
+      "sha": "9ea7a5c471d42c05a9a8070c6c8b012e662a698b",
+      "size": 38562
+    },
+    {
+      "path": "public/images/catalog/g-xegggourmet-montagem-v3.webp",
+      "sha": "032a61b2b23cd31f426b14a525ac2f2c57033be7",
+      "size": 233844
+    },
+    {
+      "path": "public/images/catalog/g-xsaladagourmet-montagem-v2-thumb.webp",
+      "sha": "fb4286b148192d4f2661c64aa941089a56d4f7cf",
+      "size": 32670
+    },
+    {
+      "path": "public/images/catalog/g-xsaladagourmet-montagem-v2.webp",
+      "sha": "4139bb0bd3f0c822b399ce1d896ecfc4edbe52e3",
+      "size": 192476
+    },
+    {
+      "path": "public/images/catalog/g-xsaladagourmet-montagem-v3-thumb.webp",
+      "sha": "4a413bea59facb015a2fa165d49e298359fbd558",
+      "size": 43114
+    },
+    {
+      "path": "public/images/catalog/g-xsaladagourmet-montagem-v3.webp",
+      "sha": "db3ec021b39987685327801ef750e4d7d26fa6b1",
+      "size": 264438
+    },
+    {
+      "path": "public/images/catalog/g-xtudogourmet-montagem-v2-thumb.webp",
+      "sha": "5667d1aa0ebf9242501635436024a73e1bfe1f75",
+      "size": 33804
+    },
+    {
+      "path": "public/images/catalog/g-xtudogourmet-montagem-v2.webp",
+      "sha": "69a724188832fa072e9cac41cf6d049948af5f99",
+      "size": 197594
+    },
+    {
+      "path": "public/images/catalog/g-xtudogourmet-montagem-v3-thumb.webp",
+      "sha": "9d8e049e1dbe1d05aa396ebf3ddd53e481c9ca2f",
+      "size": 43296
+    },
+    {
+      "path": "public/images/catalog/g-xtudogourmet-montagem-v3.webp",
+      "sha": "ddcd8ea454a785becc68343d79b689eccbe4a250",
+      "size": 266478
+    },
+    {
+      "path": "public/images/catalog/h-hotdog-montagem-v2-thumb.webp",
+      "sha": "d47cab9b103fade73c711ff8e0553c9e9239253b",
+      "size": 31616
+    },
+    {
+      "path": "public/images/catalog/h-hotdog-montagem-v2.webp",
+      "sha": "0cf4c2951bbf098d3fadaed924246427052d6d17",
+      "size": 178910
+    },
+    {
+      "path": "public/images/catalog/h-hotdog-montagem-v3-thumb.webp",
+      "sha": "ba6b45030524eece95af7c187c6fe94f32632509",
+      "size": 43090
+    },
+    {
+      "path": "public/images/catalog/h-hotdog-montagem-v3.webp",
+      "sha": "f13a0fa4938d5457f90f02c11d444bc05296a223",
+      "size": 265626
+    },
+    {
+      "path": "public/images/catalog/h-paolinguica-montagem-v2-thumb.webp",
+      "sha": "27d7785dc5dd66af38dde5088c1423da78a4734c",
+      "size": 31732
+    },
+    {
+      "path": "public/images/catalog/h-paolinguica-montagem-v2.webp",
+      "sha": "0955be3470f4ee69239ed68656d9981cba075af1",
+      "size": 188002
+    },
+    {
+      "path": "public/images/catalog/h-paolinguica-montagem-v3-thumb.webp",
+      "sha": "8e4a3a63e9c87295d3787d0b83459b3b2215b640",
+      "size": 34854
+    },
+    {
+      "path": "public/images/catalog/h-paolinguica-montagem-v3.webp",
+      "sha": "01540eb3c14e7c6664a4b9e57b0686dec9c870fe",
+      "size": 199822
+    },
+    {
+      "path": "public/images/catalog/h-xhotdog-montagem-v2-thumb.webp",
+      "sha": "fb18fd8c80122c803f86ad23e72389ca38c636e9",
+      "size": 28486
+    },
+    {
+      "path": "public/images/catalog/h-xhotdog-montagem-v2.webp",
+      "sha": "15b5d445a53ebce49e3477d4245ebc6a095f593a",
+      "size": 173254
+    },
+    {
+      "path": "public/images/catalog/h-xhotdog-montagem-v3-thumb.webp",
+      "sha": "bfacd4e2e94ceedc99ba85e624d213286e7f09aa",
+      "size": 41062
+    },
+    {
+      "path": "public/images/catalog/h-xhotdog-montagem-v3.webp",
+      "sha": "0e2cf1c4dbf9666e947355b5419e711d1af80adc",
+      "size": 247584
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbacon-montagem-v2-thumb.webp",
+      "sha": "522b96b8ba021aff5cd912bde6e596a78a44e4a0",
+      "size": 30636
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbacon-montagem-v2.webp",
+      "sha": "28965d5e5d21b9b325adbb8691b5a6b7bb08cbf0",
+      "size": 171826
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbacon-montagem-v3-thumb.webp",
+      "sha": "1223b778d05f0d1b7a887e4f08f894c320e20b68",
+      "size": 41122
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbacon-montagem-v3.webp",
+      "sha": "bd6fc8332d6c2e168fc5b766766b5c19db98e227",
+      "size": 256440
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbaconegg-montagem-v2-thumb.webp",
+      "sha": "629c1bb09cc38e989da9cdd857a18a6185c34fa9",
+      "size": 31518
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbaconegg-montagem-v2.webp",
+      "sha": "e5217bccd0d39913457d9bda9e2afade361bf234",
+      "size": 170148
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbaconegg-montagem-v3-thumb.webp",
+      "sha": "52ddbe776d6bff096983ae29b542ad36d89a3ddb",
+      "size": 42444
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogbaconegg-montagem-v3.webp",
+      "sha": "fea7b2c689d7e5da9d9a933eb688e0c78328a5a1",
+      "size": 250360
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresa-montagem-v2-thumb.webp",
+      "sha": "8b0ab26b502337bcc5ada0a242cb8476b09b949b",
+      "size": 31902
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresa-montagem-v2.webp",
+      "sha": "34d8af278bee39e12309583540b9dad3f7a1b2f7",
+      "size": 179496
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresa-montagem-v3-thumb.webp",
+      "sha": "644fa0a614a612d007e34a3d6898380cac3b9f63",
+      "size": 36170
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresa-montagem-v3.webp",
+      "sha": "abc6c650f2490680d1d48a5a2e4e11ee1cf6020b",
+      "size": 203512
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresaegg-montagem-v2-thumb.webp",
+      "sha": "f60fa92fe94ae9e9b3d373c4074236f8e10426da",
+      "size": 32166
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresaegg-montagem-v2.webp",
+      "sha": "cc3cd3d9714762466563df5adcce0fec4f47e3d2",
+      "size": 183956
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresaegg-montagem-v3-thumb.webp",
+      "sha": "d0c07a4ef966a5d004ae90040a7db367a08a19fc",
+      "size": 42912
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogcalabresaegg-montagem-v3.webp",
+      "sha": "ed311e964c83aec5394bc97fa0398c184f84f35d",
+      "size": 255352
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogegg-montagem-v2-thumb.webp",
+      "sha": "f296ff56fccc76670a1624265254ac4de88ca9a8",
+      "size": 31954
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogegg-montagem-v2.webp",
+      "sha": "abf9225f9cd9e21570e9ee2d2aa5c50ee5578c48",
+      "size": 186514
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogegg-montagem-v3-thumb.webp",
+      "sha": "72fce40057d732ac03fb6400531043198333d215",
+      "size": 39554
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogegg-montagem-v3.webp",
+      "sha": "a431a8878e7f7bf9babaeb37dde5ffedc7ec805b",
+      "size": 238610
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogtudo-montagem-v2-thumb.webp",
+      "sha": "9b3a629f42d646142d288b2bcfdb5f9e7e7488d5",
+      "size": 30854
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogtudo-montagem-v2.webp",
+      "sha": "c0c7b5c128737b6f5d1530fa13ce5b3e19ad2a8c",
+      "size": 174310
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogtudo-montagem-v3-thumb.webp",
+      "sha": "04a66d75ef27bf0b36840aa8485f7d1db1f56d33",
+      "size": 43792
+    },
+    {
+      "path": "public/images/catalog/h-xhotdogtudo-montagem-v3.webp",
+      "sha": "9f8f254704ebcfc7bd90b272171839ea6df1cbff",
+      "size": 279052
+    },
+    {
+      "path": "public/images/catalog/layer-brocolis-montagem-v2-thumb.webp",
+      "sha": "45fb370a3659fa955a325974a71ca5880982e0d1",
+      "size": 18820
+    },
+    {
+      "path": "public/images/catalog/layer-brocolis-montagem-v2.webp",
+      "sha": "26b8aa79d8ad36990cfcc433fb7a4455a9a37eff",
+      "size": 99182
+    },
+    {
+      "path": "public/images/catalog/layer-frango-desfiado-montagem-v2-thumb.webp",
+      "sha": "0201c5a868e59b0bd25d88967877c851bd812eea",
+      "size": 17806
+    },
+    {
+      "path": "public/images/catalog/layer-frango-desfiado-montagem-v2.webp",
+      "sha": "8de0e46e9ae95a46a5a8457b1e2eca8efb12397a",
+      "size": 85538
+    },
+    {
+      "path": "public/images/catalog/layer-linguica-montagem-v2-thumb.webp",
+      "sha": "74b8d2ed2207f9b3b8d5adfe4193d4ae22ab7d2a",
+      "size": 15648
+    },
+    {
+      "path": "public/images/catalog/layer-linguica-montagem-v2.webp",
+      "sha": "e344fc810cc8a74c9429bd56ba47872c130b722e",
+      "size": 95050
+    },
+    {
+      "path": "public/images/catalog/layer-salsicha-montagem-v2-thumb.webp",
+      "sha": "e7a1f1bfbb5e6802002e6b0abc0c007f48beb3f2",
+      "size": 13248
+    },
+    {
+      "path": "public/images/catalog/layer-salsicha-montagem-v2.webp",
+      "sha": "8241638127394abff9b6d952d649ba059f351a5e",
+      "size": 80152
+    },
+    {
+      "path": "public/images/catalog/onion-white-diced-v3-thumb.webp",
+      "sha": "2c4bd839dfa2515619253a6f3040c9b7f857e7a2",
+      "size": 9006
+    },
+    {
+      "path": "public/images/catalog/onion-white-diced-v3.webp",
+      "sha": "5a2cfd3ebf0cc7bab3c545e1c6bc5718ff457abd",
+      "size": 38470
+    },
+    {
+      "path": "public/images/catalog/tomato-diced-v3-thumb.webp",
+      "sha": "e32b60b5dd7d146dd5138f6d9eb3d308901cffae",
+      "size": 11626
+    },
+    {
+      "path": "public/images/catalog/tomato-diced-v3.webp",
+      "sha": "5bd5b56d95a6402570424e11573e53011a38c583",
+      "size": 56298
+    },
+    {
+      "path": "public/images/catalog/x-bacon-montagem-v2-thumb.webp",
+      "sha": "bab4640066ef48087f51b9290477c90396514293",
+      "size": 26558
+    },
+    {
+      "path": "public/images/catalog/x-bacon-montagem-v2.webp",
+      "sha": "61834f3be4c13d87c801bb919a7d5a138bb8b45a",
+      "size": 170054
+    },
+    {
+      "path": "public/images/catalog/x-calabresa-montagem-v2-thumb.webp",
+      "sha": "a1570e773f211164fbbee2d18bde2c36238eac39",
+      "size": 30012
+    },
+    {
+      "path": "public/images/catalog/x-calabresa-montagem-v2.webp",
+      "sha": "6c88038421745a2586b03fb29951118824c7a92a",
+      "size": 195352
+    },
+    {
+      "path": "public/images/catalog/x-carne-montagem-v2-thumb.webp",
+      "sha": "a84dabc18bca36811c015ea84bee09871d259652",
+      "size": 30240
+    },
+    {
+      "path": "public/images/catalog/x-carne-montagem-v2.webp",
+      "sha": "c48ad834e601400dffac519b1bc6339766c0d24a",
+      "size": 198212
+    },
+    {
+      "path": "public/images/catalog/x-carnegourmet-montagem-v2-thumb.webp",
+      "sha": "53305c31352c0fef6c67f98513f68cc41f49338c",
+      "size": 29438
+    },
+    {
+      "path": "public/images/catalog/x-carnegourmet-montagem-v2.webp",
+      "sha": "0b51c3ee35cd05b7ce42551f5ef589be0a19e2dc",
+      "size": 184310
+    },
+    {
+      "path": "public/images/catalog/x-catupiry-montagem-v2-thumb.webp",
+      "sha": "7cab67ebc90da47ec0a102c89e2aa03e0008f6b5",
+      "size": 8886
+    },
+    {
+      "path": "public/images/catalog/x-catupiry-montagem-v2.webp",
+      "sha": "4514682fbefb6dd8892c2abae10fe8a38135d338",
+      "size": 35140
+    },
+    {
+      "path": "public/images/catalog/x-cheddar-montagem-v2-thumb.webp",
+      "sha": "e885a2776fbc6241c3b94a4c5203e8b7414b0a9e",
+      "size": 12656
+    },
+    {
+      "path": "public/images/catalog/x-cheddar-montagem-v2.webp",
+      "sha": "b457d2ef13264aeadc45e5e1aa6c04098d7a67bb",
+      "size": 54724
+    },
+    {
+      "path": "public/images/catalog/x-contrafile-montagem-v2-thumb.webp",
+      "sha": "eb059f511852ed0b2f84c3253e967939b23d9f0d",
+      "size": 28684
+    },
+    {
+      "path": "public/images/catalog/x-contrafile-montagem-v2.webp",
+      "sha": "811ae0830100b0af9c751d3038338efe7fac2408",
+      "size": 172952
+    },
+    {
+      "path": "public/images/catalog/x-filefrango-montagem-v2-thumb.webp",
+      "sha": "75c198cc1aba93b1419955787ecab69e3c47fd0b",
+      "size": 24096
+    },
+    {
+      "path": "public/images/catalog/x-filefrango-montagem-v2.webp",
+      "sha": "09cff8de5ad8973bc1c96fd96c4a33d46d4f3b3a",
+      "size": 155584
+    },
+    {
+      "path": "public/images/catalog/x-frangodesf-montagem-v2-thumb.webp",
+      "sha": "c720fbffe44b021cdab95866213e2263ac0aeba4",
+      "size": 24776
+    },
+    {
+      "path": "public/images/catalog/x-frangodesf-montagem-v2.webp",
+      "sha": "7f32f4c76bf61123fe9b08ca01e1ba51d0031524",
+      "size": 128468
+    },
+    {
+      "path": "public/images/catalog/x-ovo-montagem-v2-thumb.webp",
+      "sha": "88404729a578c7c832ce5e6383a966b8437298e0",
+      "size": 19118
+    },
+    {
+      "path": "public/images/catalog/x-ovo-montagem-v2.webp",
+      "sha": "d44b87c7628198dbcae5662220d66a3f4a522843",
+      "size": 102404
+    },
+    {
+      "path": "public/images/catalog/x-paofrances-montagem-v2-thumb.webp",
+      "sha": "8fff22d77ac9e98494f49b43c0a92ad6a06f2b07",
+      "size": 22286
+    },
+    {
+      "path": "public/images/catalog/x-paofrances-montagem-v2.webp",
+      "sha": "a99dcb15afd69a9ef9f1e2e74f86cce7752e092d",
+      "size": 149154
+    },
+    {
+      "path": "public/images/catalog/x-presunto-montagem-v2-thumb.webp",
+      "sha": "6b1e4ed292e6bbdc5643e83e657f8427888dc7c6",
+      "size": 14882
+    },
+    {
+      "path": "public/images/catalog/x-presunto-montagem-v2.webp",
+      "sha": "34cebdc5f7931e2f6838a9fa7b8f486eb6ab4c94",
+      "size": 82540
+    },
+    {
+      "path": "public/images/catalog/x-queijo-montagem-v2-thumb.webp",
+      "sha": "0183e088e6f43e3e4cd16251b94619999eddb21e",
+      "size": 10650
+    },
+    {
+      "path": "public/images/catalog/x-queijo-montagem-v2.webp",
+      "sha": "ed272031ab933d1ec4066650edaf839549afc18d",
+      "size": 56628
+    },
+    {
+      "path": "public/images/ingredients-atlas.webp",
+      "sha": "011948e0495f551796efaf17e395789f63625d03",
+      "size": 390032
+    },
+    {
+      "path": "public/images/ingredients-extra-atlas.webp",
+      "sha": "e96d0f4dcae786527f9974bbab881ce6ea3f2bf1",
+      "size": 364638
+    },
+    {
+      "path": "public/images/ordering/contra-file-tudo-2099.webp",
+      "sha": "7e12cad2e77a852a655548e6a814d363e19f85a2",
+      "size": 494906
+    },
+    {
+      "path": "public/images/ordering/ingredients-2099.webp",
+      "sha": "193dea577787f0e610637da191882b03f228ae3e",
+      "size": 515638
+    },
+    {
+      "path": "public/images/suco-tropical.jpg",
+      "sha": "4182d4b8407543488045d04b049abf83b9e23cc6",
+      "size": 63991
+    },
+    {
+      "path": "public/manifest-landing.webmanifest",
+      "sha": "944a0a1fbefc161bd68cd1a0808709a25f4d965a",
+      "size": 1281
+    },
+    {
+      "path": "public/manifest.webmanifest",
+      "sha": "52fa8d3bdde5ffe045254bed0e02b7953b87644f",
+      "size": 1502
+    },
+    {
+      "path": "public/og-image.png",
+      "sha": "741ef38abea0fa5f86a4728b80cd5850b74955bd",
+      "size": 163886
+    },
+    {
+      "path": "public/placeholder.svg",
+      "sha": "9b13eb69f97b905ae787cf4493758dd6e7bc2e72",
+      "size": 3254
+    },
+    {
+      "path": "public/pwa-icon-192.svg",
+      "sha": "03574e0d35a93dcddbadd9202f930e5c5718792c",
+      "size": 1518
+    },
+    {
+      "path": "public/pwa-icon-512.svg",
+      "sha": "ac11209dd5bc1aeaab5780a1952fe3fb68e77985",
+      "size": 1968
+    },
+    {
+      "path": "public/pwa-icon-maskable.svg",
+      "sha": "d3645c6b58294b3e0173d54e20659ede6cfffebc",
+      "size": 2017
+    },
+    {
+      "path": "public/pwa-icon.svg",
+      "sha": "090e0fc9ab9260a5e8fb4c91aa2e356861c64c27",
+      "size": 2414
+    },
+    {
+      "path": "public/pwa-landing-192.svg",
+      "sha": "b77071af2410b8237641486778c6b4c7193d7550",
+      "size": 1292
+    },
+    {
+      "path": "public/pwa-landing-512.svg",
+      "sha": "ee7f09b05cbab1afef3bb3dd226e05dad2f04c33",
+      "size": 1755
+    },
+    {
+      "path": "public/pwa-landing-icon.svg",
+      "sha": "ccd3e5015cb3e57791f4bf0aebfeb953ba750071",
+      "size": 2623
+    },
+    {
+      "path": "public/skip.png",
+      "sha": "9bfc78e25c3c83476a0bf36b4c5a6acc26a3ccc3",
+      "size": 954
+    },
+    {
+      "path": "public/sw.js",
+      "sha": "ce9af57ca445992b6a3ebbedb3d826f20e20da14",
+      "size": 5727
+    },
+    {
+      "path": "railway.toml",
+      "sha": "9d9dc6b408d45ae376b1e70b2bf463ce4c3110db",
+      "size": 295
+    },
+    {
+      "path": "scripts/encode-catalog-image.py",
+      "sha": "2ee0ac1bb0be7f6eaf53d59a1ff5bb2d393d99c7",
+      "size": 597
+    },
+    {
+      "path": "scripts/encode-catalog-v3.py",
+      "sha": "73bc2e0c9bef313a43c7def95ec615cf4b201aeb",
+      "size": 516
+    },
+    {
+      "path": "scripts/export-source.d.mts",
+      "sha": "37973df29898eb86a95e1eacc12c0b4300829f73",
+      "size": 175
+    },
+    {
+      "path": "scripts/export-source.mjs",
+      "sha": "af8223ebdddf3f29685cc9f0de45144d80e794b8",
+      "size": 3149
+    },
+    {
+      "path": "scripts/prepare-catalog-thumbnails.py",
+      "sha": "7842b661d9d3038ffce79d342fdbf7d139d425f9",
+      "size": 1719
+    },
+    {
+      "path": "scripts/seed-pinda-neighborhoods.py",
+      "sha": "e783c365d724b82781e3c47ca92d34b04180fd51",
+      "size": 3313
+    },
+    {
+      "path": "src/App.tsx",
+      "sha": "b44d4504be4cb411f7d109b9ff47864e01d16808",
+      "size": 1475
+    },
+    {
+      "path": "src/GestaoApp.tsx",
+      "sha": "8264924b5a7cc99bbda9380693c82867476323a4",
+      "size": 3369
+    },
+    {
+      "path": "src/assets/codigo-fonte-c649e.docx",
+      "sha": "22563e4fac11c9320a8f594c156f3175bb9e3b9c",
+      "size": 67479
+    },
+    {
+      "path": "src/assets/codigo-fonte-loyolas-lanches-1-4aa14.docx",
+      "sha": "4982c78ef3e28154ee1e5fdb2fddc63721dc388a",
+      "size": 314109
+    },
+    {
+      "path": "src/assets/codigo-fonte-loyolas-lanches-1ae06.docx",
+      "sha": "b1afb6448421069e68a6ff03b424f60c249a2b11",
+      "size": 52591
+    },
+    {
+      "path": "src/assets/image-1efc7.png",
+      "sha": "8a7ae7ad7f56fe949263af534d96f06d96f1ab4b",
+      "size": 32892
+    },
+    {
+      "path": "src/assets/image-45e7a.png",
+      "sha": "3e84aaa0a634347c2a6f8a5b7d95ee89a4154486",
+      "size": 35203
+    },
+    {
+      "path": "src/assets/image-67f2e.png",
+      "sha": "69233b083f9474e4d3aef2383b92f8759bf462b4",
+      "size": 7292
+    },
+    {
+      "path": "src/assets/image-68d22.png",
+      "sha": "338946cccafe5ffc0a89e638b9ab97397e98e1d9",
+      "size": 2897
+    },
+    {
+      "path": "src/assets/image-8bb4d.png",
+      "sha": "0d4cc9ff073888842fc318e9dbbe1f8301832bb7",
+      "size": 31664
+    },
+    {
+      "path": "src/assets/image-968c2.png",
+      "sha": "92938f4cbe95111252d4d4c47b48d942b138b649",
+      "size": 477796
+    },
+    {
+      "path": "src/assets/image-a0435.png",
+      "sha": "b7747990f29747907ad791aae5740b2362a89777",
+      "size": 1453
+    },
+    {
+      "path": "src/assets/image-a974a.png",
+      "sha": "e71aa5c93552e435fba04dbd54706edb3e757dde",
+      "size": 36902
+    },
+    {
+      "path": "src/assets/image-c197d.png",
+      "sha": "916d2c412d9432aa09acdfa94745140d5bbfd509",
+      "size": 18596
+    },
+    {
+      "path": "src/assets/image-fab23.png",
+      "sha": "d519d98a86f437f865b2152237b29b0173e484e7",
+      "size": 16837
+    },
+    {
+      "path": "src/components/AccountSecurity.tsx",
+      "sha": "31d75501239dd3a16ad6b9356f697b585945ca2c",
+      "size": 4321
+    },
+    {
+      "path": "src/components/AdmLandingPanel.tsx",
+      "sha": "6b67af724e6985125790aef5768646987732aa06",
+      "size": 894
+    },
+    {
+      "path": "src/components/AdobeColorPicker.tsx",
+      "sha": "467ce761d529c10822af5b5a79961074dcabf74a",
+      "size": 8951
+    },
+    {
+      "path": "src/components/AnalyticsSettings.tsx",
+      "sha": "1bfaa95722b66fc654285ceaf25b5f76c5a42819",
+      "size": 6103
+    },
+    {
+      "path": "src/components/AutoCarousel.tsx",
+      "sha": "c8821d459652a1384e4bdce380f71c538c4f4667",
+      "size": 2589
+    },
+    {
+      "path": "src/components/BackendStatusNotice.tsx",
+      "sha": "37e9d0ce43145f86dd60338f6b95a631d0ab4f14",
+      "size": 1163
+    },
+    {
+      "path": "src/components/CRMHub.tsx",
+      "sha": "8dcc2d3dd9474ead39b0998665d9a6bba5768b5a",
+      "size": 13128
+    },
+    {
+      "path": "src/components/CRMReportActions.tsx",
+      "sha": "4876309695b46ac722898078f5bac9601ffa4590",
+      "size": 3014
+    },
+    {
+      "path": "src/components/CampaignScheduleFields.tsx",
+      "sha": "e451294c638c33b33032f016a9e80fbcca6a39aa",
+      "size": 3099
+    },
+    {
+      "path": "src/components/CheckoutSteps.tsx",
+      "sha": "0102404a9d66ce2e344fa34a0a3c1123b610e36e",
+      "size": 1687
+    },
+    {
+      "path": "src/components/ClosureModal.tsx",
+      "sha": "b20341d87b9578e76b46ef409ddacf8d5082666e",
+      "size": 11521
+    },
+    {
+      "path": "src/components/ConnectionStatusBadge.tsx",
+      "sha": "265674d846e38fe36a1eb21125ce5cf3f978b5c5",
+      "size": 1705
+    },
+    {
+      "path": "src/components/ControlOverview.tsx",
+      "sha": "52525e34e44f893bf77c06d380f92d0701d0d947",
+      "size": 9726
+    },
+    {
+      "path": "src/components/ControlPricing.tsx",
+      "sha": "aff23602faf90f8325b3495e15dba28d16adf972",
+      "size": 11135
+    },
+    {
+      "path": "src/components/ControlSidebar.tsx",
+      "sha": "4fe7d110533988b60c6411c27868f94b6cd3b459",
+      "size": 3160
+    },
+    {
+      "path": "src/components/CounterCustomerLookup.tsx",
+      "sha": "364518d19aff46cf5e82748507bf016083d801f6",
+      "size": 3124
+    },
+    {
+      "path": "src/components/CounterDeliveryAddress.tsx",
+      "sha": "0e565407a2a16244a7abe730ec65c719ed08e4da",
+      "size": 5678
+    },
+    {
+      "path": "src/components/CustomerAuthDrawer.tsx",
+      "sha": "57c225ce903478763071fa7f435bd445a7fb6406",
+      "size": 10770
+    },
+    {
+      "path": "src/components/CustomerOrderTracker.tsx",
+      "sha": "6abd52360f539f10d99dc262a30befa93081c759",
+      "size": 2369
+    },
+    {
+      "path": "src/components/CustomizeModal.tsx",
+      "sha": "c4c1d4505cdcd263b741c741348d3775454c83d7",
+      "size": 28677
+    },
+    {
+      "path": "src/components/DailyShiftBudget.tsx",
+      "sha": "b8f66e09455930655c27f18fdae19774cb882e24",
+      "size": 6721
+    },
+    {
+      "path": "src/components/DailyShiftChart.tsx",
+      "sha": "fefd67c0df749ad0297274af88a0317e2ad44e2b",
+      "size": 8767
+    },
+    {
+      "path": "src/components/DeliveryAddressFields.tsx",
+      "sha": "0d8212f65215fef2981f82c272fc831b13342e47",
+      "size": 3928
+    },
+    {
+      "path": "src/components/DeliveryFeeZones.tsx",
+      "sha": "41fd927a1102eba32071f1de6f8bbe55de7a7159",
+      "size": 56139
+    },
+    {
+      "path": "src/components/DeliveryFilterMenu.tsx",
+      "sha": "98ba8c16b0b2cfb8528a6f578da6cb250dececa6",
+      "size": 1369
+    },
+    {
+      "path": "src/components/DeliveryLocationSearch.tsx",
+      "sha": "848852b4410ec321f88315b09d2477809914c4d8",
+      "size": 5256
+    },
+    {
+      "path": "src/components/DeliveryMapPicker.tsx",
+      "sha": "d9b05601079fd41e5e2986afab4934aa81d433d5",
+      "size": 5440
+    },
+    {
+      "path": "src/components/ExportSummaryModal.tsx",
+      "sha": "21ac0d8222af2c563276869fdab0b393c42e3aa7",
+      "size": 9679
+    },
+    {
+      "path": "src/components/FeaturedMenu.tsx",
+      "sha": "f0cae7cfd2ec482321e218cbb7e525f5fa6a0a44",
+      "size": 11821
+    },
+    {
+      "path": "src/components/FoodLayerImage.tsx",
+      "sha": "073222cbea628244275433e1a37605e28075e341",
+      "size": 1917
+    },
+    {
+      "path": "src/components/Footer.tsx",
+      "sha": "5eb3840bb2d2c70579be1159ed3ab08bd206e27b",
+      "size": 8463
+    },
+    {
+      "path": "src/components/Header.tsx",
+      "sha": "df70623ee58c38f85a967efaa40d47f35e1a8643",
+      "size": 9303
+    },
+    {
+      "path": "src/components/Hero.tsx",
+      "sha": "e1d9f68dff44b5e2b25078f79050cf1bcb293f68",
+      "size": 14564
+    },
+    {
+      "path": "src/components/ImageUploadField.tsx",
+      "sha": "70c7fa1667ac474bdf2c73d7af7e438bdd3d2273",
+      "size": 4153
+    },
+    {
+      "path": "src/components/IngredientImage.tsx",
+      "sha": "f982f90ee4add1326a753d4f261043b2d56ddc70",
+      "size": 2510
+    },
+    {
+      "path": "src/components/InstagramSection.tsx",
+      "sha": "8ff2545fb961d92a5b8a7be2ca4e07acc01c600b",
+      "size": 4758
+    },
+    {
+      "path": "src/components/LandingStories.tsx",
+      "sha": "bbacb7bfcbe770d818dcc8edc079ff12dfbb16db",
+      "size": 6782
+    },
+    {
+      "path": "src/components/LandingStoriesAdmin.tsx",
+      "sha": "0b1bb343177af2fb148a4b051c4adc20bbe7b3b7",
+      "size": 8497
+    },
+    {
+      "path": "src/components/Layout.tsx",
+      "sha": "152dcfd8e67c05c0cb7a874c6767df4f1d334953",
+      "size": 198
+    },
+    {
+      "path": "src/components/LocationHours.tsx",
+      "sha": "e3ffb729022b55681bb34f84ba3e06affbd7e321",
+      "size": 8202
+    },
+    {
+      "path": "src/components/ManagementTabs.tsx",
+      "sha": "ade38c7c21057ed74b8d9899852a7cb5fad93878",
+      "size": 1801
+    },
+    {
+      "path": "src/components/ManualBackup.tsx",
+      "sha": "229a73878e3dea39aaedced35cc6c2bd435db374",
+      "size": 4912
+    },
+    {
+      "path": "src/components/Marquee.tsx",
+      "sha": "f0fe56f51ac4841a8608734684d50fdb84b17b70",
+      "size": 1367
+    },
+    {
+      "path": "src/components/MarqueeEditor.tsx",
+      "sha": "4c3923919856e32d59d34d2bceadc2a4ec9e36c2",
+      "size": 7331
+    },
+    {
+      "path": "src/components/MenuSubcategoryTabs.tsx",
+      "sha": "a253ea31e11f77a91198e94a7b7b6a0d8c89e28b",
+      "size": 1142
+    },
+    {
+      "path": "src/components/MultiImageField.tsx",
+      "sha": "09c52cbfbb8e373107efdb80f5eaf73a37906cd1",
+      "size": 12769
+    },
+    {
+      "path": "src/components/OfflineQueueModal.tsx",
+      "sha": "2c439ce6c78b38ff104ddff10a153b0d22cc4c91",
+      "size": 10914
+    },
+    {
+      "path": "src/components/OperationHealth.tsx",
+      "sha": "0771dfd890cdf26d677048cfe40bafb66482e961",
+      "size": 5813
+    },
+    {
+      "path": "src/components/OrderCTA.tsx",
+      "sha": "a108660fa5d8c2ff9a16bcea8a759c61c2267fef",
+      "size": 3965
+    },
+    {
+      "path": "src/components/OrderLineSummary.tsx",
+      "sha": "2c78564cab134f5e4e4f36309b37dd405bf0913a",
+      "size": 998
+    },
+    {
+      "path": "src/components/OrderReceiptModal.tsx",
+      "sha": "5b65cf91fbef65d0b1bd71a1cd408c427d4c3d51",
+      "size": 9193
+    },
+    {
+      "path": "src/components/OrderSequence.tsx",
+      "sha": "bbfd96c09889871c6ff3864374384e1ad0a525be",
+      "size": 10596
+    },
+    {
+      "path": "src/components/OrderSheet.tsx",
+      "sha": "b1b2d54de5ee2a0e4c6d7d892d6d8875ea72bf58",
+      "size": 2313
+    },
+    {
+      "path": "src/components/OwnerPanelLifecycle.tsx",
+      "sha": "1318725831764198a7ac06f7668c568b42956e15",
+      "size": 624
+    },
+    {
+      "path": "src/components/OwnerPinGate.tsx",
+      "sha": "c8d7526d90a035d7bfd72e25ed3ec9d7b87e2507",
+      "size": 3949
+    },
+    {
+      "path": "src/components/OwnerPinRecovery.tsx",
+      "sha": "bbe873a62de658244af1e46832c7c43dba8d03d4",
+      "size": 1657
+    },
+    {
+      "path": "src/components/PWAInstallBanner.tsx",
+      "sha": "5cf3505dd4df6dd2c451c9b9c09c280c88042a6f",
+      "size": 12577
+    },
+    {
+      "path": "src/components/PasswordCodeRecovery.tsx",
+      "sha": "5d4ed0767f6e52213df20839f191128ecf19becc",
+      "size": 1915
+    },
+    {
+      "path": "src/components/PeriodChart.tsx",
+      "sha": "9d198b8061c12bd8346a65ec8e5ad1ec9f659296",
+      "size": 2301
+    },
+    {
+      "path": "src/components/PilotActivationCard.tsx",
+      "sha": "84f7c17007ef25a0b2f1c11563d86bdbc91f056e",
+      "size": 5530
+    },
+    {
+      "path": "src/components/ProductImage.tsx",
+      "sha": "983f2381453b4f8abf33cad5480d0b53379d81d0",
+      "size": 4498
+    },
+    {
+      "path": "src/components/ProductMediaEditor.tsx",
+      "sha": "57b1a64aa612d5eb850beb1414fc1a91ee6f0104",
+      "size": 4880
+    },
+    {
+      "path": "src/components/ProfitCalculator.tsx",
+      "sha": "e5db20a58ead90b45897f70101f5ee6ef47ec71a",
+      "size": 12366
+    },
+    {
+      "path": "src/components/ProtectedRoute.tsx",
+      "sha": "7e43899bd36130c990e01302686f7bfb80520091",
+      "size": 1089
+    },
+    {
+      "path": "src/components/PublicAggregateMetrics.tsx",
+      "sha": "83290efa3718579efb7cf6c9f0a56cd90ba19278",
+      "size": 1969
+    },
+    {
+      "path": "src/components/PublicMetricsReport.tsx",
+      "sha": "bd0c596aff951abce2ad06ba0a467057261afba9",
+      "size": 4808
+    },
+    {
+      "path": "src/components/ReceiptModal.tsx",
+      "sha": "631cba95912c2534c5dd0e8f1b75c8f4e6ac946d",
+      "size": 11639
+    },
+    {
+      "path": "src/components/Reviews.tsx",
+      "sha": "1ffe9ae97ea88f15f043a0e1d418b0ab44a647ec",
+      "size": 2098
+    },
+    {
+      "path": "src/components/SalesReports.tsx",
+      "sha": "b0e7b89dc4ba88bdb91aa61aeef28f3f8f8572cf",
+      "size": 9635
+    },
+    {
+      "path": "src/components/SandwichPreview.tsx",
+      "sha": "c43a2c8810ae9ece83306afb3970a317cf03ee98",
+      "size": 3550
+    },
+    {
+      "path": "src/components/SeasonalCampaignAdmin.tsx",
+      "sha": "8784e4b0919c38de02f78ae44c9473acc4248ca2",
+      "size": 34740
+    },
+    {
+      "path": "src/components/SeasonalCampaignOverlay.tsx",
+      "sha": "3179555abe947f84dc55e6dfbe86b3d4494f189b",
+      "size": 6189
+    },
+    {
+      "path": "src/components/SettingsNavigation.tsx",
+      "sha": "f920891256794d4412fe1538a0b3b3d8d205a844",
+      "size": 4142
+    },
+    {
+      "path": "src/components/ShiftChartPlot.tsx",
+      "sha": "40028148fe839405391f9748bc68ef1d22a8e3ee",
+      "size": 9007
+    },
+    {
+      "path": "src/components/ShiftPeriodEditor.tsx",
+      "sha": "ed55d02c415bd5447d75998a3161a95a5ca99c92",
+      "size": 3136
+    },
+    {
+      "path": "src/components/SourceCodeDownload.tsx",
+      "sha": "d8d320706e8183f7272b80ad4f6c110cec0dfaba",
+      "size": 1511
+    },
+    {
+      "path": "src/components/StockNotifications.tsx",
+      "sha": "3f297daad17cad26fac7a274aa1f210b6d1bcb0c",
+      "size": 1584
+    },
+    {
+      "path": "src/components/StoreCloseChoiceModal.tsx",
+      "sha": "74b9f689e635fee35304e4cac522a123e9707808",
+      "size": 4397
+    },
+    {
+      "path": "src/components/StorePromotionCarousel.tsx",
+      "sha": "ef75d7f434dddf7107ff913ee3ddc0cc292f5f94",
+      "size": 10682
+    },
+    {
+      "path": "src/components/Story.tsx",
+      "sha": "11c1321101ca8f502ccd7c21940dd5309f2c0f49",
+      "size": 5495
+    },
+    {
+      "path": "src/components/TabCaixa.tsx",
+      "sha": "cdd5dbf973dd0c6b7a73a357fff4e0fefcaf3faf",
+      "size": 21800
+    },
+    {
+      "path": "src/components/TabCardapio.tsx",
+      "sha": "ddb893403690797187ae568266643dc333d2cb7b",
+      "size": 28901
+    },
+    {
+      "path": "src/components/TabClientes.tsx",
+      "sha": "87d5b455ceb312e57dd839b4909a351247bfe5cf",
+      "size": 25786
+    },
+    {
+      "path": "src/components/TabEstoque.tsx",
+      "sha": "054c6906067c89f6a1b6cb299b8c734b83aed123",
+      "size": 9347
+    },
+    {
+      "path": "src/components/TabMotoboys.tsx",
+      "sha": "17d4d390c10f73fe0bded1640e4ca8d8374251a1",
+      "size": 31082
+    },
+    {
+      "path": "src/components/TabPedido.tsx",
+      "sha": "d3e8fe2faae8f4a775e1e54397140a1c642a4759",
+      "size": 23343
+    },
+    {
+      "path": "src/components/TabPedidosOnline.tsx",
+      "sha": "85294b3a290b80742f5d6d9cf10ae80aa2c80f93",
+      "size": 42259
+    },
+    {
+      "path": "src/components/TabTaxasEntrega.tsx",
+      "sha": "ee34cdcd90dc952c7794cde566fd6179fc164fa3",
+      "size": 201
+    },
+    {
+      "path": "src/components/ThemeAdobeMenu.tsx",
+      "sha": "ef173eb01f84684443735850b1f3b243136cebf8",
+      "size": 1536
+    },
+    {
+      "path": "src/components/ThemePresetCard.tsx",
+      "sha": "7615c377f52a003921a45088a8c8f9bbb6732c86",
+      "size": 3278
+    },
+    {
+      "path": "src/components/VoucherBatchForm.tsx",
+      "sha": "9328e4109b1d8bd52ba434d9f3b85c15dd57295c",
+      "size": 3288
+    },
+    {
+      "path": "src/components/WhatsAppOrderFollow.tsx",
+      "sha": "4405ebedbdd1ae552a689af1f423d71151865908",
+      "size": 3950
+    },
+    {
+      "path": "src/components/WhatsAppSettings.tsx",
+      "sha": "e723dc99bf7de7fa76cc584c83d308bfb80c3ca9",
+      "size": 5817
+    },
+    {
+      "path": "src/components/ui/accordion.tsx",
+      "sha": "77af3d7ee7019cedbafd87e4a724f52e3b45d646",
+      "size": 2149
+    },
+    {
+      "path": "src/components/ui/alert-dialog.tsx",
+      "sha": "1d1eef86d6249d8670a05118e04e812137921aeb",
+      "size": 4602
+    },
+    {
+      "path": "src/components/ui/alert.tsx",
+      "sha": "71b47e080dff1ea0454f06d6f9f284f276f8b30c",
+      "size": 1697
+    },
+    {
+      "path": "src/components/ui/aspect-ratio.tsx",
+      "sha": "f64c9fad39ac5bed614d5e2525bfd964209467a3",
+      "size": 252
+    },
+    {
+      "path": "src/components/ui/avatar.tsx",
+      "sha": "7be431362d9b27352053e32892ba1394a4c47a4a",
+      "size": 1523
+    },
+    {
+      "path": "src/components/ui/badge.tsx",
+      "sha": "4549b4c945e2d07cddacd7619510df6a1922102b",
+      "size": 1222
+    },
+    {
+      "path": "src/components/ui/breadcrumb.tsx",
+      "sha": "41e2acb5d7c0a981e0d80c4a734a2d91bf48bc98",
+      "size": 2948
+    },
+    {
+      "path": "src/components/ui/button.tsx",
+      "sha": "406ff61520dea04946fed55a4d6751db21a4ff20",
+      "size": 2006
+    },
+    {
+      "path": "src/components/ui/calendar.tsx",
+      "sha": "9badabca8682442773160fdb02819120d2054c6d",
+      "size": 7183
+    },
+    {
+      "path": "src/components/ui/card.tsx",
+      "sha": "73882b905551f0e3436ee30912a796e5220fbd52",
+      "size": 1978
+    },
+    {
+      "path": "src/components/ui/carousel.tsx",
+      "sha": "934cc14e814109c67490d12b3e6b5c29d7b73c3e",
+      "size": 6290
+    },
+    {
+      "path": "src/components/ui/chart.tsx",
+      "sha": "7d4d4a73a859307f0b6490c20bc780cb9ce2c2cd",
+      "size": 10644
+    },
+    {
+      "path": "src/components/ui/checkbox.tsx",
+      "sha": "8159c50c469434e22554c4b5ddfaebb6c95db23d",
+      "size": 1176
+    },
+    {
+      "path": "src/components/ui/collapsible.tsx",
+      "sha": "4a0efe0f096558be2a8dedd88815f65560b3223e",
+      "size": 524
+    },
+    {
+      "path": "src/components/ui/command.tsx",
+      "sha": "d21c99cffedac12dbb92cd0ad32ee247a66578e4",
+      "size": 5118
+    },
+    {
+      "path": "src/components/ui/context-menu.tsx",
+      "sha": "cf360adc59dda98ee86873a63c7fb2eff41f9096",
+      "size": 7846
+    },
+    {
+      "path": "src/components/ui/dialog.tsx",
+      "sha": "e463fd472402ca4bcdb3dc8d09357e4b79892500",
+      "size": 4081
+    },
+    {
+      "path": "src/components/ui/drawer.tsx",
+      "sha": "e02340e372500d06631225c6abb3c2bd07f6002f",
+      "size": 3230
+    },
+    {
+      "path": "src/components/ui/dropdown-menu.tsx",
+      "sha": "8f424ac1bd10a64de2a5d3109f4f586b6e8bf600",
+      "size": 8032
+    },
+    {
+      "path": "src/components/ui/form.tsx",
+      "sha": "53892cf59eb93ff014ef20fd0b121140a0f89019",
+      "size": 4251
+    },
+    {
+      "path": "src/components/ui/hover-card.tsx",
+      "sha": "8a01ff6c896e21716fa0d431ec18618bec4e1117",
+      "size": 1443
+    },
+    {
+      "path": "src/components/ui/input-otp.tsx",
+      "sha": "4cbdcf2ce660d7899b50330ed5194bbd384f8f82",
+      "size": 2318
+    },
+    {
+      "path": "src/components/ui/input.tsx",
+      "sha": "d2e197e8c0cb91f7d9a93283d5213652991b8c06",
+      "size": 885
+    },
+    {
+      "path": "src/components/ui/label.tsx",
+      "sha": "3896014510bf6b3730b376d6da5cacf5a19bf002",
+      "size": 784
+    },
+    {
+      "path": "src/components/ui/menubar.tsx",
+      "sha": "c8559953ec7d97bafe6ce5829d1a50450f52c804",
+      "size": 8896
+    },
+    {
+      "path": "src/components/ui/navigation-menu.tsx",
+      "sha": "235d27ec21f835ddb82733c3ccc55bd6366a8e94",
+      "size": 5429
+    },
+    {
+      "path": "src/components/ui/pagination.tsx",
+      "sha": "0a0a49ff46b0916df967423c20ed0001b85419c6",
+      "size": 2942
+    },
+    {
+      "path": "src/components/ui/popover.tsx",
+      "sha": "ff6c2d3898a5ecd724a159d5f7bf144e0c2e68ce",
+      "size": 1477
+    },
+    {
+      "path": "src/components/ui/progress.tsx",
+      "sha": "b1b547c841611d6b4d5786ffa39b62c2045b91c5",
+      "size": 863
+    },
+    {
+      "path": "src/components/ui/radio-group.tsx",
+      "sha": "feba8a157507d79b88bd76c59ad8e62fee35c308",
+      "size": 1571
+    },
+    {
+      "path": "src/components/ui/resizable.tsx",
+      "sha": "2cc89abd3227b07c5d988b574cae63fb5b582ee2",
+      "size": 1855
+    },
+    {
+      "path": "src/components/ui/scroll-area.tsx",
+      "sha": "8d7db4c205f1dd843c598506894fb05e58643031",
+      "size": 1757
+    },
+    {
+      "path": "src/components/ui/select.tsx",
+      "sha": "3e16e1b5364269489ccc09bd4147940642f447c6",
+      "size": 5943
+    },
+    {
+      "path": "src/components/ui/separator.tsx",
+      "sha": "d071c69bb7b4b0b2784c001c27d1245e1e68cb47",
+      "size": 820
+    },
+    {
+      "path": "src/components/ui/sheet.tsx",
+      "sha": "83e984875178ae186aa1c44d09cdf4654edeacf9",
+      "size": 4433
+    },
+    {
+      "path": "src/components/ui/sidebar.tsx",
+      "sha": "ed7f6d5981c8be088edd88d1855b8ee91a8da27b",
+      "size": 24187
+    },
+    {
+      "path": "src/components/ui/skeleton.tsx",
+      "sha": "8612e6a1ec35d52c9f141310caa5c19a405d6e8d",
+      "size": 375
+    },
+    {
+      "path": "src/components/ui/slider.tsx",
+      "sha": "831e9305e0acad91580ff74df7d0c61aae9aaa25",
+      "size": 1199
+    },
+    {
+      "path": "src/components/ui/sonner.css",
+      "sha": "bd18f9733f0f6fe363af276d2affc9605a49626d",
+      "size": 90
+    },
+    {
+      "path": "src/components/ui/sonner.tsx",
+      "sha": "340b57454e155dcc9906815e53e40c849d5e7556",
+      "size": 1011
+    },
+    {
+      "path": "src/components/ui/switch.tsx",
+      "sha": "d26f16ca18cfd7976cf6d072e57fd027f7908701",
+      "size": 1283
+    },
+    {
+      "path": "src/components/ui/table.tsx",
+      "sha": "3048d1bcd03b071a3702b6c2b79c7fcfc6005599",
+      "size": 2891
+    },
+    {
+      "path": "src/components/ui/tabs.tsx",
+      "sha": "0337800c96c55c61ba3a695c20ffe74e815742da",
+      "size": 2075
+    },
+    {
+      "path": "src/components/ui/textarea.tsx",
+      "sha": "a28c8af583617ec07b0c8c1f95085acd6a856739",
+      "size": 811
+    },
+    {
+      "path": "src/components/ui/toast.tsx",
+      "sha": "27c30c7fa6f0129a2601f8c624f3bf5fb14dc4d2",
+      "size": 5061
+    },
+    {
+      "path": "src/components/ui/toaster.tsx",
+      "sha": "70a0fe4d91985c59c86566920a31f549fddd9beb",
+      "size": 871
+    },
+    {
+      "path": "src/components/ui/toggle-group.tsx",
+      "sha": "9d25fb76c8c7a139fe19d3a4e6a16da4353b90e6",
+      "size": 1918
+    },
+    {
+      "path": "src/components/ui/toggle.tsx",
+      "sha": "3325453720e4e541a01662a9e789a484a0dd1077",
+      "size": 1672
+    },
+    {
+      "path": "src/components/ui/tooltip.tsx",
+      "sha": "aaa0d0a304b1954c6b53390165a1315daf141581",
+      "size": 1391
+    },
+    {
+      "path": "src/components/ui/use-toast.ts",
+      "sha": "376ee62e3d2822e0007ec7f36d4b3e97309cd89e",
+      "size": 228
+    },
+    {
+      "path": "src/context/AuthContext.tsx",
+      "sha": "1f6938f8d010f107c966496ca7d9dfd1c0fccfdc",
+      "size": 4177
+    },
+    {
+      "path": "src/context/BusinessProfileContext.tsx",
+      "sha": "1d32e4059f0b3593101102fce207d465d9538915",
+      "size": 2372
+    },
+    {
+      "path": "src/context/CartContext.tsx",
+      "sha": "5f7b65753feac91aed15146d6db48d8ee6642584",
+      "size": 3322
+    },
+    {
+      "path": "src/context/LandingContentContext.tsx",
+      "sha": "4a613bcab8642a69ef48a8f317c320cce19d54bd",
+      "size": 23178
+    },
+    {
+      "path": "src/context/PilotRuntimeContext.tsx",
+      "sha": "6dbd9f78db8713dbd7b5342094bfa047c834a55c",
+      "size": 4120
+    },
+    {
+      "path": "src/context/ThemeContext.tsx",
+      "sha": "1dfc30b1b6ed14eeeb69c80e605dbd08fb367bc6",
+      "size": 2596
+    },
+    {
+      "path": "src/data/loyolasData.ts",
+      "sha": "f7c453e7e7f30221efa70b7228073ca6382481fe",
+      "size": 4981
+    },
+    {
+      "path": "src/data/pinda-neighborhoods.json",
+      "sha": "235296d17989d142ea0ce39b7e3c8c9493191d56",
+      "size": 38292
+    },
+    {
+      "path": "src/hooks/use-mobile.tsx",
+      "sha": "3b11e40849bd03a0be2fd7c146dc70d312acb3bd",
+      "size": 671
+    },
+    {
+      "path": "src/hooks/use-realtime.ts",
+      "sha": "95910b81f730af9073f125a203a77b0de1bf31c4",
+      "size": 1464
+    },
+    {
+      "path": "src/hooks/use-toast.ts",
+      "sha": "c70d0be33fc7d60ffe6b0ae8c8d2d44fdbc106b1",
+      "size": 4008
+    },
+    {
+      "path": "src/hooks/useAutomaticDeliveryQuote.ts",
+      "sha": "d809c4ab0ef9aa42da23fac2efe13f0222cc3e91",
+      "size": 4253
+    },
+    {
+      "path": "src/hooks/useControlData.ts",
+      "sha": "865d871fddd81ac983044b7d86a179a3b09ac0ea",
+      "size": 4262
+    },
+    {
+      "path": "src/hooks/useOnlineStatus.ts",
+      "sha": "dc9b6b74a5f1f5ed333a774d3043ea30433c083b",
+      "size": 710
+    },
+    {
+      "path": "src/hooks/usePWAInstall.ts",
+      "sha": "780c40045f027ab28346d6539112297d75736c25",
+      "size": 2562
+    },
+    {
+      "path": "src/hooks/useShiftBudget.ts",
+      "sha": "0abc945e46860b0f0efaa1143fa9db776e493b1d",
+      "size": 2444
+    },
+    {
+      "path": "src/hooks/useShiftSchedule.ts",
+      "sha": "e9b799ffc6e36c07f139fbbc2f7c1f85869d54fc",
+      "size": 2467
+    },
+    {
+      "path": "src/lib/approvedLandingImages.ts",
+      "sha": "ed8fbb528e2d82e08583216bfe7e1f3a9db996ed",
+      "size": 1958
+    },
+    {
+      "path": "src/lib/approvedThemePalettes.ts",
+      "sha": "d980eb7314a174064e63b56f1ba3370235cea05d",
+      "size": 4117
+    },
+    {
+      "path": "src/lib/beverages.ts",
+      "sha": "2b00d0c702559dce9f793b9ca9d0b8c2c096d6f7",
+      "size": 1744
+    },
+    {
+      "path": "src/lib/campaignDisplay.ts",
+      "sha": "2032c150d4d0a961711401ee1582ed81ab22558b",
+      "size": 4395
+    },
+    {
+      "path": "src/lib/campaignOffer.ts",
+      "sha": "e2acb9be10d3f8836f6e5eff2e0741b7142ac583",
+      "size": 1231
+    },
+    {
+      "path": "src/lib/catalogAssembly.ts",
+      "sha": "a4f916c5ad734b9db4f3a07698772d682620a324",
+      "size": 269
+    },
+    {
+      "path": "src/lib/channelDistribution.ts",
+      "sha": "f79006171797eb95fd91bcc9ebbf7850655a12c0",
+      "size": 461
+    },
+    {
+      "path": "src/lib/commercePresentation.ts",
+      "sha": "a688ece2fc17ffe707bf44b0d92ccb86ab86a303",
+      "size": 1748
+    },
+    {
+      "path": "src/lib/controlApi.ts",
+      "sha": "014380a92e70b63e762d6123818eb1f151c7ebae",
+      "size": 2284
+    },
+    {
+      "path": "src/lib/controlOverview.ts",
+      "sha": "1baa0bd9cf64fc6601d13a34a3f34495f060b170",
+      "size": 3089
+    },
+    {
+      "path": "src/lib/controlPanel.ts",
+      "sha": "faf7cab5c860dbfb79773b1af16651412a2cf258",
+      "size": 3627
+    },
+    {
+      "path": "src/lib/controlPricing.ts",
+      "sha": "9a019513baa1d73c2eea135c54db73577228fd2c",
+      "size": 5904
+    },
+    {
+      "path": "src/lib/controlSync.ts",
+      "sha": "fc0b2f9150d6504307ec4ccb00fbdeeefdbc52e3",
+      "size": 581
+    },
+    {
+      "path": "src/lib/counterCustomer.ts",
+      "sha": "c82a9ca38e0d83961fe027710c3306ee53b3726a",
+      "size": 1469
+    },
+    {
+      "path": "src/lib/courierSharing.ts",
+      "sha": "20abf0c90c57638352b49884e0b96f6475fb5287",
+      "size": 3687
+    },
+    {
+      "path": "src/lib/crmMetrics.ts",
+      "sha": "53dc077b7a17f17dc08db52022aadd04ef711ef5",
+      "size": 1002
+    },
+    {
+      "path": "src/lib/customerPortal.ts",
+      "sha": "d3537032213df3604fce1fbd2695a77191c56bc5",
+      "size": 1511
+    },
+    {
+      "path": "src/lib/deliveryAddressLookup.ts",
+      "sha": "c440b112946001e6fe6b0bbe1d8b06e8ed21d315",
+      "size": 5283
+    },
+    {
+      "path": "src/lib/deliveryAreas.ts",
+      "sha": "e56e881bdc0760415ea91cf982423e4b34b1a2e8",
+      "size": 3755
+    },
+    {
+      "path": "src/lib/deliveryBoundaryEditor.ts",
+      "sha": "040a70c250762345d4cb32aa00cca75ad2d716a0",
+      "size": 5399
+    },
+    {
+      "path": "src/lib/deliveryCatalog.ts",
+      "sha": "a0afcc891b60455b69c1374c602910c21c656a2e",
+      "size": 2896
+    },
+    {
+      "path": "src/lib/deliveryLocationSearch.ts",
+      "sha": "a8a3d0123d3e62f779e315e20d815a557d26634c",
+      "size": 5265
+    },
+    {
+      "path": "src/lib/deliveryMapFilters.ts",
+      "sha": "b2d6398f8ec5d5524c465b96f0118e0cb174f469",
+      "size": 644
+    },
+    {
+      "path": "src/lib/deliveryRouting.ts",
+      "sha": "e8c33a65393466b91300f350bdc7b8e9309ea5b2",
+      "size": 1048
+    },
+    {
+      "path": "src/lib/generatedCatalogImages.ts",
+      "sha": "30995c411df7abfd60e4fda2415612938145b52b",
+      "size": 21842
+    },
+    {
+      "path": "src/lib/geoDistance.ts",
+      "sha": "08cc1e9b48b34031cf369bee69c95bb548e4c312",
+      "size": 3256
+    },
+    {
+      "path": "src/lib/landingCommunications.ts",
+      "sha": "dd913a84c0199a8b35af5b65c24766a3f146de6a",
+      "size": 1713
+    },
+    {
+      "path": "src/lib/manualBackup.ts",
+      "sha": "81b984abc3631ca3b6d1596ca433108bbcbc8608",
+      "size": 1992
+    },
+    {
+      "path": "src/lib/menuSubcategories.ts",
+      "sha": "e3465386839d6c0fbda8486b55c62df5801a7845",
+      "size": 1461
+    },
+    {
+      "path": "src/lib/monitoring.ts",
+      "sha": "c36a54842db5c3389820096d771b4d0e21879b12",
+      "size": 988
+    },
+    {
+      "path": "src/lib/motoboyHistory.ts",
+      "sha": "c11c3e8e058c1c5fde9f15f46506cd5762c7c730",
+      "size": 4261
+    },
+    {
+      "path": "src/lib/occasionPalettes.ts",
+      "sha": "23c2dfe969f9cc2405564110ca2bb08747e40147",
+      "size": 3738
+    },
+    {
+      "path": "src/lib/offlineCache.ts",
+      "sha": "d68f892c4199fc7f232ab49ab2f12bd50b670dfd",
+      "size": 2703
+    },
+    {
+      "path": "src/lib/offlineQueue.ts",
+      "sha": "2c6de3b9e0f2f017ef896a51bb1b8e694a003196",
+      "size": 2956
+    },
+    {
+      "path": "src/lib/offlineSync.ts",
+      "sha": "6c46a5350a6b7eff489c536d9481cfbfd43fd38f",
+      "size": 4315
+    },
+    {
+      "path": "src/lib/operatingShift.ts",
+      "sha": "a8cb9e9c3abaa7e88ec808cddc21270038c886c9",
+      "size": 4169
+    },
+    {
+      "path": "src/lib/operationMetric.ts",
+      "sha": "ac5a77252ded33429016529314c1f65d29249aa8",
+      "size": 461
+    },
+    {
+      "path": "src/lib/orderCustomization.ts",
+      "sha": "b5ed1fe794c2f39bb9768537edf571cc28fab86f",
+      "size": 6262
+    },
+    {
+      "path": "src/lib/orderFacts.ts",
+      "sha": "a8e71c16ce9816d639942de14e96506cbb956e1b",
+      "size": 1581
+    },
+    {
+      "path": "src/lib/orderHistory.ts",
+      "sha": "0a2b362dd987d5eece1776e713724fb643daca08",
+      "size": 2429
+    },
+    {
+      "path": "src/lib/ownerInsights.ts",
+      "sha": "299023225c94eb6f5e709d4bd2c26236b97d1758",
+      "size": 4599
+    },
+    {
+      "path": "src/lib/ownerPin.ts",
+      "sha": "4c7d7effccb0ab0f401ea0af82b47cc07bc1377e",
+      "size": 1421
+    },
+    {
+      "path": "src/lib/persistence.ts",
+      "sha": "db000b62362137063b35df4e63250a76afda44e5",
+      "size": 710
+    },
+    {
+      "path": "src/lib/pilotRuntime.ts",
+      "sha": "c31c9ee53e793e3ed12bb5443b9544c7fce2fce4",
+      "size": 536
+    },
+    {
+      "path": "src/lib/pix.ts",
+      "sha": "97736132aed81380c303188e2b282830177ef997",
+      "size": 2552
+    },
+    {
+      "path": "src/lib/pocketbase/client.ts",
+      "sha": "19ba298aec5f72eebd5c6be74483e081ab90292d",
+      "size": 304
+    },
+    {
+      "path": "src/lib/pocketbase/errors.ts",
+      "sha": "2e9f24ff593493e085173856c2daa1c5ff645155",
+      "size": 1001
+    },
+    {
+      "path": "src/lib/pocketbase/schema.json",
+      "sha": "5b1ecab8c8f84afebeb2f3cb3e559d284d227865",
+      "size": 22627
+    },
+    {
+      "path": "src/lib/primaryCampaign.ts",
+      "sha": "e2d7dd9a81d9290529be9a81da94aaa94f3ae2ad",
+      "size": 1058
+    },
+    {
+      "path": "src/lib/productPresentation.ts",
+      "sha": "2632beff37352883da0b057c3a9bae4796ccb29a",
+      "size": 3213
+    },
+    {
+      "path": "src/lib/productSearch.ts",
+      "sha": "f688ed435902c2bf51ce60d0ac738d26f42d87ac",
+      "size": 3696
+    },
+    {
+      "path": "src/lib/profitCalculator.ts",
+      "sha": "abdcb65a299ccefb4202e9c5b855be50a36c838b",
+      "size": 6052
+    },
+    {
+      "path": "src/lib/promotionPaletteStore.ts",
+      "sha": "61a57e48f1eee512ce18688f2e2f7e881ef1ee1d",
+      "size": 2335
+    },
+    {
+      "path": "src/lib/publicLanding.ts",
+      "sha": "b5810b9d417dddd13f1e3fd1a05401cf82219f61",
+      "size": 226
+    },
+    {
+      "path": "src/lib/publicMetricPolicy.ts",
+      "sha": "a41440c35d56de643269f27a39ce93e093554f7e",
+      "size": 704
+    },
+    {
+      "path": "src/lib/publicMetricReport.ts",
+      "sha": "356e5eb9ec491f142011b1f9695e75369044a8dc",
+      "size": 790
+    },
+    {
+      "path": "src/lib/publicMetrics.ts",
+      "sha": "59fb360e313f63a6684dcd557b6de5d8b6763988",
+      "size": 1641
+    },
+    {
+      "path": "src/lib/pwa/registerServiceWorker.ts",
+      "sha": "cc013014bd153869f843882ca39b7392336f73e9",
+      "size": 2266
+    },
+    {
+      "path": "src/lib/salesReports.ts",
+      "sha": "0aaec4647cfaf9724f6a34f349a7086dfb448a15",
+      "size": 18114
+    },
+    {
+      "path": "src/lib/sandwichPreview.ts",
+      "sha": "fa582c6b2c0a97dca734cd389bd7fa354e82ce7d",
+      "size": 2388
+    },
+    {
+      "path": "src/lib/seeds.ts",
+      "sha": "000e7da0b9bf56e32709c84c46cf2d72a244237d",
+      "size": 24228
+    },
+    {
+      "path": "src/lib/settingsNavigation.ts",
+      "sha": "cfb74d405122bcb0b8841759e293a9fe541091b3",
+      "size": 287
+    },
+    {
+      "path": "src/lib/shiftBudget.ts",
+      "sha": "db0672159c8c142a4c3dc536ea3b7611b5b61a80",
+      "size": 2355
+    },
+    {
+      "path": "src/lib/shiftPeriod.ts",
+      "sha": "95f77555abc80bee73325d037a11c208ddbfcdc0",
+      "size": 1161
+    },
+    {
+      "path": "src/lib/stockAlerts.ts",
+      "sha": "309acd2669564682a7add2aef437539dbd0da329",
+      "size": 1812
+    },
+    {
+      "path": "src/lib/supabase/compat.ts",
+      "sha": "305593ca8ddef359bf3c98b275a01e7a07b13b5c",
+      "size": 32991
+    },
+    {
+      "path": "src/lib/themePaletteCatalog.ts",
+      "sha": "d1cab2141daf1394990c2c6f2e1ebb1a54a9f381",
+      "size": 2822
+    },
+    {
+      "path": "src/lib/utils.ts",
+      "sha": "570d38563e07502d0d5922396aa58036d45bd3d0",
+      "size": 383
+    },
+    {
+      "path": "src/lib/voucherPricing.ts",
+      "sha": "bfa7ac0730d2aba01ebb8b627e2517a01b801669",
+      "size": 910
+    },
+    {
+      "path": "src/main-gestao.tsx",
+      "sha": "a6b3da3c0cd017ee7a57621d4d961c703b5bb720",
+      "size": 419
+    },
+    {
+      "path": "src/main.css",
+      "sha": "8d54643888b169f12263abc57dde78eb03e0f9af",
+      "size": 53473
+    },
+    {
+      "path": "src/main.tsx",
+      "sha": "38c08e9d289c4930a2348a89018329326e21e239",
+      "size": 539
+    },
+    {
+      "path": "src/pages/ActivatePilot.tsx",
+      "sha": "7ca204f88df9036605e70e3007b33887146e057c",
+      "size": 365
+    },
+    {
+      "path": "src/pages/AdmLanding.tsx",
+      "sha": "659a2fd39a8fceff1c271ab357bb38233362ca32",
+      "size": 65467
+    },
+    {
+      "path": "src/pages/AdmLandingPreview.tsx",
+      "sha": "df48e996e13dea70e714559bced1f6288316bf1b",
+      "size": 3077
+    },
+    {
+      "path": "src/pages/Config.tsx",
+      "sha": "2a23ce03ae5a0db44a60f591b0dbb9ec1fb3254c",
+      "size": 31072
+    },
+    {
+      "path": "src/pages/ConfirmEmailChange.tsx",
+      "sha": "edb9d92b5191d5806dc8e7c066d505265a205130",
+      "size": 2643
+    },
+    {
+      "path": "src/pages/ControlPanel.tsx",
+      "sha": "4f7158f470093c710b98807e9591f1d56f4ddcff",
+      "size": 32334
+    },
+    {
+      "path": "src/pages/DailyShiftPreview.tsx",
+      "sha": "a399ccd726ac1de1839a8dd03375450013def93e",
+      "size": 3862
+    },
+    {
+      "path": "src/pages/ForgotPassword.tsx",
+      "sha": "c55b5b385c752c74da51eb175560154f84802118",
+      "size": 3885
+    },
+    {
+      "path": "src/pages/Gestao.tsx",
+      "sha": "d11a52e0b2fe66290f65cc575284aa6de6c45cb4",
+      "size": 58291
+    },
+    {
+      "path": "src/pages/Index.tsx",
+      "sha": "e09776b1cf2107349f208ac24fe0934552e303cf",
+      "size": 3162
+    },
+    {
+      "path": "src/pages/Login.tsx",
+      "sha": "b171cee8a9a80b16b486a2fea14628fdccbd792d",
+      "size": 5150
+    },
+    {
+      "path": "src/pages/LojaPublica.tsx",
+      "sha": "b4d8a929e0422a91b53019a6f2024df2c7a66aba",
+      "size": 81854
+    },
+    {
+      "path": "src/pages/NotFound.tsx",
+      "sha": "6abde9ead7225d10151c6d06435b228988618cb6",
+      "size": 1730
+    },
+    {
+      "path": "src/pages/ResetPassword.tsx",
+      "sha": "f8620f57053ebc6a9a1c25dacf138d2ed60521f3",
+      "size": 4752
+    },
+    {
+      "path": "src/pages/VerifyEmail.tsx",
+      "sha": "5674391be8f9b80fa6671a4677ea36696bed1816",
+      "size": 2693
+    },
+    {
+      "path": "src/styles/adm-landing-workspace.css",
+      "sha": "766fbcac92a5feeea0cfac8284e2ea8f7e1ceb98",
+      "size": 1846
+    },
+    {
+      "path": "src/styles/control-panel.css",
+      "sha": "1bb57213392b7e3e472512debe71fcae1fdd0264",
+      "size": 25821
+    },
+    {
+      "path": "src/styles/daily-shift.css",
+      "sha": "8b30d1fb9d9970ba52bbf5f1b5842174b0c2eedf",
+      "size": 10087
+    },
+    {
+      "path": "src/styles/profit-calculator.css",
+      "sha": "6098e26740cc83489151f3c9919afd318238c47f",
+      "size": 6051
+    },
+    {
+      "path": "src/types/loyolas.ts",
+      "sha": "295758eefecf0f2deb595fd76d6ec19b450624fb",
+      "size": 3008
+    },
+    {
+      "path": "src/types/offline.ts",
+      "sha": "93eb92024ce451f1dc569be93ee8d0d5a6fa7afa",
+      "size": 865
+    },
+    {
+      "path": "src/vite-env.d.ts",
+      "sha": "11f02fe2a0061d6e6e1f271b21da95423b448b32",
+      "size": 38
+    },
+    {
+      "path": "supabase/data/loyolas_approved_thirty_themes.sql",
+      "sha": "cfb638a041508b74d8ab747392c27f634c25dba0",
+      "size": 8884
+    },
+    {
+      "path": "supabase/data/loyolas_bacon_calabresa_addons.sql",
+      "sha": "d130cd3a98923d6dfd433c087f4812f4756ca6c7",
+      "size": 810
+    },
+    {
+      "path": "supabase/functions/_shared/deliveryQuote.ts",
+      "sha": "3316afd4901d953753c20a440e14ab07c591f5e4",
+      "size": 2041
+    },
+    {
+      "path": "supabase/functions/_shared/googleBusinessProfile.ts",
+      "sha": "ae6270a01d5014d53efc016585d99f344a92e22a",
+      "size": 4701
+    },
+    {
+      "path": "supabase/functions/_shared/roadRouting.ts",
+      "sha": "c18d0f3a60487d57cdf7403f01234e9f74dad0ca",
+      "size": 6013
+    },
+    {
+      "path": "supabase/functions/analytics-connector/automatic.mjs",
+      "sha": "ae78034e81deecb15bdfdc3aeec6ba3ed24cadb2",
+      "size": 6006
+    },
+    {
+      "path": "supabase/functions/analytics-connector/connector.mjs",
+      "sha": "5348e43e9274fe9e3e88b89ffbff9c4a1e85e7c3",
+      "size": 7304
+    },
+    {
+      "path": "supabase/functions/analytics-connector/deno.json",
+      "sha": "22d9460a9853130948b1f3c811dd8238528fdf1e",
+      "size": 37
+    },
+    {
+      "path": "supabase/functions/analytics-connector/handler.mjs",
+      "sha": "9a7cc93d328da5bb808c98514c2c0b4b1e33bcc6",
+      "size": 3758
+    },
+    {
+      "path": "supabase/functions/analytics-connector/index.ts",
+      "sha": "cc8bc40321c695eabcd4739f67219a8ef71e099a",
+      "size": 3763
+    },
+    {
+      "path": "supabase/functions/customer-whatsapp/deno.json",
+      "sha": "b3d2705b39e65e06a0212117a9709c769e621788",
+      "size": 74
+    },
+    {
+      "path": "supabase/functions/customer-whatsapp/index.ts",
+      "sha": "300b79d4843aab7147549cbdaac5fdf46781ea15",
+      "size": 9101
+    },
+    {
+      "path": "supabase/functions/customer-whatsapp/messages.ts",
+      "sha": "1e7ed5d8a798a022b35c79665bda84c3ef15efa5",
+      "size": 2470
+    },
+    {
+      "path": "supabase/functions/delivery-routing/deno.json",
+      "sha": "e521ba5bf288b0ead49987f042ca98051aeb355a",
+      "size": 14
+    },
+    {
+      "path": "supabase/functions/delivery-routing/index.ts",
+      "sha": "0b7899ddd4ea0ad99ce05c5543a31ae735a9108f",
+      "size": 5248
+    },
+    {
+      "path": "supabase/functions/finalize-order/deno.json",
+      "sha": "e521ba5bf288b0ead49987f042ca98051aeb355a",
+      "size": 14
+    },
+    {
+      "path": "supabase/functions/finalize-order/index.ts",
+      "sha": "f568ca1e43cd44f1d404bb0864f137230102cb5c",
+      "size": 11808
+    },
+    {
+      "path": "supabase/functions/google-business-profile/index.ts",
+      "sha": "8cf47be303edd78b71e259b8e162b7e38a27619b",
+      "size": 4267
+    },
+    {
+      "path": "supabase/migrations/20261016_000001_loyolas_baseline.sql",
+      "sha": "f64c8b300e500e2b6e9c8ee5efaac1fe707de5f3",
+      "size": 13859
+    },
+    {
+      "path": "supabase/migrations/20261019_000002_permission_functions_private.sql",
+      "sha": "888a13fe586520e072b81fe29f41b983742102c2",
+      "size": 822
+    },
+    {
+      "path": "supabase/migrations/20261019_000003_campaign_storage.sql",
+      "sha": "80c23245f7db49cb219b881fee5cc2ea0ee0b477",
+      "size": 2063
+    },
+    {
+      "path": "supabase/migrations/20261019_000004_landing_media_storage.sql",
+      "sha": "a9ac23c5af1cea5abc953c467a428da81c17b4b8",
+      "size": 1693
+    },
+    {
+      "path": "supabase/migrations/20261019_000005_checkout_rpc.sql",
+      "sha": "76f668054b8a53741460a784a1bc4acb14f6cfe8",
+      "size": 19491
+    },
+    {
+      "path": "supabase/migrations/20261019_000006_public_storefront_projections.sql",
+      "sha": "5221051f98e4e6cebd6549a6d7fe8832de2d224f",
+      "size": 4658
+    },
+    {
+      "path": "supabase/migrations/20261019_000007_draft_storefront_preview_read.sql",
+      "sha": "257cb902285c72bd2ba4fcd625448fddf0f08b9f",
+      "size": 2263
+    },
+    {
+      "path": "supabase/migrations/20261019_000008_draft_tenant_visibility.sql",
+      "sha": "602bd6df4845a5c68048da84dc95d01924e6a466",
+      "size": 407
+    },
+    {
+      "path": "supabase/migrations/20261019_000009_campaign_offers.sql",
+      "sha": "2b16948f8751424f3970b827fe406651d84bf2e6",
+      "size": 631
+    },
+    {
+      "path": "supabase/migrations/20261019_000010_checkout_campaign_offer_v2.sql",
+      "sha": "119746797c729d7b505430b3c5b9cd49639f9e1b",
+      "size": 21594
+    },
+    {
+      "path": "supabase/migrations/20261020_000011_landing_stories_publication.sql",
+      "sha": "a7111747423d23638ccd3e7a540d7cbd70f88ac1",
+      "size": 1399
+    },
+    {
+      "path": "supabase/migrations/20261021113435_checkout_beverage_flavor.sql",
+      "sha": "38dbe189d3856bf2a3bbbfe8b9e02a2d2aa891db",
+      "size": 1676
+    },
+    {
+      "path": "supabase/migrations/20261021114844_catalog_addon_prices_and_gourmet.sql",
+      "sha": "62ceda47e66a817a839139b1fc7321255051652f",
+      "size": 1299
+    },
+    {
+      "path": "supabase/migrations/20261021120216_beverage_variants_stock_deductions.sql",
+      "sha": "b813501bcdb4df0336d8a7bd2e8b19f5d92e1855",
+      "size": 24745
+    },
+    {
+      "path": "supabase/migrations/20261021123240_crm_vouchers_neighborhoods.sql",
+      "sha": "b9554a9686a5cbc3c42c941d3ee341adaa8d14c2",
+      "size": 4521
+    },
+    {
+      "path": "supabase/migrations/20261021124112_align_neighborhood_delivery_pricing.sql",
+      "sha": "be74b086000ec9505c00d527d4fa7e4791e7a053",
+      "size": 25161
+    },
+    {
+      "path": "supabase/migrations/20261021124138_voucher_codes_default.sql",
+      "sha": "e5c014f8fbe13416d1c94afefc484d9bd2d25804",
+      "size": 134
+    },
+    {
+      "path": "supabase/migrations/20261022163915_recurring_campaign_offers.sql",
+      "sha": "f1cbe755d2ea855fbb3528c0ecef450c8ec2ddc6",
+      "size": 27406
+    },
+    {
+      "path": "supabase/migrations/20261022170446_delivery_neighborhood_catalog.sql",
+      "sha": "86d4370a5861d7026840e090e71b6a5da45769f7",
+      "size": 26283
+    },
+    {
+      "path": "supabase/migrations/20261022180128_road_route_delivery_distance.sql",
+      "sha": "51e981674a79568975fb478c3770f2483f6a9b3f",
+      "size": 23769
+    },
+    {
+      "path": "supabase/migrations/20261022183702_prelaunch_operations_and_indexes.sql",
+      "sha": "df3d0253265a14a8390ab4bab9d56205c320d068",
+      "size": 10014
+    },
+    {
+      "path": "supabase/migrations/20261022191737_motoboy_daily_rates_and_reassignment.sql",
+      "sha": "ae0b4248df34ccfc4a18268794084e0c54b9a323",
+      "size": 10668
+    },
+    {
+      "path": "supabase/migrations/20261023122417_refresh_courier_dispatch_accounting.sql",
+      "sha": "0f0e5e9402317273f096608aacd328ba1ccfd8f3",
+      "size": 9664
+    },
+    {
+      "path": "supabase/migrations/20261027152033_product_notes_and_max_standard_meat.sql",
+      "sha": "949a1a8538af489a8d5c2cc7632e219c992c2201",
+      "size": 2141
+    },
+    {
+      "path": "supabase/migrations/20261028123151_owner_control_panel.sql",
+      "sha": "a7cce275ae90762d414606dbe97c93c3b713d1f7",
+      "size": 7321
+    },
+    {
+      "path": "supabase/migrations/20261028124203_owner_control_rpc_boundaries.sql",
+      "sha": "b8f9922f274e2a6a52e5e00265d1b0c7672bec49",
+      "size": 1256
+    },
+    {
+      "path": "supabase/migrations/20261029121925_mark_integrated_test_orders.sql",
+      "sha": "596d244a07276b2ce04f86493e5bae6d394340aa",
+      "size": 974
+    },
+    {
+      "path": "supabase/migrations/20261029123701_private_test_reset_archives.sql",
+      "sha": "2400baa2e18a62c67614a9525a73d3818c1b9f76",
+      "size": 492
+    },
+    {
+      "path": "supabase/migrations/20261030145023_store_pilot_manual_activation_and_expiry.sql",
+      "sha": "bfe1e1123c6f4dd862bd8ba6a2a455d6e909068d",
+      "size": 6523
+    },
+    {
+      "path": "supabase/migrations/20261030145449_pilot_public_status_schema_usage.sql",
+      "sha": "e92bf80f52a1d6db365b750e809d6e3dee3dc7bc",
+      "size": 130
+    },
+    {
+      "path": "supabase/migrations/20261103140043_customer_whatsapp_automation.sql",
+      "sha": "1b6ef7f4e9b27cd107f19376696922876b8e17ff",
+      "size": 20875
+    },
+    {
+      "path": "supabase/migrations/20261103153000_fix_whatsapp_birthday_alias.sql",
+      "sha": "d7fa50400c8f1dd2271e90095bb955151c1eb732",
+      "size": 1978
+    },
+    {
+      "path": "supabase/migrations/20261103153100_fix_whatsapp_birthday_schema.sql",
+      "sha": "546c794e928dbb1b6566bd0fd10c757626c68f0e",
+      "size": 1975
+    },
+    {
+      "path": "supabase/migrations/20261103153200_fix_whatsapp_account_order_alias.sql",
+      "sha": "c94698d9a4d1323205bcff811cc8a60b6f3a1da1",
+      "size": 10981
+    },
+    {
+      "path": "supabase/migrations/20261103170000_order_preparation_before_dispatch.sql",
+      "sha": "74b82b0bfcc7ce4990a325ac4729b713832a9588",
+      "size": 9469
+    },
+    {
+      "path": "supabase/migrations/20261103171000_immediate_order_notifications.sql",
+      "sha": "a3b2b605339e5c7c44abd72ca86de73e3c68a29e",
+      "size": 1096
+    },
+    {
+      "path": "supabase/migrations/20261109161951_analytics_connector.sql",
+      "sha": "22df5dddf107f5af816a726d80e3d01ada1dc7a8",
+      "size": 899
+    },
+    {
+      "path": "supabase/migrations/20261112144000_nexo_automatic_sync.sql",
+      "sha": "480fdeeb488710633a813e54ad3abb56b11158f6",
+      "size": 4957
+    },
+    {
+      "path": "supabase/migrations/20261112183820_order_tracking_and_safe_edits.sql",
+      "sha": "1e61579d55906f9c33198ec2ea3c4da56be0fbde",
+      "size": 30608
+    },
+    {
+      "path": "supabase/migrations/20261112190449_counter_delivery_validation.sql",
+      "sha": "64b2a1b5f66322e28bec7eb8a180555bb3f255e4",
+      "size": 927
+    },
+    {
+      "path": "supabase/migrations/20261116123456_courier_whatsapp_dispatch.sql",
+      "sha": "601ab866a0a01dbba924c4449d14f832873e9d83",
+      "size": 20301
+    },
+    {
+      "path": "supabase/migrations/20261123190000_manual_store_backup.sql",
+      "sha": "2d9089bcc44c4444b88b6558ba7b7f1843f71ea8",
+      "size": 2206
+    },
+    {
+      "path": "supabase/migrations/20261123223900_temporary_gestor_membership_expiry.sql",
+      "sha": "9515af9e7f703edda62e2192e5a0de95b29f69be",
+      "size": 1855
+    },
+    {
+      "path": "supabase/migrations/20261123232000_counter_customer_history_and_verified_delivery.sql",
+      "sha": "b1ab810f98ce2f712a5b8e97f3627a8cb4003e5a",
+      "size": 25009
+    },
+    {
+      "path": "supabase/tests/bacon_calabresa_addons.sql",
+      "sha": "4a093564e358400d759abb87edad5312bc0077df",
+      "size": 2259
+    },
+    {
+      "path": "supabase/tests/control_full_areas.sql",
+      "sha": "4862d2e56492ec0165b8c1edf49c0b843f03c079",
+      "size": 3533
+    },
+    {
+      "path": "supabase/tests/courier_whatsapp.sql",
+      "sha": "19637c3da9dccb8e90cbdab96feb7f35621485ce",
+      "size": 5257
+    },
+    {
+      "path": "supabase/tests/customer_whatsapp.sql",
+      "sha": "449ab04881fc1cbf7b7df25b5bf1b148d2d870f2",
+      "size": 7555
+    },
+    {
+      "path": "supabase/tests/delivery_pending_fees.sql",
+      "sha": "182ef8c473892e68104013ade05b7de13779fc34",
+      "size": 3748
+    },
+    {
+      "path": "supabase/tests/integrated_checkout_tests.sql",
+      "sha": "93da3831ffd3e4a4a2c00903c907d2081fc3bdfb",
+      "size": 2207
+    },
+    {
+      "path": "supabase/tests/motoboy_reassignment.sql",
+      "sha": "fae890a4c3c7feb9cdbbf7193a62655db9923340",
+      "size": 6533
+    },
+    {
+      "path": "supabase/tests/prelaunch_operations.sql",
+      "sha": "9b84b0ec2c9b18bc5a61237f0560bf454879990d",
+      "size": 4370
+    },
+    {
+      "path": "supabase/tests/product_customization_notes.sql",
+      "sha": "ef1fac3edc5bb677676cde0f9e7bbb27903aa8ce",
+      "size": 3160
+    },
+    {
+      "path": "supabase/tests/recurring_campaign_offers.sql",
+      "sha": "ed6bc5d8f97da07007c8cadade64c90c15774a17",
+      "size": 5233
+    },
+    {
+      "path": "supabase/tests/store_pilot_activation_expiry.sql",
+      "sha": "ea851434c75a5744f8d2fd4f7f52f987140fe24b",
+      "size": 3316
+    },
+    {
+      "path": "tailwind.config.ts",
+      "sha": "4a158c3faa150db315f0373ae44007787bb771cc",
+      "size": 3332
+    },
+    {
+      "path": "tests/analytics-connector.test.mjs",
+      "sha": "e2c7577ef4a95b2af8ed230eb342c949fea91042",
+      "size": 10648
+    },
+    {
+      "path": "tests/approved-landing-images.test.mjs",
+      "sha": "8654e5932432a87f3616ec1b5bc43e27ac1df3eb",
+      "size": 1118
+    },
+    {
+      "path": "tests/automatic-delivery-address.test.mjs",
+      "sha": "ac5cf0985af5e1a30b048cef7ea3b58361b40c7c",
+      "size": 3003
+    },
+    {
+      "path": "tests/beverages.test.mjs",
+      "sha": "9671eef64b262c063a01ef70a213a6fcb6203a4c",
+      "size": 1037
+    },
+    {
+      "path": "tests/campaign-display.test.mjs",
+      "sha": "019e57a44ad0021126df7d7a5e3460893baac354",
+      "size": 5196
+    },
+    {
+      "path": "tests/campaign-offer.test.mjs",
+      "sha": "dfc12dffb5e94826df4377b6e6be674fc2900caf",
+      "size": 1652
+    },
+    {
+      "path": "tests/catalog-assembly-images.test.mjs",
+      "sha": "7598d59c92b31c79b94022aeec27777173129209",
+      "size": 2391
+    },
+    {
+      "path": "tests/channel-distribution.test.mjs",
+      "sha": "95b0df6bf66b9bc692931e97722d24372cf6baa9",
+      "size": 678
+    },
+    {
+      "path": "tests/commerce-presentation.test.mjs",
+      "sha": "0b19f19d83abc3e706004607a7def2220b7bc3ca",
+      "size": 3634
+    },
+    {
+      "path": "tests/control-overview.test.mjs",
+      "sha": "d831eee9302cfd99b42feb38b668b73beef50cb6",
+      "size": 2760
+    },
+    {
+      "path": "tests/control-panel.test.mjs",
+      "sha": "6a006b667bf5ee4ab9058b0286c8ae7a8becd7ad",
+      "size": 2456
+    },
+    {
+      "path": "tests/control-pricing.test.mjs",
+      "sha": "9f81995a2805620461321c18b9ec9e538e1601b4",
+      "size": 2642
+    },
+    {
+      "path": "tests/counter-customer.test.mjs",
+      "sha": "9dec83a30bbd2d33d9cfde89e37768ea658127ec",
+      "size": 1298
+    },
+    {
+      "path": "tests/courier-history-groups.test.mjs",
+      "sha": "ad78c130e138d6f6750617e8caa9c46f3ade192a",
+      "size": 899
+    },
+    {
+      "path": "tests/courier-sharing.test.mjs",
+      "sha": "fcc841716a6a0e027df397b64498a591fc449401",
+      "size": 2870
+    },
+    {
+      "path": "tests/courier-whatsapp.test.mjs",
+      "sha": "5d5a36d9dc8d0adc6b72a5a5b60b1ddd2d158f24",
+      "size": 1528
+    },
+    {
+      "path": "tests/crm-delivery-quantities.test.mjs",
+      "sha": "71959754666446e866f20cc4c3868cffd4093670",
+      "size": 2571
+    },
+    {
+      "path": "tests/customer-whatsapp.test.mjs",
+      "sha": "f2738ec57e1a3fb1dbe8307e57fc03370ce79a42",
+      "size": 2166
+    },
+    {
+      "path": "tests/delivery-boundary-editor.test.mjs",
+      "sha": "a2069ca9fd2a2d5cf4626bf33cc1cc2a94f429cf",
+      "size": 6183
+    },
+    {
+      "path": "tests/delivery-catalog.test.mjs",
+      "sha": "9067309dd89782087ca8b874f4b742dc5ab610ae",
+      "size": 4768
+    },
+    {
+      "path": "tests/delivery-circuit.test.mjs",
+      "sha": "e94071c046084d37e7c5b54cfa6cafeb53efe0bc",
+      "size": 2034
+    },
+    {
+      "path": "tests/delivery-location-search.test.mjs",
+      "sha": "a8fdc89e761916672c97e0a7bd3c68deaad59422",
+      "size": 2729
+    },
+    {
+      "path": "tests/delivery-map-filters.test.mjs",
+      "sha": "a15728c362949f967d8a693e5f4bdac0e421ca35",
+      "size": 1517
+    },
+    {
+      "path": "tests/drink-stock.test.mjs",
+      "sha": "10e7e967d3b6a7f5a4f391b39e5a29d31f72ed0f",
+      "size": 1416
+    },
+    {
+      "path": "tests/google-business-profile.test.mjs",
+      "sha": "f05a37d18d80e3490936f92d7d2ebb0412d46f2a",
+      "size": 3346
+    },
+    {
+      "path": "tests/integrated-test-ui.test.mjs",
+      "sha": "e00cbae3209c68cbfbc25ff557912de780143805",
+      "size": 856
+    },
+    {
+      "path": "tests/landing-communications.test.mjs",
+      "sha": "466afc12ed0a4ca68d4e2cfa91d97838ef1e695f",
+      "size": 2725
+    },
+    {
+      "path": "tests/manual-backup.test.mjs",
+      "sha": "70f0265431dcfcfa33f2fe125e0450a1341a773a",
+      "size": 1024
+    },
+    {
+      "path": "tests/menu-subcategories.test.mjs",
+      "sha": "56d75db3e5c775dbe74ab51896b27645994ad6bb",
+      "size": 2856
+    },
+    {
+      "path": "tests/motoboy-history.test.mjs",
+      "sha": "3b35c3332edb4d896cc6aac6fa84f6b8b939f525",
+      "size": 4525
+    },
+    {
+      "path": "tests/motoboy-receipt.test.mjs",
+      "sha": "2531e239fff7fba181bad10c462b875ace2d7d21",
+      "size": 2850
+    },
+    {
+      "path": "tests/nexo-automatic.test.mjs",
+      "sha": "28f09331279ab36e339a2ed9565b056deb9df5c8",
+      "size": 2648
+    },
+    {
+      "path": "tests/offline-durability.test.mjs",
+      "sha": "db8575337f831b6507775291efb3bb14847e4d71",
+      "size": 1452
+    },
+    {
+      "path": "tests/operating-shift.test.mjs",
+      "sha": "3d9db89fc6f9c56cfbc111320598b3289cd61e37",
+      "size": 4719
+    },
+    {
+      "path": "tests/operation-metric.test.mjs",
+      "sha": "dba592b5b1c5a33393e9d23249dbd16e9e72164c",
+      "size": 524
+    },
+    {
+      "path": "tests/order-history.test.mjs",
+      "sha": "57beef913ebefc06196778896eb93e0c94d47ac4",
+      "size": 1394
+    },
+    {
+      "path": "tests/owner-facts.test.mjs",
+      "sha": "d086e557cac431ce3a9ff5ab722fea2c818e14cd",
+      "size": 2546
+    },
+    {
+      "path": "tests/owner-pin-session.test.mjs",
+      "sha": "80ba12aa04458291099e6014a8291d695ccfbe2f",
+      "size": 2473
+    },
+    {
+      "path": "tests/owner-sync.test.mjs",
+      "sha": "9268570d281c701a6bc92c20d17c071bb0b55d30",
+      "size": 638
+    },
+    {
+      "path": "tests/persistence.test.mjs",
+      "sha": "11c3a4c4fa8a0c7283a20f5ff64daa1d791ad28a",
+      "size": 1327
+    },
+    {
+      "path": "tests/product-catalog.test.mjs",
+      "sha": "688cefcc116bbbc385ea007acd7e2c53768b143d",
+      "size": 4523
+    },
+    {
+      "path": "tests/product-search.test.mjs",
+      "sha": "56c82b93ddf03e909bde4d779996bd5ea8cf82d6",
+      "size": 1435
+    },
+    {
+      "path": "tests/profit-calculator.test.mjs",
+      "sha": "1d06e2833a4caac990a39af6d9ff7e11b7d1fbf2",
+      "size": 4649
+    },
+    {
+      "path": "tests/public-metrics.test.mjs",
+      "sha": "a565e5e107201353f05739fa511bf4cf8d2e0344",
+      "size": 4263
+    },
+    {
+      "path": "tests/road-routing.test.mjs",
+      "sha": "8b3020668d105c49ca87b153ad3e40c2c543b15f",
+      "size": 3069
+    },
+    {
+      "path": "tests/sales-reports.test.mjs",
+      "sha": "53dd37939abae545c82fdc75a5b707542788b341",
+      "size": 7441
+    },
+    {
+      "path": "tests/sandwich-preview.test.mjs",
+      "sha": "18b5dabbdd6cb52cdd7874ddcb4f60b9d4531a75",
+      "size": 4339
+    },
+    {
+      "path": "tests/settings-navigation.test.mjs",
+      "sha": "f41450468293ea6a122baab28d1931a267386d79",
+      "size": 648
+    },
+    {
+      "path": "tests/shift-budget.test.mjs",
+      "sha": "a4d44fc84c6bb5df76ed5bc315858b1729db6332",
+      "size": 2478
+    },
+    {
+      "path": "tests/shift-period.test.mjs",
+      "sha": "b4ecdc32ce2c5d90c50f5c3cc74df0e6ed351cd7",
+      "size": 1191
+    },
+    {
+      "path": "tests/source-export.test.mjs",
+      "sha": "5e9d78524bfa1780edacf705e2f5d1daf5c23825",
+      "size": 2140
+    },
+    {
+      "path": "tests/supabase-session.test.mjs",
+      "sha": "4b6e3fdaee13358c358306a258cf058a574a687e",
+      "size": 20358
+    },
+    {
+      "path": "tests/theme-palette-catalog.test.mjs",
+      "sha": "b1df38f9fc34b03e848219739a4f0b858ca12d53",
+      "size": 3726
+    },
+    {
+      "path": "tests/voucher-map-regressions.test.mjs",
+      "sha": "0a8246f60749cec4abe205218f2448ed9b9dc927",
+      "size": 1883
+    },
+    {
+      "path": "tsconfig.app.json",
+      "sha": "2d27c67da0687fc23389e5bf4641fd7fb7ea7f2d",
+      "size": 730
+    },
+    {
+      "path": "tsconfig.json",
+      "sha": "a57757965a9a4c15a7b8348da401a9c8d7061358",
+      "size": 413
+    },
+    {
+      "path": "tsconfig.node.json",
+      "sha": "5c0f8d87a9581e2ec98c449d8fef7ab2ea551b33",
+      "size": 525
+    },
+    {
+      "path": "vercel.json",
+      "sha": "d130727e4e6aed7ff91a3af2e403fdd7d4d21f0f",
+      "size": 1453
+    },
+    {
+      "path": "vite.config.ts",
+      "sha": "0a64e56c2916686416b3cb909651febc4366d3a9",
+      "size": 2135
+    }
+  ]
+}
