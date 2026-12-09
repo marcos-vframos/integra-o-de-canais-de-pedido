@@ -1,0 +1,12 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import * as api from './engine.mjs';import {interpret,applyIntent} from './language.mjs';import {createAI} from './ai-adapter.mjs';
+const run=(s,t)=>applyIntent(s,interpret(t,s,api.menu),api);
+test('pedido composto com observação',()=>{let s=api.session();run(s,'quero dois bacon sem cebola e uma coca');assert.equal(api.total(s),6400);assert.equal(s.cart[0].note,'sem cebola')});
+test('memória de item anterior',()=>{let s=api.session();run(s,'quero um bacon');run(s,'mais dois iguais');assert.equal(api.total(s),7800)});
+test('negação não compra',()=>{let s=api.session();run(s,'não quero bacon');assert.equal(s.cart.length,0)});
+test('consulta não compra',()=>{let s=api.session();run(s,'quanto custa bacon?');assert.equal(s.cart.length,0)});
+test('pedido desconhecido não compra parcialmente',()=>{let s=api.session();run(s,'quero dois bacon e pizza');assert.equal(s.cart.length,0)});
+test('estoque atômico',()=>{let s=api.session();run(s,'quero um bacon e 99 coca');assert.equal(s.cart.length,0)});
+test('isolamento de memória',()=>{let a=api.session(),b=api.session();run(a,'quero um bacon');run(b,'mais dois iguais');assert.equal(b.cart.length,0)});
+test('confirmação explícita',()=>{let s=api.session();run(s,'quero um bacon');run(s,'retirada');run(s,'pix');run(s,'não confirmo');assert.equal(s.status,'aberto');run(s,'confirmo');assert.equal(s.status,'aguardando')});
+test('API desligada',async()=>{let a=createAI({},()=>{throw Error('não deve chamar')});await assert.rejects(a.interpretSynthetic('teste'));assert.equal(a.calls,0)});
+test('adaptadores texto e áudio simulados e teto de chamadas',async()=>{let a=createAI({ENABLE_OPENAI_TEST:'yes',OPENAI_API_KEY:'fake',OPENAI_MODEL:'fake',OPENAI_AUDIO_MODEL:'fake'},async(url,o)=>({ok:true,json:async()=>url.endsWith('transcriptions')?{text:'dois bacon'}:{output:[{content:[{type:'output_text',text:'{}'}]}]}}));assert.equal((await a.interpretSynthetic('teste')).output,'{}');assert.equal((await a.transcribeSynthetic(new Uint8Array([1]))).text,'dois bacon');await a.interpretSynthetic('teste');await assert.rejects(a.interpretSynthetic('teste'),/Limite/)});
