@@ -203,9 +203,9 @@ export default function Gestao() {
       const cachedCounter = getTicketCounterCache()
       const cachedSettings = getSettingsCache()
 
-      const resolvedMenu = mRecords ?? cachedMenu ?? (backendConfigured ? [] : seedMenu().map((m) => ({ ...m, id: m.code })))
+      const resolvedMenu = demoGestaoMode ? seedMenu().map((m) => ({ ...m, id: m.code })) : mRecords ?? cachedMenu ?? (backendConfigured ? [] : seedMenu().map((m) => ({ ...m, id: m.code })))
       const resolvedStock =
-        sRecords ?? cachedStock ?? (backendConfigured ? [] : seedStock().map((s) => ({ ...s, id: s.code })))
+        demoGestaoMode ? seedStock().map((s) => ({ ...s, id: s.code })) : sRecords ?? cachedStock ?? (backendConfigured ? [] : seedStock().map((s) => ({ ...s, id: s.code })))
 
       setMenu(resolvedMenu)
       setStock(resolvedStock)
