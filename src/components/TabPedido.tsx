@@ -1,7 +1,6 @@
 import {OrderLineSummary} from '@/components/OrderLineSummary'
+import OrderCategoryIcon from './OrderCategoryIcon'
 import {CheckoutSteps,CheckoutNext} from './CheckoutSteps'
-import ProductImage from './ProductImage'
-import {productFallbackImage} from '@/lib/productPresentation'
 import {matchesProductSearch,productQuickCode} from '@/lib/productSearch'
 import TabPedidosOnline from './TabPedidosOnline'
 import CounterCustomerLookup from './CounterCustomerLookup'
@@ -11,12 +10,15 @@ import type {OrderRecord,CounterDelivery} from '@/types/loyolas'
 import MenuSubcategoryTabs from '@/components/MenuSubcategoryTabs'
 import { currentMenuSubcategory, matchesMenuSubcategory } from '@/lib/menuSubcategories'
 import React, { useEffect,useState } from 'react'
-import { Search, X, Pencil, Minus, Plus, Trash2, Printer } from 'lucide-react'
+import { Search, X, Pencil, Minus, Plus, Trash2, Printer, ChevronDown } from 'lucide-react'
 import type { MenuItem, InventoryItem, CartLine } from '@/types/loyolas'
 import { CATEGORIES, PAYMENTS, fmtBRL, padTicket } from '@/lib/seeds'
 import { lineUnitTotal, breadName, breadSurcharge, hasBread, extraUnitPrice } from '@/lib/orderCustomization'
 
 interface TabPedidoProps {
+  expandedProductId?:string
+  productCustomizer?:React.ReactNode
+  onCloseProduct?:()=>void
   isSubmitting?:boolean
   delivery:CounterDelivery
   onDeliveryChange:(value:CounterDelivery)=>void
@@ -48,6 +50,7 @@ interface TabPedidoProps {
 }
 
 export const TabPedido: React.FC<TabPedidoProps> = ({
+  expandedProductId,productCustomizer,onCloseProduct,
   isSubmitting=false,orders,onOrderUpdated,onDeleteOrder,onPrintOrderTicket,delivery,onDeliveryChange,
   menu,
   cart,
@@ -145,18 +148,20 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
           </div>
         )}
 
-        <div className="sc-chips">
+        <div className="sc-category-strip" aria-label="Categorias do cardápio">
           {orderCategories.map((c) => (
             <button
               key={c}
-              className={`sc-chip ${categoryFilter === c ? 'active' : ''}`}
+              type="button"
+              className={`sc-category-tile ${categoryFilter === c ? 'active' : ''}`}
+              aria-pressed={categoryFilter===c}
               onClick={() => {
                 setCategoryFilter(c)
                 setSelectedSubcategory('')
                 if (searchQuery) setSearchQuery('')
               }}
             >
-              {c}
+              <OrderCategoryIcon category={c}/><span>{c}</span>
             </button>
           ))}
         </div>
@@ -166,21 +171,23 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         {visibleMenu.length === 0 ? (
           <p className="sc-empty">Nenhum item encontrado.</p>
         ) : (
-          <div className="sc-menu-grid">
+          <div className="sc-product-accordion">
             {visibleMenu.map((item) => (
+              <div key={item.id} className="sc-product-entry">
               <button
-                key={item.id}
-                className="sc-menu-item"
-                onClick={() =>
-                  item.category === 'Complementos' ? onAddToCart(item) : onOpenCustomize(item)
-                }
+                type="button"
+                className="sc-product-summary"
+                aria-expanded={expandedProductId===item.id}
+                aria-controls={expandedProductId===item.id?'product-options-'+item.id:undefined}
+                onClick={() => {if(expandedProductId===item.id)onCloseProduct?.();else if(item.category==='Complementos')onAddToCart(item);else onOpenCustomize(item)}}
               >
-                <div className="h-24 w-full overflow-hidden rounded-lg bg-black/20 mb-2"><ProductImage item={item} fallback={productFallbackImage(item)} interactive={false}/></div>
-                <div className="text-xs font-mono text-sky-300">#{productQuickCode(item)}</div>
-                <div className="sc-menu-item-name">{item.name}</div>
-                <div className="sc-menu-item-price sc-tabular">{fmtBRL(item.price)}</div>
-                <div className="sc-menu-item-cat">{item.category}</div>
+                <span className="font-mono text-sky-300">#{productQuickCode(item)}</span>
+                <span className="sc-product-name">{item.name}</span>
+                <span className="sc-product-amount sc-tabular">{fmtBRL(item.price)}</span>
+                <ChevronDown size={16} aria-hidden="true" className={expandedProductId===item.id?'rotate-180':''}/>
               </button>
+              {expandedProductId===item.id&&<div id={'product-options-'+item.id} className="sc-product-options">{productCustomizer}</div>}
+              </div>
             ))}
           </div>
         )}

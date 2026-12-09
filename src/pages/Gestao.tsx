@@ -1,6 +1,6 @@
 import ManagementTabs from '@/components/ManagementTabs'
 import type {CounterDelivery} from '@/types/loyolas'
-import {LayoutDashboard,Calculator} from 'lucide-react'
+import {LayoutDashboard,Calculator,Menu as MenuIcon} from 'lucide-react'
 import { hasDrinkFlavor, validDrinkFlavor, flavorQuantityLines, isBeverage } from '@/lib/beverages'
 import StockNotifications from '@/components/StockNotifications'
 import { lowStockRows } from '@/lib/stockAlerts'
@@ -1213,6 +1213,33 @@ export default function Gestao() {
     )
   }
 
+  const productCustomizer = (<CustomizeModal
+          presentation={currentTab==='pedido'&&!customizeEditingLineId?'inline':'modal'}
+          item={customizeItem}
+          beverageFlavors={customizeFlavors}
+          setBeverageFlavors={setCustomizeFlavors}
+          stock={stock}
+          menu={menu}
+          qty={customizeQty}
+        notes={customizeNotes}
+        setNotes={setCustomizeNotes}
+          removed={customizeRemoved}
+          added={customizeAdded}
+          isEditing={Boolean(customizeEditingLineId)}
+          breadChoice={customizeBreadChoice}
+          setBreadChoice={setCustomizeBreadChoice}
+          onClose={closeCustomize}
+          onConfirm={confirmCustomize}
+          setQty={setCustomizeQty}
+          setRemoved={setCustomizeRemoved}
+          setAdded={setCustomizeAdded}
+          resolveStockItem={stockById}
+          gourmetFreeChoice={customizeGourmetChoice}
+          setGourmetFreeChoice={setCustomizeGourmetChoice}
+          catupiryExtraPrice={catupiryExtraPrice}
+          cheddarExtraPrice={cheddarExtraPrice}
+        />)
+
   const pendingOnlineOrdersCount = orders.filter(
     (o) => o.origin === 'online' && (o.status || 'pendente') === 'pendente',
   ).length
@@ -1242,6 +1269,7 @@ export default function Gestao() {
         <div className="sc-header">
           <div className="sc-brand-row">
             <div className="sc-brand-name">
+              <button id="management-menu-toggle" type="button" className="sc-management-trigger" aria-label="Abrir menu lateral" onClick={()=>window.dispatchEvent(new Event('loyola:open-management'))}><MenuIcon size={20}/></button>
               <input
                 className="sc-name-input"
                 value={cartName}
@@ -1337,6 +1365,9 @@ export default function Gestao() {
 
         {currentTab === 'pedido' && (
           <TabPedido
+            expandedProductId={customizeEditingLineId?undefined:customizeItem?.id}
+            productCustomizer={productCustomizer}
+            onCloseProduct={closeCustomize}
             isSubmitting={checkoutBusy}
             onDeleteOrder={handleDeleteOrder}
             delivery={counterDelivery}
@@ -1422,31 +1453,7 @@ export default function Gestao() {
 
         {/* Modais */}
         {calculatorVisited&&<Suspense fallback={<p role="status" className="sc-sub">Carregando calculadora…</p>}><ProfitCalculator open={calculatorOpen} onOpenChange={setCalculatorOpen} menu={menu} returnFocusRef={calculatorButtonRef}/></Suspense>}
-        <CustomizeModal
-          item={customizeItem}
-          beverageFlavors={customizeFlavors}
-          setBeverageFlavors={setCustomizeFlavors}
-          stock={stock}
-          menu={menu}
-          qty={customizeQty}
-        notes={customizeNotes}
-        setNotes={setCustomizeNotes}
-          removed={customizeRemoved}
-          added={customizeAdded}
-          isEditing={Boolean(customizeEditingLineId)}
-          breadChoice={customizeBreadChoice}
-          setBreadChoice={setCustomizeBreadChoice}
-          onClose={closeCustomize}
-          onConfirm={confirmCustomize}
-          setQty={setCustomizeQty}
-          setRemoved={setCustomizeRemoved}
-          setAdded={setCustomizeAdded}
-          resolveStockItem={stockById}
-          gourmetFreeChoice={customizeGourmetChoice}
-          setGourmetFreeChoice={setCustomizeGourmetChoice}
-          catupiryExtraPrice={catupiryExtraPrice}
-          cheddarExtraPrice={cheddarExtraPrice}
-        />
+        {(currentTab!=='pedido'||customizeEditingLineId)&&productCustomizer}
 
         <ReceiptModal
           ticket={printTicket}

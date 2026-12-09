@@ -13,13 +13,13 @@ import { productFallbackImage } from '@/lib/productPresentation'
 import SandwichPreview from '@/components/SandwichPreview'
 import { sandwichPreviewLayers } from '@/lib/sandwichPreview'
 
-function CustomizeFrame({ sheet, item, children, footer, preview, onClose }: { sheet: boolean; item: MenuItem; children: React.ReactNode; footer: React.ReactNode; preview?:React.ReactNode; onClose: () => void }) {
+function CustomizeFrame({ sheet, inline, item, children, footer, preview, onClose }: { sheet: boolean; inline: boolean; item: MenuItem; children: React.ReactNode; footer: React.ReactNode; preview?:React.ReactNode; onClose: () => void }) {
   if (sheet) return <OrderSheet key={item.id} title={item.name} price={fmtBRL(item.price)} image={<ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover" />} preview={preview} footer={footer} onClose={onClose}>{children}</OrderSheet>
-  return <div className="sc-modal-backdrop" onClick={onClose}><div className="sc-modal" onClick={e => e.stopPropagation()}><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14} /></button></div><div className="mb-4 h-36 w-full overflow-hidden rounded-xl bg-black/20"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div>{children}{footer}</div></div>
+  return <div className={inline ? 'sc-inline-customize' : 'sc-modal-backdrop'} onClick={inline ? undefined : onClose}><div className="sc-modal" onClick={e => e.stopPropagation()}><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14} /></button></div><div className="mb-4 h-36 w-full overflow-hidden rounded-xl bg-black/20"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div>{children}{footer}</div></div>
 }
 
 interface CustomizeModalProps {
-  presentation?: 'modal' | 'sheet'
+  presentation?: 'modal' | 'sheet' | 'inline'
   notes?: string
   setNotes?: (value: string) => void
   beverageFlavors?: Record<string,number>
@@ -108,7 +108,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
   </> : <div className="sc-form-actions">{confirmButton}<button type="button" className="sc-btn-ghost" onClick={onClose}>Cancelar</button></div>
 
   return (
-    <CustomizeFrame sheet={sheet} item={item} footer={footer} onClose={onClose} preview={showBreadSelector&&item.category!=='Combos'?<SandwichPreview bread={breadChoice} layers={sandwichPreviewLayers(item,removed,added,resolveStockItem,gourmetFreeChoice)}/>:undefined}>
+    <CustomizeFrame sheet={sheet} inline={presentation==='inline'} item={item} footer={footer} onClose={onClose} preview={showBreadSelector&&item.category!=='Combos'?<SandwichPreview bread={breadChoice} layers={sandwichPreviewLayers(item,removed,added,resolveStockItem,gourmetFreeChoice)}/>:undefined}>
         {!soda && !sheet && <>
         <div className="sc-field">
           <label className="sc-label">Quantidade</label>
