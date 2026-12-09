@@ -144,6 +144,13 @@ export default function Gestao() {
 
   // Load initial data
   const loadInitialData = useCallback(async () => {
+    if (demoGestaoMode && !backendConfigured) {
+      setMenu(seedMenu().map(item=>({...item,id:item.code})))
+      setStock(seedStock().map(item=>({...item,id:item.code})))
+      setBanner('Demonstração com dados fictícios. Nenhum pedido será enviado.')
+      setLoaded(true)
+      return
+    }
     if (demoGestaoMode && !pb.authStore.hasSession) {
       // Read ONLY public storefront data. Private stock/orders/clients require authenticated staff.
       // The demo must never silently replace the 87 imported products with fictitious seed data.
@@ -203,9 +210,9 @@ export default function Gestao() {
       const cachedCounter = getTicketCounterCache()
       const cachedSettings = getSettingsCache()
 
-      const resolvedMenu = demoGestaoMode ? seedMenu().map((m) => ({ ...m, id: m.code })) : mRecords ?? cachedMenu ?? (backendConfigured ? [] : seedMenu().map((m) => ({ ...m, id: m.code })))
+      const resolvedMenu = mRecords ?? cachedMenu ?? (backendConfigured ? [] : seedMenu().map((m) => ({ ...m, id: m.code })))
       const resolvedStock =
-        demoGestaoMode ? seedStock().map((s) => ({ ...s, id: s.code })) : sRecords ?? cachedStock ?? (backendConfigured ? [] : seedStock().map((s) => ({ ...s, id: s.code })))
+        sRecords ?? cachedStock ?? (backendConfigured ? [] : seedStock().map((s) => ({ ...s, id: s.code })))
 
       setMenu(resolvedMenu)
       setStock(resolvedStock)
@@ -441,6 +448,7 @@ export default function Gestao() {
   }, [])
 
   const setTab = (tabId: string) => {
+    if (tabId !== currentTab) closeCustomize()
     setSearchParams({ tab: tabId })
   }
 
@@ -1453,7 +1461,7 @@ export default function Gestao() {
 
         {/* Modais */}
         {calculatorVisited&&<Suspense fallback={<p role="status" className="sc-sub">Carregando calculadora…</p>}><ProfitCalculator open={calculatorOpen} onOpenChange={setCalculatorOpen} menu={menu} returnFocusRef={calculatorButtonRef}/></Suspense>}
-        {(currentTab!=='pedido'||customizeEditingLineId)&&productCustomizer}
+        {customizeEditingLineId&&productCustomizer}
 
         <ReceiptModal
           ticket={printTicket}
