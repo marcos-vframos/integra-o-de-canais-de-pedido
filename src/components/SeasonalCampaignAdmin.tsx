@@ -328,7 +328,7 @@ export default function SeasonalCampaignAdmin() {
           <span className="text-[11px] text-zinc-400">{filename || 'Nenhum arquivo selecionado'}</span>
           {mediaFile && <button type="button" onClick={()=>setMediaFile(null)} className="text-xs text-zinc-400 underline">Cancelar seleção</button>}
         </div>
-        {preview && <div className="md:col-span-2 max-h-48 overflow-hidden rounded-lg border border-zinc-700 bg-black">{isVideo ? <video src={preview} controls className="max-h-48 w-full object-contain"/> : !preview.toLowerCase().endsWith('.pdf') ? <img src={preview} alt="Prévia da campanha" className="max-h-48 w-full object-contain"/> : <span className="p-4 text-xs text-zinc-300">PDF selecionado para a campanha</span>}</div>}
+        {preview && <div className="md:col-span-2 max-h-48 overflow-hidden rounded-lg border border-zinc-700 bg-black">{isVideo ? <video key={preview} src={preview} autoPlay loop muted playsInline controls preload="auto" className="max-h-48 w-full object-contain"/> : !preview.toLowerCase().endsWith('.pdf') ? <img src={preview} alt="Prévia da campanha" className="max-h-48 w-full object-contain"/> : <span className="p-4 text-xs text-zinc-300">PDF selecionado para a campanha</span>}</div>}
         <label className="md:col-span-2 text-xs text-zinc-300">Descrição<textarea value={draft.description} onChange={e=>update('description',e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
       </div>
       <div className="space-y-3 rounded-xl border border-amber-500/20 bg-zinc-950/70 p-4">

@@ -99,7 +99,7 @@ export default function StorePromotionCarousel() {
             onClick={event => { triggerRef.current = event.currentTarget; setSelectedId(campaign.id) }}
             className="relative flex min-h-[230px] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#121215] p-5 text-left text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
             {media && (campaignMediaIsVideo(media)
-              ? <video src={media} muted playsInline preload="metadata" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" />
+              ? <video src={media} autoPlay loop muted playsInline preload="auto" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40" />
               : <img src={media} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-40" />)}
             <span className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/65 to-black/30" />
             <span className="relative z-10 flex h-full flex-1 flex-col">
@@ -121,7 +121,7 @@ export default function StorePromotionCarousel() {
           <DialogTitle className="pr-6 text-2xl font-black">{editorialText(selected.title)}</DialogTitle>
           <DialogDescription className="whitespace-pre-line text-sm leading-relaxed text-zinc-200">{selected.description || 'Confira abaixo os detalhes desta campanha.'}</DialogDescription>
           {selectedMedia && (campaignMediaIsVideo(selectedMedia)
-            ? <video src={selectedMedia} controls playsInline className="max-h-72 w-full rounded-xl object-contain" />
+            ? <video key={selectedMedia} src={selectedMedia} autoPlay loop muted playsInline controls preload="auto" className="max-h-72 w-full rounded-xl object-contain" />
             : <img src={selectedMedia} alt={editorialText(selected.title)} className="max-h-72 w-full rounded-xl object-contain" />)}
           <div className="space-y-2 rounded-xl border border-white/10 bg-white/5 p-4 text-sm">
             <p className="font-semibold">O que a campanha oferece</p>
