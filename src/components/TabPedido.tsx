@@ -107,9 +107,9 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
   const finalTotal = Math.max(0, subtotal - effectiveDiscount + orderDeliveryFee)
 
   return (
-    <div className="sc-grid-2">
+    <div className="sc-grid-2 sc-counter-layout">
       {/* Coluna Esquerda: Novo Pedido */}
-      <div className="sc-card">
+      <div className="sc-card sc-counter-catalog">
         <div className="sc-title-row">
           <h2 className="sc-title" style={{ marginBottom: 0, paddingBottom: 0 }}>
             Novo pedido (Balcão)
@@ -194,7 +194,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
       </div>
 
       {/* Coluna Direita: Comanda */}
-      <div className="space-y-4 min-w-0"><button type="button" className="sm:hidden fixed bottom-3 left-3 right-3 z-40 min-h-12 rounded-xl bg-blue-700 text-white font-bold shadow-xl" onClick={()=>setComandaOpen(true)}>Revisar pedido · {cart.reduce((n,line)=>n+line.qty,0)} itens · {fmtBRL(finalTotal)}</button><div data-checkout-shell className={comandaOpen?'sc-card max-sm:fixed max-sm:inset-0 max-sm:z-[100] max-sm:overflow-y-auto max-sm:rounded-none max-sm:pb-6':'sc-card'}>
+      <div className="space-y-4 min-w-0"><button type="button" className="sc-counter-review sm:hidden fixed bottom-3 left-3 right-3 z-40 min-h-12 rounded-xl bg-blue-700 text-white font-bold shadow-xl" onClick={()=>setComandaOpen(true)}>Revisar pedido · {cart.reduce((n,line)=>n+line.qty,0)} itens · {fmtBRL(finalTotal)}</button><div data-checkout-shell className={comandaOpen?'sc-card max-sm:fixed max-sm:inset-0 max-sm:z-[100] max-sm:overflow-y-auto max-sm:rounded-none max-sm:pb-6':'sc-card'}>
         <div className="flex justify-between items-center gap-2"><h2 className="sc-title">Comanda</h2><button type="button" className="sc-icon-btn opacity-60 hover:opacity-100" aria-label={comandaOpen?'Recolher comanda':'Abrir comanda'} onClick={()=>setComandaOpen(v=>!v)}>{comandaOpen?<X size={14}/>:<Plus size={14}/>}</button></div><div hidden={!comandaOpen}>
         <CheckoutSteps paymentLabel="Pagamento e desconto" step={checkoutStep} onBack={()=>{setStepError('');setCheckoutStep(v=>Math.max(0,v-1))}}/>
         {stepError&&<p role="alert" className="my-2 text-sm text-amber-300">{stepError}</p>}
