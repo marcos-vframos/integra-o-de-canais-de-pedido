@@ -1,0 +1,37 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> node --test test.mjs test002.mjs commercial.test.mjs
+
+✔ explicit summary and approval (22.806151ms)
+✔ tenant stock arbitration (2.391189ms)
+✔ duplicate message (0.520866ms)
+✔ pause blocks approval (2.023554ms)
+✔ allergy and ambiguous escalation (0.613936ms)
+✔ observer does not modify cart (0.391471ms)
+✔ autonomous explicitly enabled (1.191598ms)
+✔ quote invalidated on edit (0.963804ms)
+✔ centavos e quantidade (1.242926ms)
+✔ fluxo completo e idempotência (1.109244ms)
+✔ entrega sem endereço bloqueada (0.336698ms)
+✔ troco insuficiente bloqueado (0.248135ms)
+✔ reclamação interrompe automação (0.180663ms)
+✔ observador não registra (0.178299ms)
+✔ pedido composto com observação (18.181471ms)
+✔ memória de item anterior (0.643261ms)
+✔ negação não compra (0.254574ms)
+✔ consulta não compra (0.26465ms)
+✔ pedido desconhecido não compra parcialmente (0.12611ms)
+✔ estoque atômico (0.143196ms)
+✔ isolamento de memória (0.315646ms)
+✔ confirmação explícita (0.659546ms)
+✔ API desligada (0.429758ms)
+✔ adaptadores texto e áudio simulados e teto de chamadas (1.801699ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.89628
