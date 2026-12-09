@@ -45,6 +45,7 @@ export default function GestaoApp() {
               <Route path="/confirm-email-change" element={<ConfirmEmailChange />} />
               <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
                 <Route path="/gestao" element={<Gestao />} />
+                {import.meta.env.VITE_LOYOLAS_AI_HOMOLOGACAO === "true" && <Route path="/loyolas-ai" element={<section className="p-6"><h1 className="text-2xl font-bold">Loyola’s AI</h1><p>Homologação independente; apenas dados fictícios.</p><a className="underline" href="https://loyolas-ai-comercial-homologacao.up.railway.app" target="_blank" rel="noopener noreferrer">Abrir central de atendimento de teste</a></section>} />}
                 <Route path="/ativar-piloto" element={<ActivatePilotPage />} />
                 <Route path="/config" element={<Config />} />
                 <Route path="/painel-de-controle" element={<ControlPanel />} />
