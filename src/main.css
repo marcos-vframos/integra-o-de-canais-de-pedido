@@ -1611,6 +1611,7 @@ div:has(> a[href*='goskip.dev']) {
 .sc-counter-layout, .sc-counter-catalog, .sc-product-options { min-width: 0; }
 @media (max-width: 639px) {
   .sc-root:not(.sc-management-drawer) { padding: 12px 10px max(84px, calc(68px + env(safe-area-inset-bottom))); }
+  .sc-header::after { right: 0; max-width: 100%; }
   .sc-counter-catalog { padding: 12px; }
   .sc-counter-catalog .sc-title { font-size: clamp(16px, 4.6vw, 19px); }
   .sc-header-actions { min-width: 0; }
