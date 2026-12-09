@@ -1,0 +1,11 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createStore} from './core.mjs';import {randomUUID} from 'node:crypto';
+const run=(s,t,c,text,type='message',other={})=>s.act(t,c,{id:randomUUID(),type,text,...other});
+function prepare(s,t='a',c='a',qty=1){for(const text of ['quero '+qty+' bacon','retirada','pix','resumo','confirmo'])run(s,t,c,text)}
+test('explicit summary and approval',()=>{let s=createStore();for(const t of ['quero um bacon','retirada','pix','confirmo'])run(s,'a','a',t);assert.equal(s.get('a','a').status,'aberto');run(s,'a','a','resumo');run(s,'a','a','confirmo');assert.equal(s.get('a','a').status,'aguardando');run(s,'a','a','','approve');run(s,'a','a','','approve');assert.equal(s.db.prepare('select count(*) n from orders').get().n,1)});
+test('tenant stock arbitration',()=>{let s=createStore();prepare(s,'a','a',15);prepare(s,'a','b',15);run(s,'a','a','','approve');run(s,'a','b','','approve');assert.equal(s.get('a','b').status,'humano');prepare(s,'b','a',15);run(s,'b','a','','approve');assert.equal(s.get('b','a').status,'registrado')});
+test('duplicate message',()=>{let s=createStore(),e={id:'same',type:'message',text:'quero um bacon'};s.act('a','a',e);s.act('a','a',e);assert.equal(s.get('a','a').cart.length,1)});
+test('pause blocks approval',()=>{let s=createStore();prepare(s);run(s,'a','a','','pause',{value:true});run(s,'a','a','','approve');assert.equal(s.get('a','a').status,'aguardando')});
+test('allergy and ambiguous escalation',()=>{let s=createStore();run(s,'a','a','tenho alergia');assert.equal(s.get('a','a').status,'humano');run(s,'a','b','quero pizza');assert.equal(s.get('a','b').status,'humano')});
+test('observer does not modify cart',()=>{let s=createStore();run(s,'a','a','','mode',{value:'observador'});run(s,'a','a','quero um bacon');assert.equal(s.get('a','a').cart.length,0)});
+test('autonomous explicitly enabled',()=>{let s=createStore();run(s,'a','a','','mode',{value:'autonomo'});prepare(s);assert.equal(s.get('a','a').status,'registrado')});
+test('quote invalidated on edit',()=>{let s=createStore();for(const t of ['quero um bacon','retirada','pix','resumo','quero um bacon','confirmo'])run(s,'a','a',t);assert.equal(s.get('a','a').status,'aberto')});
