@@ -39,8 +39,9 @@ const app=http.createServer(async(req,res)=>{
  if(db.db.prepare('select count(*) n from lab_quotes where token=?').get(token).n>=20)return json(429,{error:'limit'});
  const id=randomUUID(),total=items.reduce((n,i)=>n+i.qty*i.p.priceCents,0),lines=items.map(i=>({code:i.code,qty:i.qty,name:i.p.name,priceCents:i.p.priceCents}));db.db.exec('BEGIN');try{db.db.prepare('insert into lab_quotes values(?,?,?,?,?,?,?)').run(token,data.customer,id,items[0].code,items[0].qty,total,'quoted');db.db.prepare('insert into lab_quote_items values(?,?)').run(id,JSON.stringify(lines));db.db.exec('COMMIT')}catch(e){db.db.exec('ROLLBACK');throw e}return json(200,{id,items:lines,name:lines.map(i=>i.qty+' × '+i.name).join(' + '),totalCents:total,payment:'pix',delivery:'retirada',status:'quoted'});
  }
- if(u.pathname==='/lab-confirm'||u.pathname==='/lab-approve'){
+ if(u.pathname==='/lab-resume'||u.pathname==='/lab-confirm'||u.pathname==='/lab-approve'){
  const q=db.db.prepare('select * from lab_quotes where token=? and customer=? and id=?').get(token,data.customer,String(data.id));if(!q)return json(404,{error:'quote'});
+ if(u.pathname==='/lab-resume'){const stored=db.db.prepare('select items from lab_quote_items where id=?').get(q.id);return json(200,{id:q.id,status:q.status,totalCents:q.total,items:stored?JSON.parse(stored.items):[{code:q.code,qty:q.qty}],payment:'pix',delivery:'retirada'})}
  if(u.pathname==='/lab-confirm'){if(data.confirm!==true||q.status!=='quoted')return json(409,{error:'confirmation required'});db.db.prepare("update lab_quotes set status='confirmed' where id=?").run(q.id);return json(200,{status:'confirmed'})}
  if(q.status!=='confirmed'&&q.status!=='recorded'||data.approve!==true)return json(409,{error:'approval required'});
  const products=await liveCatalog(),stored=db.db.prepare('select items from lab_quote_items where id=?').get(q.id),items=stored?JSON.parse(stored.items):[{code:q.code,qty:q.qty,priceCents:q.total/q.qty}];if(items.some(i=>products.find(p=>p.code===i.code)?.priceCents!==i.priceCents))return json(409,{error:'price changed'});
@@ -55,3 +56,4 @@ const app=http.createServer(async(req,res)=>{
  }catch{return json(400,{error:'invalid request'})}
 });
 app.listen(Number(process.env.PORT||8787),'0.0.0.0');
+
