@@ -7,7 +7,6 @@ import { Toaster as Sonner } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { LandingProvider } from '@/context/LandingContentContext'
 import { ThemeProvider } from '@/context/ThemeContext'
-import BackendStatusNotice from '@/components/BackendStatusNotice'
 import Index from '@/pages/Index'
 const LojaPublica=lazy(()=>import('@/pages/LojaPublica'))
 
@@ -17,7 +16,6 @@ export default function App() {
     <PilotRuntimeProvider><ThemeProvider>
     <LandingProvider>
       <TooltipProvider>
-        <BackendStatusNotice />
         <Toaster />
         <Sonner />
         <PublicAggregateMetrics/><Routes>

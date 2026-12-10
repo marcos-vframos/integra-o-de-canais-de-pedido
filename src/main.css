@@ -1644,3 +1644,26 @@ div:has(> a[href*='goskip.dev']) {
   .sc-product-summary { font-size: 12px; gap: 5px; }
   .sc-product-amount { font-size: 11px; }
 }
+
+/* Compact customer customization; business rules remain in CustomizeModal. */
+.order-sheet .order-sheet-header.order-sheet-has-preview {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:8px 16px;align-items:start;padding:16px 20px;min-height:0;}
+.order-sheet .order-sheet-has-preview .order-sheet-image {grid-column:1;grid-row:1;width:100%;height:clamp(90px,15vw,150px);}
+.order-sheet .order-sheet-has-preview .order-sheet-heading {grid-column:1;grid-row:2;}
+.order-sheet-live-preview {grid-column:2;grid-row:1 / span 2;min-width:0;max-height:220px;overflow:auto;scrollbar-width:thin;}
+.order-sheet-live-preview .sandwich-preview {margin:0 auto;max-width:180px;padding:4px 52px 4px 4px;}
+.order-sheet-live-preview .sandwich-photo-stack {gap:1px;}
+.order-sheet-live-preview .sandwich-photo-name {width:48px;font-size:8px;}
+.order-sheet .compact-recipe-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;align-items:stretch;}
+.order-sheet .compact-recipe-grid > .order-ingredient-row {display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;gap:2px;padding:5px;min-width:0;min-height:0;border:1px solid var(--line);border-radius:8px;}
+.order-sheet .compact-recipe-grid > :not(.order-ingredient-row) {grid-column:1 / -1;}
+.order-sheet .compact-recipe-grid .sc-check-row {gap:3px;align-items:center;font-size:12px;overflow-wrap:anywhere;}
+.order-sheet .compact-recipe-grid .ingredient-image {width:26px;height:24px;flex-shrink:0;object-fit:contain;}
+.order-sheet .compact-recipe-grid .order-ingredient-row > div {justify-content:center;gap:4px;}
+.order-sheet .compact-recipe-grid button,.order-sheet .compact-extra-grid button {min-width:32px;min-height:32px;width:32px;height:32px;}
+.order-sheet .compact-recipe-grid .sc-check-row input {flex-shrink:0;}
+.order-sheet .compact-extra-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.order-sheet .compact-extra-grid > div {border:1px solid var(--line);border-radius:8px;padding:6px;gap:4px;flex-wrap:wrap;min-width:0;}
+.order-sheet .compact-extra-grid .ingredient-image {width:28px;height:25px;object-fit:contain;}
+.order-sheet .compact-extra-grid > div > div:last-child {margin-left:auto;gap:4px;}
+@media(max-width:570px){.order-sheet .compact-recipe-grid {grid-template-columns:repeat(3,minmax(0,1fr));}.order-sheet .compact-recipe-grid .sc-check-row {flex-wrap:wrap;}.order-sheet .order-sheet-header.order-sheet-has-preview {padding:12px;gap:8px;}.order-sheet-live-preview {max-height:180px;}.order-sheet .compact-extra-grid > div > div:last-child {width:100%;justify-content:center;}}
+@media(max-width:360px){.order-sheet .compact-recipe-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}

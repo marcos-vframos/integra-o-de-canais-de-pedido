@@ -276,7 +276,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
             <label className="sc-label">
               {sheet ? 'Ingredientes' : 'Ingredientes inclusos — desmarque para remover ou use o seletor para adicionar extra'}
             </label>
-            <div className="sc-recipe-list">
+            <div className={sheet ? "sc-recipe-list compact-recipe-grid" : "sc-recipe-list"}>
               {(() => {
                 // O pão tem seletor exclusivo acima; não deve aparecer como adicional de quantidade.
                 const sortedRecipe = item.recipe.filter(r => !breadKind(r.ingredientId, resolveStockItem))
@@ -441,7 +441,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
         {otherExtras.length > 0 && <fieldset className="sc-field ingredient-extras">
           <legend className="sc-label">Adicione ao seu lanche</legend>
-          <div className="space-y-1">
+          <div className={sheet ? "compact-extra-grid" : "space-y-1"}>
             {otherExtras.map(ingredient => {
               const key = ingredient.code || ingredient.id
               const count = added[key] || 0
