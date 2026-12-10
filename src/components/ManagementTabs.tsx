@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {Menu,X,Settings,type LucideIcon} from 'lucide-react'
+import {Menu,X,Settings,Bot,type LucideIcon} from 'lucide-react'
 import * as Dialog from '@radix-ui/react-dialog'
 import {Link,useLocation} from 'react-router-dom'
 import {settingsSwipe} from '@/lib/settingsNavigation'
@@ -21,14 +21,15 @@ export default function ManagementTabs({tabs,currentTab,onSelect}:{tabs:Manageme
   return()=>{window.removeEventListener('loyola:open-management',show);document.removeEventListener('touchstart',start);document.removeEventListener('touchmove',move);document.removeEventListener('touchend',end);document.removeEventListener('touchcancel',cancel)}
  },[open])
  const buttons=(mobile=false)=>tabs.map(tab=>{const Icon=tab.icon;return <button key={tab.id} type="button" aria-current={currentTab===tab.id?'page':undefined} className={`sc-tab relative ${currentTab===tab.id?'active':''}`} onClick={()=>{onSelect(tab.id);setOpen(false)}}><Icon size={mobile?20:14} aria-hidden="true"/>{tab.label}{typeof tab.badge==='number'&&tab.badge>0&&<span className="ml-auto rounded-full bg-[var(--red)] px-1.5 text-xs font-bold text-white">{tab.badge}</span>}</button>})
- return <><div className="hidden sm:block"><nav aria-label="Áreas do Gestor" className="sc-tabs">{buttons()}</nav></div>
+ const aiLink=(mobile=false)=><a className="sc-tab" href="https://loyolas-ai-comercial-homologacao.up.railway.app/" target="_blank" rel="noopener noreferrer" onClick={()=>setOpen(false)}><Bot size={mobile?20:14} aria-hidden="true"/>Loyola’s AI <span className="text-xs opacity-70">Homologação ↗</span></a>
+ return <><div className="hidden sm:block"><nav aria-label="Áreas do Gestor" className="sc-tabs">{buttons()}{aiLink()}</nav></div>
  <div className="sc-management-location">{selected?.label||'Gestor'}</div>
  <Dialog.Root open={open} onOpenChange={setOpen}>
   <Dialog.Trigger asChild><button type="button" className="sc-management-edge" aria-label="Abrir menu lateral por botão ou arraste"><Menu size={13} aria-hidden="true"/></button></Dialog.Trigger>
   <Dialog.Portal><Dialog.Overlay className="sc-management-overlay"/><Dialog.Content className="sc-root sc-management-drawer" onCloseAutoFocus={event=>{event.preventDefault();document.getElementById('management-menu-toggle')?.focus({preventScroll:true})}}>
    <header><Dialog.Title>Gestor</Dialog.Title><Dialog.Close className="sc-icon-btn" aria-label="Fechar menu lateral"><X size={20}/></Dialog.Close></header>
    <Dialog.Description className="sr-only">Escolha uma área do Gestor. Feche pelo botão, pela tecla Escape ou arrastando para a esquerda.</Dialog.Description>
-   <nav aria-label="Áreas do Gestor no celular">{buttons(true)}<Link className="sc-tab" to="/config" onClick={()=>setOpen(false)}><Settings size={20} aria-hidden="true"/>Configurações</Link></nav>
+   <nav aria-label="Áreas do Gestor no celular">{buttons(true)}{aiLink(true)}<Link className="sc-tab" to="/config" onClick={()=>setOpen(false)}><Settings size={20} aria-hidden="true"/>Configurações</Link></nav>
    <p className="sc-management-hint">← Arraste para fechar</p>
   </Dialog.Content></Dialog.Portal>
  </Dialog.Root></>
