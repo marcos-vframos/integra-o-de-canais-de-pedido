@@ -1,1 +1,12 @@
-{"name":"loyolas-ai-homologacao","private":true,"type":"module","engines":{"node":">=24"},"scripts":{"start":"node server.mjs","test":"node --test test.mjs test002.mjs commercial.test.mjs"}}
+{
+  "name": "loyolas-ai-homologacao",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test.mjs test002.mjs commercial.test.mjs catalog-contract.test.mjs"
+  }
+}
