@@ -247,11 +247,9 @@ export const DEFAULT_LANDING_CONTENT: LandingContentState = {
   storyQuote:
     '“Com aquele sabor que faz você se sentir abraçado, reunimos gerações em torno do autêntico podrão de Pindamonhangaba.”',
   storyQuoteAuthor: '— Família Loyolas Lanches',
-  storyImage: 'https://img.usecurling.com/p/800/1000?q=street+food+cart+grill',
-  storyImages: [
-    'https://img.usecurling.com/p/800/1000?q=street+food+cart+grill',
-    'https://img.usecurling.com/p/800/1000?q=grill+burger+flames',
-  ],
+  // Last operator-saved public story gallery, retained if the tenant is offline.
+  storyImage: "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/c0f10de8-8880-5587-8264-142cb5ef2458/img_20261006_wa0079_0l1g5fx73u.jpg",
+  storyImages: ["https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/c0f10de8-8880-5587-8264-142cb5ef2458/img_20261006_wa0079_0l1g5fx73u.jpg","https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/a01ef024-1fdb-46e5-9629-4e23ba6ca9aa/Screenshot_20261007-092543.png"],
   storyCard1Title: 'Eleito Melhor Hamburgueria',
   storyCard1Desc: 'Reconhecido pela comunidade de Pindamonhangaba pelo sabor e fartura.',
   storyCard2Title: 'Classificação 5,0 Real',

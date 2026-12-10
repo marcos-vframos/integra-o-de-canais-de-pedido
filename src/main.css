@@ -1667,3 +1667,27 @@ div:has(> a[href*='goskip.dev']) {
 .order-sheet .compact-extra-grid > div > div:last-child {margin-left:auto;gap:4px;}
 @media(max-width:570px){.order-sheet .compact-recipe-grid {grid-template-columns:repeat(3,minmax(0,1fr));}.order-sheet .compact-recipe-grid .sc-check-row {flex-wrap:wrap;}.order-sheet .order-sheet-header.order-sheet-has-preview {padding:12px;gap:8px;}.order-sheet-live-preview {max-height:180px;}.order-sheet .compact-extra-grid > div > div:last-child {width:100%;justify-content:center;}}
 @media(max-width:360px){.order-sheet .compact-recipe-grid {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Two rows, with horizontal access on narrow phones; keep all controls operable. */
+.order-sheet .compact-recipe-grid,.order-sheet .compact-extra-grid {display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,max-content);grid-template-columns:none;grid-auto-columns:minmax(106px,1fr);gap:4px;overflow-x:auto;padding-bottom:3px;}
+.order-sheet .compact-recipe-grid > .order-ingredient-row {padding:4px;gap:2px;}
+.order-sheet .compact-recipe-grid > :not(.order-ingredient-row) {grid-column:auto;grid-row:span 2;min-width:150px;}
+.order-sheet .compact-recipe-grid .sc-check-row {font-size:11px;gap:3px;flex-wrap:nowrap;}
+.order-sheet .compact-recipe-grid .ingredient-image,.order-sheet .compact-extra-grid .ingredient-image {width:20px;height:20px;}
+.order-sheet .compact-recipe-grid button,.order-sheet .compact-extra-grid button {min-width:28px;min-height:28px;width:28px;height:28px;}
+.order-sheet .compact-extra-grid > div {padding:4px;gap:3px;min-width:0;}
+.order-sheet .compact-extra-grid > div > div:last-child {width:100%;justify-content:center;}
+.order-sheet .order-bread-option {min-height:44px;padding:5px;gap:5px;flex-direction:row;align-items:center;}
+.order-sheet .order-bread-option .food-layer-image {width:38px;}
+.order-sheet .order-sheet-header.order-sheet-has-preview {grid-template-rows:auto auto;align-items:center;}
+.order-sheet .order-sheet-live-preview {max-height:none;overflow:visible;align-self:center;}
+.order-sheet-live-preview .sandwich-preview {max-width:210px;padding:3px 48px 3px 3px;}
+.order-sheet-live-preview .sandwich-photo-stack {gap:0;}
+.order-sheet-live-preview .sandwich-photo-bread {height:34px;aspect-ratio:auto;}
+.order-sheet-live-preview .sandwich-photo-bottom {height:17px;}
+.order-sheet-live-preview .sandwich-photo-bread .food-layer-image {height:100%;width:100%;object-fit:contain;}
+.order-sheet-live-preview .sandwich-photo-layer {gap:0;}
+.order-sheet-live-preview .sandwich-photo-piece {height:12px;aspect-ratio:auto;overflow:visible;}
+.order-sheet-live-preview .sandwich-photo-sauce .sandwich-photo-piece {height:5px;aspect-ratio:auto;}
+.order-sheet-live-preview .sandwich-photo-name {font-size:8px;line-height:1;}
+@media(max-width:570px){.order-sheet .compact-recipe-grid,.order-sheet .compact-extra-grid {grid-auto-columns:minmax(104px,1fr);}.order-sheet-live-preview .sandwich-preview {max-width:160px;}}
