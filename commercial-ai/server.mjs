@@ -13,7 +13,7 @@ const app=http.createServer(async(req,res)=>{
  const json=(code,v)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(v))};
  const u=new URL(req.url,'http://localhost');try{
  if(req.method==='GET'&&u.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(await readFile(new URL('./index.html',import.meta.url)))}
- if(req.method==='GET'&&u.pathname==='/catalogo-verificado'){const products=await liveCatalog();return json(200,{source:'Supabase homologacao',captured:'2026-12-09',availability:'unverified',orderAllowed:false,products})}
+ if(req.method==='GET'&&u.pathname==='/catalogo-verificado'){const products=await liveCatalog();return json(200,{source:'Supabase homologacao',captured:'2026-12-09',availability:'lab-stock',orderAllowed:false,products})}
  if(req.method==='GET'&&u.pathname==='/health')return json(200,{environment:'homologacao',catalog:'ficticio',liveOrders:false,openaiEnabled:process.env.ENABLE_OPENAI_TEST==='yes',calls:ai.calls});
  if(req.method==='GET'&&u.pathname==='/webhook'){if(!process.env.META_VERIFY_TOKEN||u.searchParams.get('hub.mode')!=='subscribe'||u.searchParams.get('hub.verify_token')!==process.env.META_VERIFY_TOKEN)return json(403,{error:'forbidden'});return res.end(u.searchParams.get('hub.challenge')||'')}
  if(req.method!=='POST')return json(404,{error:'not found'});
@@ -25,8 +25,14 @@ const app=http.createServer(async(req,res)=>{
  const data=JSON.parse(body);
  if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});
  if(u.pathname.startsWith('/lab-')){const st=db.get('demo-'+token,data.customer);if(st.paused||st.mode!=='assistido'||st.status==='humano')return json(409,{error:'assisted mode required'});}
+ if(u.pathname==='/lab-queue'||u.pathname==='/lab-advance'){
+ const env=process.env;if(env.LAB_SUPABASE_URL!=='https://rychgdtnasghreajpldf.supabase.co'||!env.LAB_SUPABASE_ORDER_SECRET)return json(503,{error:'disabled'});
+ const advance=u.pathname==='/lab-advance';const args={p_secret:env.LAB_SUPABASE_ORDER_SECRET,p_tenant:'demo-'+token};if(advance){args.p_id=String(data.id);args.p_expected=String(data.expected);}
+ const r=await fetch(env.LAB_SUPABASE_URL+'/rest/v1/rpc/'+(advance?'ai_lab_advance':'ai_lab_queue'),{method:'POST',headers:{apikey:env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify(args),signal:AbortSignal.timeout(8000)});
+ if(!r.ok)return json(409,{error:'queue operation rejected'});return json(200,await r.json());
+ }
  if(u.pathname==='/lab-quote'){
- const products=await liveCatalog();const p=products.find(x=>x.code===data.code);if(!p||!Number.isInteger(data.qty)||data.qty<1||data.qty>10)return json(400,{error:'invalid item'});
+ const products=await liveCatalog();const p=products.find(x=>x.code===data.code);if(!p||!Number.isInteger(data.qty)||data.qty<1||data.qty>10||data.qty>p.stock)return json(400,{error:'invalid item'});
  if(db.db.prepare('select count(*) n from lab_quotes where token=?').get(token).n>=20)return json(429,{error:'limit'});
  const id=randomUUID();db.db.prepare('insert into lab_quotes values(?,?,?,?,?,?,?)').run(token,data.customer,id,p.code,data.qty,p.priceCents*data.qty,'quoted');return json(200,{id,name:p.name,qty:data.qty,totalCents:p.priceCents*data.qty,payment:'pix',delivery:'retirada',status:'quoted'});
  }
@@ -37,7 +43,7 @@ const app=http.createServer(async(req,res)=>{
  const p=(await liveCatalog()).find(x=>x.code===q.code);if(!p||p.priceCents*q.qty!==q.total)return json(409,{error:'price changed'});
  const env=process.env;if(!env.LAB_SUPABASE_ORDER_SECRET)return json(503,{error:'disabled'});
  const r=await fetch(env.LAB_SUPABASE_URL+'/rest/v1/rpc/ai_lab_record',{method:'POST',headers:{apikey:env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_secret:env.LAB_SUPABASE_ORDER_SECRET,p_tenant:'demo-'+token,p_request:q.id,p_items:[{code:q.code,qty:q.qty}],p_payment:'pix'}),signal:AbortSignal.timeout(8000)});
- if(!r.ok)return json(502,{error:'isolated recording failed'});const result=await r.json();db.db.prepare("update lab_quotes set status='recorded' where id=?").run(q.id);return json(200,{status:'recorded',...result});
+ if(!r.ok)return json(409,{error:'isolated recording failed or stock unavailable'});const result=await r.json();db.db.prepare("update lab_quotes set status='recorded' where id=?").run(q.id);return json(200,{status:'recorded',...result});
  }
  if(u.pathname==='/state'){const s=db.get('demo-'+token,String(data.customer||'a'));return json(200,{state:s,total:db.sum(s),calls:ai.calls})}
  if(u.pathname==='/event'){if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});if(db.get('demo-'+token,data.customer).events.length>=200)return json(429,{error:'demo capacity'});return json(200,db.act('demo-'+token,data.customer,data.event))}
