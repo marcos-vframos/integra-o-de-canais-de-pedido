@@ -171,19 +171,19 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         {visibleMenu.length === 0 ? (
           <p className="sc-empty">Nenhum item encontrado.</p>
         ) : (
-          <div className="sc-product-accordion">
+          <div className="sc-product-accordion" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 135px),1fr))",gap:6,alignItems:"start"}}>
             {visibleMenu.map((item) => (
-              <div key={item.id} className="sc-product-entry">
+              <div key={item.id} className="sc-product-entry" style={{minWidth:0,gridColumn:expandedProductId===item.id?"1 / -1":undefined}}>
               <button
                 type="button"
-                className="sc-product-summary"
+                className="sc-product-summary" style={{display:"grid",gridTemplateColumns:"1fr auto",gap:4,padding:8,minHeight:48,alignItems:"center",textAlign:"left",width:"100%"}}
                 aria-expanded={expandedProductId===item.id}
                 aria-controls={expandedProductId===item.id?'product-options-'+item.id:undefined}
                 onClick={() => {if(expandedProductId===item.id)onCloseProduct?.();else if(item.category==='Complementos')onAddToCart(item);else onOpenCustomize(item)}}
               >
                 <span className="font-mono text-sky-300">#{productQuickCode(item)}</span>
-                <span className="sc-product-name">{item.name}</span>
-                <span className="sc-product-amount sc-tabular">{fmtBRL(item.price)}</span>
+                <span className="sc-product-name" style={{gridColumn:"1 / -1",whiteSpace:"normal",overflowWrap:"anywhere",fontSize:12,gridRow:2}}>{item.name}</span>
+                <span className="sc-product-amount sc-tabular" style={{fontSize:11,gridColumn:1,gridRow:3}}>{fmtBRL(item.price)}</span>
                 <ChevronDown size={16} aria-hidden="true" className={expandedProductId===item.id?'rotate-180':''}/>
               </button>
               {expandedProductId===item.id&&<div id={'product-options-'+item.id} className="sc-product-options">{productCustomizer}</div>}
