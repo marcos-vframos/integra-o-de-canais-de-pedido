@@ -7,7 +7,7 @@ import {loadCatalog} from './catalog-contract.mjs';
 import {liveCatalog} from './supabase-lab.mjs';
 const db=createStore(process.env.LAB_DB||'lab.sqlite');
 const ai=createAI();
-db.db.exec('CREATE TABLE IF NOT EXISTS demo_tokens(token TEXT PRIMARY KEY, created INTEGER)');
+db.db.exec('CREATE TABLE IF NOT EXISTS demo_tokens(token TEXT PRIMARY KEY, created INTEGER); CREATE TABLE IF NOT EXISTS lab_quotes(token TEXT,customer TEXT,id TEXT PRIMARY KEY,code TEXT,qty INTEGER,total INTEGER,status TEXT)');
 const app=http.createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
  const json=(code,v)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(v))};
@@ -24,6 +24,20 @@ const app=http.createServer(async(req,res)=>{
  const token=String(req.headers.authorization||'').replace(/^Bearer /,'');if(!/^[a-f0-9-]{36}$/.test(token)||!db.db.prepare('SELECT token FROM demo_tokens WHERE token=?').get(token))return json(401,{error:'session'});
  const data=JSON.parse(body);
  if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});
+ if(u.pathname==='/lab-quote'){
+ const products=await liveCatalog();const p=products.find(x=>x.code===data.code);if(!p||!Number.isInteger(data.qty)||data.qty<1||data.qty>10)return json(400,{error:'invalid item'});
+ if(db.db.prepare('select count(*) n from lab_quotes where token=?').get(token).n>=20)return json(429,{error:'limit'});
+ const id=randomUUID();db.db.prepare('insert into lab_quotes values(?,?,?,?,?,?,?)').run(token,data.customer,id,p.code,data.qty,p.priceCents*data.qty,'quoted');return json(200,{id,name:p.name,qty:data.qty,totalCents:p.priceCents*data.qty,payment:'pix',delivery:'retirada',status:'quoted'});
+ }
+ if(u.pathname==='/lab-confirm'||u.pathname==='/lab-approve'){
+ const q=db.db.prepare('select * from lab_quotes where token=? and customer=? and id=?').get(token,data.customer,String(data.id));if(!q)return json(404,{error:'quote'});
+ if(u.pathname==='/lab-confirm'){if(data.confirm!==true||q.status!=='quoted')return json(409,{error:'confirmation required'});db.db.prepare("update lab_quotes set status='confirmed' where id=?").run(q.id);return json(200,{status:'confirmed'})}
+ if(q.status!=='confirmed'&&q.status!=='recorded'||data.approve!==true)return json(409,{error:'approval required'});
+ const p=(await liveCatalog()).find(x=>x.code===q.code);if(!p||p.priceCents*q.qty!==q.total)return json(409,{error:'price changed'});
+ const env=process.env;if(!env.LAB_SUPABASE_ORDER_SECRET)return json(503,{error:'disabled'});
+ const r=await fetch(env.LAB_SUPABASE_URL+'/rest/v1/rpc/ai_lab_record',{method:'POST',headers:{apikey:env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_secret:env.LAB_SUPABASE_ORDER_SECRET,p_tenant:'demo-'+token,p_request:q.id,p_items:[{code:q.code,qty:q.qty}],p_payment:'pix'}),signal:AbortSignal.timeout(8000)});
+ if(!r.ok)return json(502,{error:'isolated recording failed'});const result=await r.json();db.db.prepare("update lab_quotes set status='recorded' where id=?").run(q.id);return json(200,{status:'recorded',...result});
+ }
  if(u.pathname==='/state'){const s=db.get('demo-'+token,String(data.customer||'a'));return json(200,{state:s,total:db.sum(s),calls:ai.calls})}
  if(u.pathname==='/event'){if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});if(db.get('demo-'+token,data.customer).events.length>=200)return json(429,{error:'demo capacity'});return json(200,db.act('demo-'+token,data.customer,data.event))}
  // public demo never invokes paid services or receives real personal data.
