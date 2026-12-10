@@ -9,9 +9,29 @@ const db=createStore(process.env.LAB_DB||'lab.sqlite');
 const ai=createAI();
 db.db.exec('CREATE TABLE IF NOT EXISTS demo_tokens(token TEXT PRIMARY KEY, created INTEGER); CREATE TABLE IF NOT EXISTS lab_quotes(token TEXT,customer TEXT,id TEXT PRIMARY KEY,code TEXT,qty INTEGER,total INTEGER,status TEXT)');
 db.db.exec('CREATE TABLE IF NOT EXISTS lab_quote_items(id TEXT PRIMARY KEY,items TEXT NOT NULL)');
-const app=http.createServer(async(req,res)=>{
+const durable=process.env.LAB_DURABLE==='yes';
+if(durable&&(process.env.LAB_SUPABASE_URL!=='https://rychgdtnasghreajpldf.supabase.co'||!process.env.LAB_SUPABASE_ORDER_SECRET||!process.env.LAB_SUPABASE_KEY))throw Error('durable homologation configuration required');
+async function snapshot(token,version,payload){
+ const r=await fetch(process.env.LAB_SUPABASE_URL+'/rest/v1/rpc/ai_lab_snapshot',{method:'POST',headers:{apikey:process.env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_secret:process.env.LAB_SUPABASE_ORDER_SECRET,p_token:token,p_version:version,p_payload:payload}),signal:AbortSignal.timeout(8000)});
+ if(!r.ok)throw Error('snapshot unavailable');return r.json()
+}
+function dump(t){return {tokens:db.db.prepare('select * from demo_tokens where token=?').all(t),sessions:db.db.prepare('select * from sessions where tenant=?').all('demo-'+t),orders:db.db.prepare('select * from orders where tenant=?').all('demo-'+t),quotes:db.db.prepare('select * from lab_quotes where token=?').all(t),items:db.db.prepare('select i.* from lab_quote_items i join lab_quotes q on i.id=q.id where q.token=?').all(t)}}
+function hydrate(t,p){db.db.exec('BEGIN IMMEDIATE');try{
+ db.db.prepare('delete from lab_quote_items where id in (select id from lab_quotes where token=?)').run(t);
+ for(const [table,key,val] of [['demo_tokens','token',t],['sessions','tenant','demo-'+t],['orders','tenant','demo-'+t],['lab_quotes','token',t]])db.db.prepare('delete from '+table+' where '+key+'=?').run(val);
+ for(const [table,rows,cols] of [['demo_tokens',p.tokens,['token','created']],['sessions',p.sessions,['tenant','customer','data']],['orders',p.orders,['tenant','id','customer','data']],['lab_quotes',p.quotes,['token','customer','id','code','qty','total','status']],['lab_quote_items',p.items,['id','items']]])for(const row of rows)db.db.prepare('insert into '+table+' ('+cols.join(',')+') values ('+cols.map(()=>'?').join(',')+')').run(...cols.map(c=>row[c]));
+ db.db.exec('COMMIT')}catch(e){db.db.exec('ROLLBACK');throw e}}
+async function staffAuthorized(req){
+ const token=String(req.headers['x-staff-token']||'');
+ if(token.length<20||token.length>4096)return false;
+ const r=await fetch(process.env.LAB_SUPABASE_URL+'/auth/v1/user',{headers:{apikey:process.env.LAB_SUPABASE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
+ if(!r.ok)return false;const u=await r.json();return !!u.id&&u.app_metadata?.loyola_lab_staff===true;
+}
+let serial=Promise.resolve();
+async function handle(req,res){
  res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'");
- const json=(code,v)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(v))};
+ let persistenceToken='',version=0,hydrated=false;
+ const json=async(code,v)=>{try{if(durable&&code>=200&&code<300&&persistenceToken){await snapshot(persistenceToken,version,dump(persistenceToken));}res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(v))}catch{res.writeHead(503,{'Content-Type':'application/json'});res.end(JSON.stringify({error:'persistent storage unavailable; retry'}))}};
  const u=new URL(req.url,'http://localhost');try{
  if(req.method==='GET'&&u.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(await readFile(new URL('./index.html',import.meta.url)))}
  if(req.method==='GET'&&u.pathname==='/catalogo-verificado'){const products=await liveCatalog();return json(200,{source:'Supabase homologacao',captured:'2026-12-09',availability:'lab-stock',orderAllowed:false,products})}
@@ -21,11 +41,18 @@ const app=http.createServer(async(req,res)=>{
  let chunks=[],n=0;for await(const chunk of req){n+=chunk.length;if(n>350000)return json(413,{error:'too large'});chunks.push(chunk)}const body=Buffer.concat(chunks);
  if(u.pathname==='/webhook'){if(!process.env.META_APP_SECRET)return json(503,{error:'not configured'});const expected=Buffer.from('sha256='+createHmac('sha256',process.env.META_APP_SECRET).update(body).digest('hex')),sig=Buffer.from(String(req.headers['x-hub-signature-256']||''));if(sig.length!==expected.length||!timingSafeEqual(sig,expected))return json(403,{error:'signature'});JSON.parse(body);return json(200,{received:true,processed:false})}
  const origin=req.headers.origin;if(origin&&new URL(origin).host!==req.headers.host)return json(403,{error:'origin'});
- if(u.pathname==='/session'){const prior=String(req.headers.authorization||'').replace(/^Bearer /,'');if(db.db.prepare('SELECT token FROM demo_tokens WHERE token=?').get(prior))return json(200,{token:prior,catalog});if(db.db.prepare('SELECT count(*) n FROM demo_tokens').get().n>=200)return json(429,{error:'demo capacity'});const token=randomUUID();db.db.prepare('INSERT INTO demo_tokens VALUES(?,?)').run(token,Date.now());return json(201,{token,catalog})}
+ if(durable){const t=String(req.headers.authorization||'').replace(/^Bearer /,'');if(/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(t)){const saved=await snapshot(t,null,null);version=saved.version;hydrate(t,saved.payload||{tokens:[],sessions:[],orders:[],quotes:[],items:[]});persistenceToken=t;}}
+ if(u.pathname==='/session'){const prior=String(req.headers.authorization||'').replace(/^Bearer /,'');if(db.db.prepare('SELECT token FROM demo_tokens WHERE token=?').get(prior))return json(200,{token:prior,catalog});if(db.db.prepare('SELECT count(*) n FROM demo_tokens').get().n>=200)return json(429,{error:'demo capacity'});const token=randomUUID();persistenceToken=token;version=0;db.db.prepare('INSERT INTO demo_tokens VALUES(?,?)').run(token,Date.now());return json(201,{token,catalog})}
  const token=String(req.headers.authorization||'').replace(/^Bearer /,'');if(!/^[a-f0-9-]{36}$/.test(token)||!db.db.prepare('SELECT token FROM demo_tokens WHERE token=?').get(token))return json(401,{error:'session'});
  const data=JSON.parse(body);
+ if(u.pathname==='/staff-login'&&durable){
+ if(typeof data.email!=='string'||typeof data.password!=='string'||data.email.length>254||data.password.length>256)return json(400,{error:'invalid credentials'});
+ const r=await fetch(process.env.LAB_SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:process.env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:data.email,password:data.password}),signal:AbortSignal.timeout(8000)});
+ if(!r.ok)return json(403,{error:'invalid credentials'});const u=await r.json();if(u.user?.app_metadata?.loyola_lab_staff!==true)return json(403,{error:'staff required'});return json(200,{accessToken:u.access_token});
+ }
  if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});
  if(u.pathname.startsWith('/lab-')){const st=db.get('demo-'+token,data.customer);if(st.paused||st.mode!=='assistido'||st.status==='humano')return json(409,{error:'assisted mode required'});}
+ if(durable&&(['/lab-approve','/lab-advance','/lab-queue'].includes(u.pathname)||u.pathname==='/event'&&['approve','reject','mode','pause','configure','resume'].includes(data.event?.type))&&!await staffAuthorized(req))return json(403,{error:'staff authentication required'});
  if(u.pathname==='/lab-queue'||u.pathname==='/lab-advance'){
  const env=process.env;if(env.LAB_SUPABASE_URL!=='https://rychgdtnasghreajpldf.supabase.co'||!env.LAB_SUPABASE_ORDER_SECRET)return json(503,{error:'disabled'});
  const advance=u.pathname==='/lab-advance';const args={p_secret:env.LAB_SUPABASE_ORDER_SECRET,p_tenant:'demo-'+token};if(advance){args.p_id=String(data.id);args.p_expected=String(data.expected);}
@@ -54,6 +81,7 @@ const app=http.createServer(async(req,res)=>{
  // public demo never invokes paid services or receives real personal data.
  return json(404,{error:'not found'});
  }catch{return json(400,{error:'invalid request'})}
-});
+}
+const app=http.createServer((req,res)=>{if(!durable)return handle(req,res);serial=serial.then(()=>handle(req,res)).catch(()=>{if(!res.headersSent)res.writeHead(503);res.end()})});
 app.listen(Number(process.env.PORT||8787),'0.0.0.0');
 
