@@ -20,11 +20,11 @@ export default function App() {
         <BackendStatusNotice />
         <Toaster />
         <Sonner />
-        <PublicPilotGate><PublicAggregateMetrics/><Routes>
+        <PublicAggregateMetrics/><Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/loja" element={<Suspense fallback={<p role="status">Carregando loja…</p>}><LojaPublica /></Suspense>} />
+          <Route path="/loja" element={<PublicPilotGate><Suspense fallback={<p role="status">Carregando loja…</p>}><LojaPublica /></Suspense></PublicPilotGate>} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes></PublicPilotGate>
+        </Routes>
       </TooltipProvider>
     </LandingProvider>
     </ThemeProvider></PilotRuntimeProvider>
