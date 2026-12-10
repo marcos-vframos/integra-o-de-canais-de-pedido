@@ -1,0 +1,4067 @@
+{
+  "source": "Supabase production read-only snapshot",
+  "captured": "2026-12-09",
+  "availability": "not verified; no production stock copied",
+  "products": [
+    {
+      "code": "b-agua500",
+      "name": "Água Mineral 500ml",
+      "category": "Bebidas",
+      "priceCents": 300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-agua-500"
+        }
+      ]
+    },
+    {
+      "code": "b-refri1l",
+      "name": "Refrigerante 1L",
+      "category": "Bebidas",
+      "priceCents": 1000,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-1l"
+        }
+      ]
+    },
+    {
+      "code": "b-refri2l",
+      "name": "Refrigerante 2L",
+      "category": "Bebidas",
+      "priceCents": 1000,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-2l"
+        }
+      ]
+    },
+    {
+      "code": "b-refri2lmarca",
+      "name": "Refrigerante 2L (Coca, Fanta, Sprite, Antártica)",
+      "category": "Bebidas",
+      "priceCents": 1500,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-2l"
+        }
+      ]
+    },
+    {
+      "code": "b-refri600",
+      "name": "Refrigerante 600ml",
+      "category": "Bebidas",
+      "priceCents": 800,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-600"
+        }
+      ]
+    },
+    {
+      "code": "b-refrilata",
+      "name": "Refrigerante Lata",
+      "category": "Bebidas",
+      "priceCents": 600,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-lata"
+        }
+      ]
+    },
+    {
+      "code": "b-suco",
+      "name": "Suco natural",
+      "category": "Bebidas",
+      "priceCents": 800,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-suco"
+        }
+      ]
+    },
+    {
+      "code": "c-americano",
+      "name": "Americano",
+      "category": "Carnes",
+      "priceCents": 1600,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-contrafile",
+      "name": "Contra-Filé",
+      "category": "Carnes",
+      "priceCents": 2300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-max",
+      "name": "Max",
+      "category": "Carnes",
+      "priceCents": 2100,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-misto",
+      "name": "Misto Quente",
+      "category": "Carnes",
+      "priceCents": 1300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        }
+      ]
+    },
+    {
+      "code": "c-xbacon",
+      "name": "X-Bacon",
+      "category": "Carnes",
+      "priceCents": 2400,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xbaconegg",
+      "name": "X-Bacon Egg",
+      "category": "Carnes",
+      "priceCents": 2450,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xburguer",
+      "name": "X-Burguer",
+      "category": "Carnes",
+      "priceCents": 1500,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        }
+      ]
+    },
+    {
+      "code": "c-xcalabresa",
+      "name": "X-Calabresa",
+      "category": "Carnes",
+      "priceCents": 2400,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcalabresaegg",
+      "name": "X-Calabresa Egg",
+      "category": "Carnes",
+      "priceCents": 2450,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcontrafile",
+      "name": "X-Contra-Filé",
+      "category": "Carnes",
+      "priceCents": 2500,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcontrafilebacon",
+      "name": "X-Contra-Filé Bacon",
+      "category": "Carnes",
+      "priceCents": 2900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcontrafilebaconegg",
+      "name": "X-Contra-Filé Bacon Egg",
+      "category": "Carnes",
+      "priceCents": 2950,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcontrafilecalabresa",
+      "name": "X-Contra-Filé Calabresa",
+      "category": "Carnes",
+      "priceCents": 2900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcontrafilecalabresaegg",
+      "name": "X-Contra-Filé Calabresa Egg",
+      "category": "Carnes",
+      "priceCents": 2950,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcontrafileegg",
+      "name": "X-Contra-Filé Egg",
+      "category": "Carnes",
+      "priceCents": 2700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xcontrafiletudo",
+      "name": "X-Contra-Filé Tudo",
+      "category": "Carnes",
+      "priceCents": 3200,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-contrafile"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xegg",
+      "name": "X-Egg",
+      "category": "Carnes",
+      "priceCents": 1900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xmax",
+      "name": "X Max",
+      "category": "Carnes",
+      "priceCents": 2200,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xmaxbacon",
+      "name": "X Max Bacon",
+      "category": "Carnes",
+      "priceCents": 2700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xmaxbaconegg",
+      "name": "X Max Bacon Egg",
+      "category": "Carnes",
+      "priceCents": 2750,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xmaxcalabresa",
+      "name": "X Max Calabresa",
+      "category": "Carnes",
+      "priceCents": 2700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xmaxcalabresaegg",
+      "name": "X Max Calabresa Egg",
+      "category": "Carnes",
+      "priceCents": 2750,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xmaxegg",
+      "name": "X Max Egg",
+      "category": "Carnes",
+      "priceCents": 2300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xmaxtudo",
+      "name": "X Max Tudo",
+      "category": "Carnes",
+      "priceCents": 3000,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 3,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xsalada",
+      "name": "X-Salada",
+      "category": "Carnes",
+      "priceCents": 1700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "c-xtudo",
+      "name": "X-Tudo",
+      "category": "Carnes",
+      "priceCents": 2600,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "combo-casal1",
+      "name": "Combo Casal 01 — 2 X-Tudo + Batata + Refri 1L",
+      "category": "Combos",
+      "priceCents": 7500,
+      "recipe": [
+        {
+          "qty": 2,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-milho"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-300"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-1l"
+        }
+      ]
+    },
+    {
+      "code": "combo-casal2",
+      "name": "Combo Casal 02 — 2 X-Bacon + Batata + Refri 1L",
+      "category": "Combos",
+      "priceCents": 7300,
+      "recipe": [
+        {
+          "qty": 2,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-milho"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-300"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-1l"
+        }
+      ]
+    },
+    {
+      "code": "combo-ind1",
+      "name": "Combo Individual 01 — X-Tudo + Batata + Refri Lata",
+      "category": "Combos",
+      "priceCents": 5000,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-300"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-lata"
+        }
+      ]
+    },
+    {
+      "code": "combo-ind2",
+      "name": "Combo Individual 02 — X-Bacon + Batata + Refri Lata",
+      "category": "Combos",
+      "priceCents": 4900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-300"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-lata"
+        }
+      ]
+    },
+    {
+      "code": "combo-infantil",
+      "name": "Combo Infantil — X-Burguer + Batata + Refri 200ml",
+      "category": "Combos",
+      "priceCents": 3300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-hamburguer"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-300"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-refri-200"
+        }
+      ]
+    },
+    {
+      "code": "e-especialgourmet",
+      "name": "Especial Gourmet",
+      "category": "Gourmet",
+      "priceCents": 4500,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-catupiry"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cheddar"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "e-xbrocolis",
+      "name": "X-Brócolis (com Bacon)",
+      "category": "Especial",
+      "priceCents": 2400,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-brocolis"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-catupiry"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        }
+      ]
+    },
+    {
+      "code": "f-carijo",
+      "name": "Carijó",
+      "category": "Frango",
+      "priceCents": 2100,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-file",
+      "name": "Filé",
+      "category": "Frango",
+      "priceCents": 2100,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xcarijo",
+      "name": "X-Carijó",
+      "category": "Frango",
+      "priceCents": 2300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xcarijobacon",
+      "name": "X-Carijó Bacon",
+      "category": "Frango",
+      "priceCents": 2700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xcarijobaconegg",
+      "name": "X-Carijó Bacon Egg",
+      "category": "Frango",
+      "priceCents": 2750,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xcarijocalabresa",
+      "name": "X-Carijó Calabresa",
+      "category": "Frango",
+      "priceCents": 2700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xcarijocalabresaegg",
+      "name": "X-Carijó Calabresa Egg",
+      "category": "Frango",
+      "priceCents": 2750,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xcarijoegg",
+      "name": "X-Carijó Egg",
+      "category": "Frango",
+      "priceCents": 2300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xcarijotudo",
+      "name": "X-Carijó Tudo",
+      "category": "Frango",
+      "priceCents": 2900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-frango-desfiado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xfile",
+      "name": "X-Filé",
+      "category": "Frango",
+      "priceCents": 2200,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xfilebacon",
+      "name": "X-Filé Bacon",
+      "category": "Frango",
+      "priceCents": 2700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xfilebaconegg",
+      "name": "X-Filé Bacon Egg",
+      "category": "Frango",
+      "priceCents": 2750,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xfilecalabresa",
+      "name": "X-Filé Calabresa",
+      "category": "Frango",
+      "priceCents": 2700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xfilecalabresaegg",
+      "name": "X-Filé Calabresa Egg",
+      "category": "Frango",
+      "priceCents": 2750,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xfileegg",
+      "name": "X-Filé Egg",
+      "category": "Frango",
+      "priceCents": 2300,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "f-xfiletudo",
+      "name": "X-Filé Tudo",
+      "category": "Frango",
+      "priceCents": 2900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-file-frango"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-hamburguergourmet",
+      "name": "Hambúrguer Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2200,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-xbaconegggourmet",
+      "name": "X-Bacon Egg Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2950,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-xbacongourmet",
+      "name": "X-Bacon Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-xburguergourmet",
+      "name": "X-Burguer Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2200,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        }
+      ]
+    },
+    {
+      "code": "g-xcalabresaegggourmet",
+      "name": "X-Calabresa Egg Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2950,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-xcalabresagourmet",
+      "name": "X-Calabresa Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-xegggourmet",
+      "name": "X-Egg Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2600,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-xsaladagourmet",
+      "name": "X-Salada Gourmet",
+      "category": "Gourmet",
+      "priceCents": 2400,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "g-xtudogourmet",
+      "name": "X-Tudo Gourmet",
+      "category": "Gourmet",
+      "priceCents": 3200,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-carne-gourmet"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-apresuntado"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-hotdog",
+      "name": "Hotdog",
+      "category": "Hot-Dog",
+      "priceCents": 1500,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-paolinguica",
+      "name": "Pão c/ Linguiça",
+      "category": "Especial",
+      "priceCents": 2200,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 2,
+          "ingredientId": "ing-linguica"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese-casa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-vinagrete"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-xhotdog",
+      "name": "X-Hotdog",
+      "category": "Hot-Dog",
+      "priceCents": 1700,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-xhotdogbacon",
+      "name": "X-Hotdog Bacon",
+      "category": "Hot-Dog",
+      "priceCents": 2400,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-xhotdogbaconegg",
+      "name": "X-Hotdog Bacon Egg",
+      "category": "Hot-Dog",
+      "priceCents": 2450,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-xhotdogcalabresa",
+      "name": "X-Hotdog Calabresa",
+      "category": "Hot-Dog",
+      "priceCents": 2400,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-xhotdogcalabresaegg",
+      "name": "X-Hotdog Calabresa Egg",
+      "category": "Hot-Dog",
+      "priceCents": 2450,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-xhotdogegg",
+      "name": "X-Hotdog Egg",
+      "category": "Hot-Dog",
+      "priceCents": 1900,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    },
+    {
+      "code": "h-xhotdogtudo",
+      "name": "X-Hotdog Tudo",
+      "category": "Hot-Dog",
+      "priceCents": 2600,
+      "recipe": [
+        {
+          "qty": 1,
+          "ingredientId": "ing-pao"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-salsicha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-bacon"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ovo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-calabresa"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-queijo"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-maionese"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-ketchup"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-mostarda"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-batata-palha"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-alface"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-cebola"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-tomate"
+        },
+        {
+          "qty": 1,
+          "ingredientId": "ing-milho"
+        }
+      ]
+    }
+  ]
+}
