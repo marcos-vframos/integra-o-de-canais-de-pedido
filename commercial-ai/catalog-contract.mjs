@@ -1,0 +1,3 @@
+import {readFileSync} from 'node:fs';
+export function loadCatalog(){const d=JSON.parse(readFileSync(new URL('./catalog-snapshot.json',import.meta.url),'utf8'));const codes=new Set();for(const p of d.products){if(!p.code||codes.has(p.code)||!p.name||!Number.isSafeInteger(p.priceCents)||p.priceCents<0||!Array.isArray(p.recipe))throw Error('Invalid catalog');codes.add(p.code)}return d}
+export function quoteSnapshot(code,qty){if(!Number.isSafeInteger(qty)||qty<1||qty>99)throw Error('Invalid quantity');const p=loadCatalog().products.find(x=>x.code===code);if(!p)throw Error('Unknown product');return {code:p.code,name:p.name,qty,totalCents:p.priceCents*qty,availability:'unverified',orderAllowed:false}}
