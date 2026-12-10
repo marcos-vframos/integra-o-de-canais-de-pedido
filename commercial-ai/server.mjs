@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createStore,catalog} from './core.mjs';
 import {createAI} from './ai-adapter.mjs';
 import {loadCatalog} from './catalog-contract.mjs';
+import {liveCatalog} from './supabase-lab.mjs';
 const db=createStore(process.env.LAB_DB||'lab.sqlite');
 const ai=createAI();
 db.db.exec('CREATE TABLE IF NOT EXISTS demo_tokens(token TEXT PRIMARY KEY, created INTEGER)');
@@ -12,7 +13,7 @@ const app=http.createServer(async(req,res)=>{
  const json=(code,v)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(v))};
  const u=new URL(req.url,'http://localhost');try{
  if(req.method==='GET'&&u.pathname==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(await readFile(new URL('./index.html',import.meta.url)))}
- if(req.method==='GET'&&u.pathname==='/catalogo-verificado'){const d=loadCatalog();return json(200,{source:d.source,captured:d.captured,availability:'unverified',orderAllowed:false,products:d.products.map(({code,name,category,priceCents})=>({code,name,category,priceCents}))})}
+ if(req.method==='GET'&&u.pathname==='/catalogo-verificado'){const products=await liveCatalog();return json(200,{source:'Supabase homologacao',captured:'2026-12-09',availability:'unverified',orderAllowed:false,products})}
  if(req.method==='GET'&&u.pathname==='/health')return json(200,{environment:'homologacao',catalog:'ficticio',liveOrders:false,openaiEnabled:process.env.ENABLE_OPENAI_TEST==='yes',calls:ai.calls});
  if(req.method==='GET'&&u.pathname==='/webhook'){if(!process.env.META_VERIFY_TOKEN||u.searchParams.get('hub.mode')!=='subscribe'||u.searchParams.get('hub.verify_token')!==process.env.META_VERIFY_TOKEN)return json(403,{error:'forbidden'});return res.end(u.searchParams.get('hub.challenge')||'')}
  if(req.method!=='POST')return json(404,{error:'not found'});
