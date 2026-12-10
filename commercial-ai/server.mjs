@@ -24,6 +24,7 @@ const app=http.createServer(async(req,res)=>{
  const token=String(req.headers.authorization||'').replace(/^Bearer /,'');if(!/^[a-f0-9-]{36}$/.test(token)||!db.db.prepare('SELECT token FROM demo_tokens WHERE token=?').get(token))return json(401,{error:'session'});
  const data=JSON.parse(body);
  if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});
+ if(u.pathname.startsWith('/lab-')){const st=db.get('demo-'+token,data.customer);if(st.paused||st.mode!=='assistido'||st.status==='humano')return json(409,{error:'assisted mode required'});}
  if(u.pathname==='/lab-quote'){
  const products=await liveCatalog();const p=products.find(x=>x.code===data.code);if(!p||!Number.isInteger(data.qty)||data.qty<1||data.qty>10)return json(400,{error:'invalid item'});
  if(db.db.prepare('select count(*) n from lab_quotes where token=?').get(token).n>=20)return json(429,{error:'limit'});
