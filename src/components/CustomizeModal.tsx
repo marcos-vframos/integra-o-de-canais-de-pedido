@@ -29,9 +29,21 @@ function CompactStrip({ children, className, label }: {children: React.ReactNode
   const move=(direction:number)=>ref.current?.scrollBy({left:direction*Math.max(80,ref.current.clientWidth*.8),behavior:'smooth'})
   return <div className="sc-compact-strip"><div className={className} ref={ref} role="region" aria-label={label} tabIndex={0}>{children}</div>{(edges.left||edges.right)&&<div className="sc-strip-nav"><button type="button" disabled={!edges.left} aria-label={'Anterior: '+label} onClick={()=>move(-1)}>‹</button><button type="button" disabled={!edges.right} aria-label={'Próximo: '+label} onClick={()=>move(1)}>›</button></div>}</div>
 }
+function CompactProductDialog({children,onClose,itemName}: {children:React.ReactNode;onClose:()=>void;itemName:string}) {
+  const ref=React.useRef<HTMLDialogElement>(null)
+  React.useEffect(()=>{
+    const el=ref.current
+    if(!el)return
+    const old=document.body.style.overflow
+    document.body.style.overflow='hidden'
+    el.showModal()
+    return ()=>{el.close();document.body.style.overflow=old}
+  },[])
+  return <dialog ref={ref} className="sc-counter-customizer-dialog" aria-label={'Personalizar '+itemName} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>{children}</dialog>
+}
 function CustomizeFrame({ sheet, inline, item, children, footer, preview, onClose }: { sheet: boolean; inline: boolean; item: MenuItem; children: React.ReactNode; footer: React.ReactNode; preview?:React.ReactNode; onClose: () => void }) {
   if (sheet) return <OrderSheet key={item.id} title={item.name} price={fmtBRL(item.price)} image={<ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover" />} preview={preview} footer={footer} onClose={onClose}>{children}</OrderSheet>
-  if (inline && preview) return <div className="sc-inline-customize sc-interactive-customize"><div className="sc-modal"><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14}/></button></div><div className="sc-interactive-hero"><div className="sc-interactive-photo"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div>{preview}</div>{children}<div className="sc-interactive-footer">{footer}</div></div></div>
+  if (inline) return <CompactProductDialog itemName={item.name} onClose={onClose}><div className="sc-inline-customize sc-interactive-customize"><div className="sc-modal"><div className="sc-modal-header"><div className="sc-compact-product-heading"><div className="sc-compact-product-thumbnail"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14}/></button></div><div className="sc-compact-product-body">{preview}{children}</div><div className="sc-interactive-footer">{footer}</div></div></div></CompactProductDialog>
   return <div className={inline ? 'sc-inline-customize' : 'sc-modal-backdrop'} onClick={inline ? undefined : onClose}><div className="sc-modal" onClick={e => e.stopPropagation()}><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14} /></button></div><div className="mb-4 h-36 w-full overflow-hidden rounded-xl bg-black/20"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div>{children}{footer}</div></div>
 }
 
