@@ -93,13 +93,21 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
   setQty,
   setRemoved,
   setAdded,
-  resolveStockItem,
+  resolveStockItem: resolveOriginalStockItem,
   gourmetFreeChoice = 'none',
   setGourmetFreeChoice,
   catupiryExtraPrice = 4,
   cheddarExtraPrice = 3,
 }) => {
   if (!item) return null
+
+  // Keep stock identity and pricing intact; simplify the displayed ingredient name.
+  const resolveStockItem = (id: string) => {
+    const stock = resolveOriginalStockItem(id)
+    if (!stock) return undefined
+    const name = stock.name.replace(/\s*\(carne bovina\)/gi, '').trim()
+    return name === stock.name ? stock : { ...stock, name }
+  }
 
   const beverage = isBeverage(item)
   const soda = hasDrinkFlavor(item)
