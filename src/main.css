@@ -1738,3 +1738,10 @@ div:has(> a[href*='goskip.dev']) {
     max-height: min(calc(84dvh / .763888889), 680px);
   }
 }
+
+/* Compact ingredient cards: remove unused vertical space without shrinking the controls. */
+.sc-counter-customizer-dialog .sc-interactive-extras{gap:4px;padding:1px}
+.sc-counter-customizer-dialog .sc-interactive-extras>div{padding:3px 4px;gap:0;justify-content:flex-start}
+.sc-counter-customizer-dialog .sc-interactive-extras>div .ingredient-image{height:23px;width:42px}
+.sc-counter-customizer-dialog .sc-interactive-extras>div>div:nth-child(2){flex:0 0 auto}
+.sc-counter-customizer-dialog .sc-interactive-extras>div>div:last-child{margin-top:auto;padding-top:3px}
