@@ -118,7 +118,7 @@ export const seedStock = (): (Omit<InventoryItem, 'id'> & { code: string })[] =>
   ing('ing-contrafile', 'Contra-Filé', 'un', 30, 8, 'Ingrediente'),
   ing('ing-carne-gourmet', 'Carne Gourmet', 'un', 30, 8, 'Ingrediente'),
   ing('ing-carne-max', 'Carne Max', 'un', 20, 5, 'Ingrediente'),
-  ing('ing-apresuntado', 'Presunto / Apresuntado', 'fatia', 120, 30, 'Ingrediente'),
+  ing('ing-apresuntado', 'Presunto', 'fatia', 120, 30, 'Ingrediente'),
   ing('ing-queijo', 'Queijo Mussarela', 'fatia', 120, 30, 'Ingrediente'),
   ing('ing-cheddar', 'Cheddar', 'porção', 40, 10, 'Ingrediente'),
   ing('ing-catupiry', 'Catupiry', 'porção', 40, 10, 'Ingrediente'),
