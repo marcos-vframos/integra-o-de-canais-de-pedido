@@ -1644,3 +1644,26 @@ div:has(> a[href*='goskip.dev']) {
   .sc-product-summary { font-size: 12px; gap: 5px; }
   .sc-product-amount { font-size: 11px; }
 }
+
+/* Gestor: one interactive exploded ingredient selector; no duplicate recipe list. */
+.sc-inline-customize.sc-interactive-customize .sc-modal{max-width:100%;width:100%;padding:12px;overflow:visible}
+.sc-interactive-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.sc-interactive-photo{height:180px;overflow:hidden;border-radius:9px;background:#101010}
+.sc-exploded-selector{min-width:0;display:flex;flex-direction:column;gap:5px}
+.sc-exploded-selector>p{font-size:11px;color:var(--silver);line-height:1.35;margin:0}
+.sc-exploded-stack{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sc-exploded-layer,.sc-exploded-bread{display:flex;align-items:center;gap:5px;width:100%;min-height:24px;min-width:0;text-align:left;font-size:11px;color:var(--silver);background:transparent;border:1px solid transparent;border-radius:4px;padding:2px}
+.sc-exploded-layer .ingredient-image,.sc-exploded-bread .food-layer-image{width:48px;height:24px;object-fit:contain;flex-shrink:0}
+.sc-exploded-layer.is-removed{border-color:var(--red);color:var(--muted)}
+.sc-exploded-layer.is-removed .ingredient-image{opacity:.3;filter:grayscale(1)}
+.sc-exploded-layer small{margin-left:auto;color:#88bd8c}
+.sc-exploded-added{color:#88bd8c}
+.sc-interactive-extras{display:grid;grid-auto-flow:column;grid-template-rows:repeat(2,max-content);grid-auto-columns:minmax(106px,1fr);gap:5px;overflow-x:auto;padding:3px}
+.sc-interactive-extras>div{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;text-align:center;border:1px solid var(--line)!important;border-radius:8px;padding:5px;min-width:0}
+.sc-interactive-extras>div .ingredient-image{width:42px;height:32px;object-fit:contain}
+.sc-interactive-extras>div>div:last-child{justify-content:center;gap:3px}
+.sc-interactive-extras .sc-round-btn{width:27px;height:30px;min-width:27px}
+.sc-interactive-footer{position:sticky;bottom:0;background:var(--surface,#151515);padding:8px 0;z-index:2}
+.sc-interactive-customize .customize-bread{padding:7px}
+.sc-interactive-customize .order-bread-option{padding:6px}
+@media(max-width:639px){.sc-interactive-hero{grid-template-columns:1fr}.sc-interactive-photo{height:115px}.sc-exploded-stack{flex-direction:row;overflow-x:auto;padding-bottom:4px}.sc-exploded-layer,.sc-exploded-bread{flex:0 0 72px;flex-direction:column;text-align:center;font-size:10px;min-height:58px}.sc-exploded-layer small{margin:0}.sc-interactive-extras{grid-auto-columns:minmax(85px,1fr)}}
