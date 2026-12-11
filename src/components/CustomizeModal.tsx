@@ -29,7 +29,7 @@ function CompactStrip({ children, className, label }: {children: React.ReactNode
   const move=(direction:number)=>ref.current?.scrollBy({left:direction*Math.max(80,ref.current.clientWidth*.8),behavior:'smooth'})
   return <div className="sc-compact-strip"><div className={className} ref={ref} role="region" aria-label={label} tabIndex={0}>{children}</div>{(edges.left||edges.right)&&<div className="sc-strip-nav"><button type="button" disabled={!edges.left} aria-label={'Anterior: '+label} onClick={()=>move(-1)}>‹</button><button type="button" disabled={!edges.right} aria-label={'Próximo: '+label} onClick={()=>move(1)}>›</button></div>}</div>
 }
-function CompactProductDialog({children,onClose,itemName}: {children:React.ReactNode;onClose:()=>void;itemName:string}) {
+function CompactProductDialog({children,onClose,itemName,storefront=false}: {children:React.ReactNode;onClose:()=>void;itemName:string;storefront?:boolean}) {
   const ref=React.useRef<HTMLDialogElement>(null)
   React.useEffect(()=>{
     const el=ref.current
@@ -39,11 +39,11 @@ function CompactProductDialog({children,onClose,itemName}: {children:React.React
     el.showModal()
     return ()=>{el.close();document.body.style.overflow=old}
   },[])
-  return <dialog ref={ref} className="sc-counter-customizer-dialog" aria-label={'Personalizar '+itemName} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>{children}</dialog>
+  return <dialog ref={ref} className={"sc-counter-customizer-dialog"+(storefront?" sc-storefront-customizer":"")} aria-label={'Personalizar '+itemName} onCancel={e=>{e.preventDefault();onClose()}} onClick={e=>{if(e.target===e.currentTarget)onClose()}}>{children}</dialog>
 }
 function CustomizeFrame({ sheet, inline, item, children, footer, preview, headerQuantity, onClose, summary, sideLayout }: { sheet: boolean; inline: boolean; item: MenuItem; children: React.ReactNode; footer: React.ReactNode; preview?:React.ReactNode; headerQuantity?:React.ReactNode; onClose: () => void; summary:React.ReactNode; sideLayout:boolean }) {
-  if (sheet) return <OrderSheet key={item.id} title={item.name} price={fmtBRL(item.price)} image={<ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover" />} preview={preview} footer={footer} onClose={onClose}>{children}{summary}</OrderSheet>
-  if (inline) return <CompactProductDialog itemName={item.name} onClose={onClose}><div className="sc-inline-customize sc-interactive-customize"><div className="sc-modal"><div className="sc-modal-header"><div className="sc-compact-product-heading"><div className="sc-compact-product-thumbnail"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div></div><div className="sc-compact-header-actions">{headerQuantity}<button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14}/></button></div></div><div className={sideLayout ? "sc-compact-workspace sc-compact-split" : "sc-compact-workspace"}><div className="sc-compact-product-body"><div className="sc-compact-config">{preview}{children}</div><div className="sc-compact-summary">{summary}</div></div><div className="sc-interactive-footer">{footer}</div></div></div></div></CompactProductDialog>
+  if (sheet && !sideLayout) return <OrderSheet key={item.id} title={item.name} price={fmtBRL(item.price)} image={<ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover" />} preview={preview} footer={footer} onClose={onClose}>{children}{summary}</OrderSheet>
+  if (inline || (sheet && sideLayout)) return <CompactProductDialog storefront={sheet} itemName={item.name} onClose={onClose}><div className="sc-inline-customize sc-interactive-customize"><div className="sc-modal"><div className="sc-modal-header"><div className="sc-compact-product-heading"><div className="sc-compact-product-thumbnail"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div></div><div className="sc-compact-header-actions">{headerQuantity}<button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14}/></button></div></div><div className={sideLayout ? "sc-compact-workspace sc-compact-split" : "sc-compact-workspace"}><div className="sc-compact-product-body"><div className="sc-compact-config">{preview}{children}</div><div className="sc-compact-summary">{summary}</div></div><div className="sc-interactive-footer">{footer}</div></div></div></div></CompactProductDialog>
   return <div className={inline ? 'sc-inline-customize' : 'sc-modal-backdrop'} onClick={inline ? undefined : onClose}><div className="sc-modal" onClick={e => e.stopPropagation()}><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14} /></button></div><div className="mb-4 h-36 w-full overflow-hidden rounded-xl bg-black/20"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div>{children}{summary}{footer}</div></div>
 }
 
@@ -118,11 +118,11 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
     .map(([ingredientId, amount]) => ({ ingredientId, qty: Number(amount) }))
   const extrasTotal = extras.reduce((sum, a) => sum + extraUnitPrice(a.ingredientId, resolveStockItem, menu) * a.qty, 0)
   const recipeKeys = new Set((item.recipe || []).map(r => resolveStockItem(r.ingredientId)?.code || resolveStockItem(r.ingredientId)?.id || r.ingredientId))
-  const otherExtras = !beverage && showBreadSelector ? availableIngredientExtras(menu, resolveStockItem).filter(ingredient => (presentation==='inline' && item.category!=='Combos' || !recipeKeys.has(ingredient.code || ingredient.id))) : []
+  const otherExtras = !beverage && showBreadSelector ? availableIngredientExtras(menu, resolveStockItem).filter(ingredient => ((presentation==='inline' || presentation==='sheet') && item.category!=='Combos' || !recipeKeys.has(ingredient.code || ingredient.id))) : []
   const currentUnitTotal = beverage ? Number(item.price) : lineUnitTotal(item, { added: extras, breadChoice }, resolveStockItem, menu)
 
   const sheet = presentation === 'sheet'
-  const interactive = presentation === 'inline' && showBreadSelector && item.category !== 'Combos'
+  const interactive = (presentation === 'inline' || presentation === 'sheet') && showBreadSelector && item.category !== 'Combos'
   const includedLayers = interactive ? sandwichPreviewLayers(item,{}, {},resolveStockItem) : []
   const activeLayers = interactive ? sandwichPreviewLayers(item,removed,added,resolveStockItem,gourmetFreeChoice) : []
   const interactivePreview = interactive ? <section className="sc-exploded-selector" aria-label="Ingredientes inclusos"><p>Toque no ingrediente para removê-lo da montagem. Toque novamente para restaurar.</p><CompactStrip className="sc-exploded-stack" label="Ingredientes inclusos"><div className="sc-exploded-bread"><FoodLayerImage code={breadChoice==='frances'?'ing-pao-frances':'ing-pao'} name={breadName(breadChoice)}/><span>Pão</span></div>{includedLayers.map(layer=><button type="button" key={layer.code} className={'sc-exploded-layer'+(removed[layer.code]?' is-removed':'')} aria-pressed={!removed[layer.code]} aria-label={(removed[layer.code]?'Restaurar ':'Remover ')+layer.name} onClick={()=>setRemoved(prev=>({...prev,[layer.code]:!prev[layer.code]}))}><IngredientImage code={layer.code} name={layer.name} premium/><span>{layer.name}{removed[layer.code]?' · Removido':''}{Number(added[layer.code])>0?' +'+added[layer.code]+' extra(s)':''}</span></button>)}{activeLayers.filter(layer=>!includedLayers.some(x=>x.code===layer.code)).map(layer=><div key={layer.code} className="sc-exploded-layer sc-exploded-added"><IngredientImage code={layer.code} name={layer.name} premium/><span>{layer.name} +{layer.qty}</span></div>)}<div className="sc-exploded-bread"><FoodLayerImage code={breadChoice==='frances'?'bread-french-base':'bread-base'} name="Base do pão"/><span>Pão</span></div></CompactStrip></section>:undefined
@@ -138,11 +138,11 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
             </button>
           </div>
   )
-  const confirmButton = <button type="button" className={sheet ? 'order-sheet-confirm' : 'sc-btn-primary'} disabled={soda && !!setBeverageFlavors && !drinkUnitCount(beverageFlavors)} onClick={onConfirm}>
+  const confirmButton = <button type="button" className={sheet && !interactive ? 'order-sheet-confirm' : 'sc-btn-primary'} disabled={soda && !!setBeverageFlavors && !drinkUnitCount(beverageFlavors)} onClick={onConfirm}>
     {sheet && <ShoppingBag size={17} aria-hidden="true" />}
     {isEditing ? 'Salvar alterações' : sheet ? 'Adicionar ao carrinho' : 'Adicionar ao pedido'}
   </button>
-  const footer = sheet ? <>
+  const footer = sheet && !interactive ? <>
     <div className="order-sheet-total" aria-live="polite"><span>Total</span><strong className="sc-tabular">{fmtBRL(total)}</strong></div>
     {!soda && <div className="order-sheet-quantity"><span className="sr-only">Quantidade</span>{quantityControl}</div>}
     {confirmButton}
@@ -162,13 +162,13 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
             <span>{resolveStockItem(a.ingredientId)?.name || a.ingredientId} × {a.qty}</span>
             <span>+ {fmtBRL(extraUnitPrice(a.ingredientId, resolveStockItem, menu) * a.qty)}</span>
           </div>)}
-          {!sheet && <div className="flex justify-between border-t border-zinc-700 pt-2 text-sm font-bold text-white"><span>Total</span><span>{fmtBRL(total)}</span></div>}
+          {(!sheet || interactive) && <div className="flex justify-between border-t border-zinc-700 pt-2 text-sm font-bold text-white"><span>Total</span><span>{fmtBRL(total)}</span></div>}
         </div>
 
   </>
 
   return (
-    <CustomizeFrame summary={summary} sideLayout={interactive} sheet={sheet} inline={presentation==='inline'} item={item} footer={footer} onClose={onClose} headerQuantity={!soda && presentation==='inline'?<div className="sc-compact-header-quantity" role="group" aria-label="Quantidade"><span>Qtd.</span>{quantityControl}</div>:undefined} preview={interactivePreview ?? (showBreadSelector&&item.category!=='Combos'?<SandwichPreview bread={breadChoice} layers={sandwichPreviewLayers(item,removed,added,resolveStockItem,gourmetFreeChoice)}/>:undefined)}>
+    <CustomizeFrame summary={summary} sideLayout={interactive} sheet={sheet} inline={presentation==='inline'} item={item} footer={footer} onClose={onClose} headerQuantity={!soda && (presentation==='inline' || interactive)?<div className="sc-compact-header-quantity" role="group" aria-label="Quantidade"><span>Qtd.</span>{quantityControl}</div>:undefined} preview={interactivePreview ?? (showBreadSelector&&item.category!=='Combos'?<SandwichPreview bread={breadChoice} layers={sandwichPreviewLayers(item,removed,added,resolveStockItem,gourmetFreeChoice)}/>:undefined)}>
         {!soda && !sheet && presentation!=='inline' && <>
         <div className="sc-field">
           <label className="sc-label">Quantidade</label>
@@ -208,7 +208,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
                     ? 'border-[var(--red)] bg-[rgba(225,6,0,0.15)] text-white'
                     : 'border-zinc-700 bg-[#1a1a1f] text-zinc-300 hover:border-zinc-400'}`}
                 >
-                  {sheet && <FoodLayerImage code={choice === 'frances' ? 'ing-pao-frances' : 'ing-pao'} name={breadName(choice)} />}<span className="order-bread-copy">{breadChoice === choice ? '✓ ' : ''}{breadName(choice)}
+                  {sheet && !interactive && <FoodLayerImage code={choice === 'frances' ? 'ing-pao-frances' : 'ing-pao'} name={breadName(choice)} />}<span className="order-bread-copy">{breadChoice === choice ? '✓ ' : ''}{breadName(choice)}
                   {choice === 'frances' && <span className="mt-1 block text-[10px] font-semibold text-zinc-300">
                     + {fmtBRL(BREAD_FRANCES_SURCHARGE)} por lanche
                   </span>}</span>
