@@ -182,6 +182,7 @@ const extractWhere=(name:string,filter?:string,query=new URLSearchParams())=>{
 const toRow=(name:string,item:JsonRow)=>{
   const aliases=invert(name)
   const result:JsonRow={...item}
+  if (['inventory','catalog_inventory'].includes(name) && item.code==='ing-apresuntado') result.name='Presunto'
   if(name==='orders'&&item.payment_details)result.paymentDetails=item.payment_details
   if(name==='orders'&&item.payment_details?.deliveryRoute)result.deliveryRoute=item.payment_details.deliveryRoute
   for(const [key,val] of Object.entries(item)){
