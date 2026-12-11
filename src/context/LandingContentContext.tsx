@@ -201,35 +201,35 @@ export const DEFAULT_LANDING_CONTENT: LandingContentState = {
     },
   ],
   heroSlides: [
-    {
-      image: 'https://img.usecurling.com/p/800/850?q=juicy+cheeseburger+bacon',
-      title: 'X-Tudo Especial',
-      price: 'R$ 26,00',
-      tag: 'Destaque da Casa',
-      subtitle: 'Hambúrguer bovino, bacon crocante, presunto, queijo derretido, ovo e milho',
-    },
-    {
-      image: 'https://img.usecurling.com/p/800/850?q=gourmet+burger+bacon',
-      title: 'X-Contra-Filé Tudo',
-      price: 'R$ 32,00',
-      tag: 'Mais Pedido',
-      subtitle: 'Contra-filé fatiado na chapa, queijo, calabresa, bacon crocante e molho especial',
-    },
-    {
-      image: 'https://img.usecurling.com/p/800/850?q=hot+dog+gourmet',
-      title: 'Dogão Prensado Especial',
-      price: 'R$ 18,00',
-      tag: 'Tradição da Praça',
-      subtitle: '2 salsichas, purê artesanal da casa, batata palha e queijo derretido',
-    },
-    {
-      image: 'https://img.usecurling.com/p/800/850?q=cheeseburger+melted+cheese',
-      title: 'X-Bacon Supremo',
-      price: 'R$ 24,00',
-      tag: 'Sabor Incomparável',
-      subtitle: 'Fartura de bacon artesanal chapeado na hora com queijo cremoso',
-    },
-  ],
+  {
+    "tag": "Destaque da Casa",
+    "image": "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/ff063dea-99ad-598c-9a57-8fcecf65e427/file_000000007820820e942c6691657eb491_12limxd3ac.png",
+    "price": "R$ 26,00",
+    "title": "X-Tudo Especial",
+    "subtitle": "Hambúrguer bovino, bacon crocante, presunto, queijo derretido, ovo e milho"
+  },
+  {
+    "tag": "Mais Pedido",
+    "image": "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/dbf95c81-50a2-59e0-9f75-1629a1c8fa5e/file_00000000ead8820e9223c0d7c4dceeed_4plfcu1neb.png",
+    "price": "R$ 32,00",
+    "title": "X-Contra-Filé Tudo",
+    "subtitle": "Contra-filé fatiado na chapa, queijo, calabresa, bacon e molho "
+  },
+  {
+    "tag": "Tradição da Praça",
+    "image": "/images/catalog/h-xhotdogtudo-montagem-v3.webp",
+    "price": "R$ 24,00",
+    "title": "X Hot-Dog Calabresa Egg",
+    "subtitle": "Irresistível"
+  },
+  {
+    "tag": "Sabor Incomparável",
+    "image": "/images/catalog/c-xbacon-montagem-v3.webp",
+    "price": "R$ 24,00",
+    "title": "X-Bacon ",
+    "subtitle": "Fartura de bacon "
+  }
+],
   marqueeItems: [...MARQUEE_ITEMS],
   heroSubtitleChips: [
     'Eleito melhor hamburgueria de Pindamonhangaba',
@@ -247,11 +247,13 @@ export const DEFAULT_LANDING_CONTENT: LandingContentState = {
   storyQuote:
     '“Com aquele sabor que faz você se sentir abraçado, reunimos gerações em torno do autêntico podrão de Pindamonhangaba.”',
   storyQuoteAuthor: '— Família Loyolas Lanches',
-  storyImage: 'https://img.usecurling.com/p/800/1000?q=street+food+cart+grill',
+  // Last persisted, public operator-approved gallery from the original tenant.
+  // Live saved content takes precedence whenever the backend is available.
+  storyImage: "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/c0f10de8-8880-5587-8264-142cb5ef2458/img_20261006_wa0079_0l1g5fx73u.jpg",
   storyImages: [
-    'https://img.usecurling.com/p/800/1000?q=street+food+cart+grill',
-    'https://img.usecurling.com/p/800/1000?q=grill+burger+flames',
-  ],
+  "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/c0f10de8-8880-5587-8264-142cb5ef2458/img_20261006_wa0079_0l1g5fx73u.jpg",
+  "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/a01ef024-1fdb-46e5-9629-4e23ba6ca9aa/Screenshot_20261007-092543.png"
+],
   storyCard1Title: 'Eleito Melhor Hamburgueria',
   storyCard1Desc: 'Reconhecido pela comunidade de Pindamonhangaba pelo sabor e fartura.',
   storyCard2Title: 'Classificação 5,0 Real',
