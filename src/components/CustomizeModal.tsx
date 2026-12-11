@@ -13,6 +13,22 @@ import { productFallbackImage } from '@/lib/productPresentation'
 import SandwichPreview from '@/components/SandwichPreview'
 import { sandwichPreviewLayers } from '@/lib/sandwichPreview'
 
+function CompactStrip({ children, className, label }: {children: React.ReactNode; className: string; label: string}) {
+  const ref=React.useRef<HTMLDivElement>(null)
+  const [edges,setEdges]=React.useState({left:false,right:false})
+  React.useEffect(()=>{
+    const el=ref.current
+    if(!el)return
+    const update=()=>setEdges({left:el.scrollLeft>2,right:el.scrollLeft+el.clientWidth<el.scrollWidth-2})
+    const observer=new ResizeObserver(update)
+    observer.observe(el)
+    for(const child of Array.from(el.children))observer.observe(child)
+    el.addEventListener('scroll',update,{passive:true});update()
+    return ()=>{observer.disconnect();el.removeEventListener('scroll',update)}
+  },[children])
+  const move=(direction:number)=>ref.current?.scrollBy({left:direction*Math.max(80,ref.current.clientWidth*.8),behavior:'smooth'})
+  return <div className="sc-compact-strip"><div className={className} ref={ref} role="region" aria-label={label} tabIndex={0}>{children}</div>{(edges.left||edges.right)&&<div className="sc-strip-nav"><button type="button" disabled={!edges.left} aria-label={'Anterior: '+label} onClick={()=>move(-1)}>‹</button><button type="button" disabled={!edges.right} aria-label={'Próximo: '+label} onClick={()=>move(1)}>›</button></div>}</div>
+}
 function CustomizeFrame({ sheet, inline, item, children, footer, preview, onClose }: { sheet: boolean; inline: boolean; item: MenuItem; children: React.ReactNode; footer: React.ReactNode; preview?:React.ReactNode; onClose: () => void }) {
   if (sheet) return <OrderSheet key={item.id} title={item.name} price={fmtBRL(item.price)} image={<ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover" />} preview={preview} footer={footer} onClose={onClose}>{children}</OrderSheet>
   if (inline && preview) return <div className="sc-inline-customize sc-interactive-customize"><div className="sc-modal"><div className="sc-modal-header"><div><div className="sc-modal-title">{item.name}</div><div className="sc-modal-price sc-tabular">{fmtBRL(item.price)}</div></div><button type="button" className="sc-icon-btn" onClick={onClose} aria-label="Fechar"><X size={14}/></button></div><div className="sc-interactive-hero"><div className="sc-interactive-photo"><ProductImage item={item} fallback={productFallbackImage(item)} presentation="cover"/></div>{preview}</div>{children}<div className="sc-interactive-footer">{footer}</div></div></div>
@@ -89,7 +105,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
   const interactive = presentation === 'inline' && showBreadSelector && item.category !== 'Combos'
   const includedLayers = interactive ? sandwichPreviewLayers(item,{}, {},resolveStockItem) : []
   const activeLayers = interactive ? sandwichPreviewLayers(item,removed,added,resolveStockItem,gourmetFreeChoice) : []
-  const interactivePreview = interactive ? <section className="sc-exploded-selector" aria-label="Ingredientes inclusos"><p>Toque no ingrediente para removê-lo da montagem. Toque novamente para restaurar.</p><div className="sc-exploded-stack"><div className="sc-exploded-bread"><FoodLayerImage code={breadChoice==='frances'?'ing-pao-frances':'ing-pao'} name={breadName(breadChoice)}/><span>Pão</span></div>{includedLayers.map(layer=><button type="button" key={layer.code} className={'sc-exploded-layer'+(removed[layer.code]?' is-removed':'')} aria-pressed={!removed[layer.code]} aria-label={(removed[layer.code]?'Restaurar ':'Remover ')+layer.name} onClick={()=>setRemoved(prev=>({...prev,[layer.code]:!prev[layer.code]}))}><IngredientImage code={layer.code} name={layer.name} premium/><span>{layer.name}{removed[layer.code]?' · Removido':''}{Number(added[layer.code])>0?' +'+added[layer.code]+' extra(s)':''}</span>{!removed[layer.code]&&<small>✓</small>}</button>)}{activeLayers.filter(layer=>!includedLayers.some(x=>x.code===layer.code)).map(layer=><div key={layer.code} className="sc-exploded-layer sc-exploded-added"><IngredientImage code={layer.code} name={layer.name} premium/><span>{layer.name} +{layer.qty}</span></div>)}<div className="sc-exploded-bread"><FoodLayerImage code={breadChoice==='frances'?'bread-french-base':'bread-base'} name="Base do pão"/><span>Pão</span></div></div></section>:undefined
+  const interactivePreview = interactive ? <section className="sc-exploded-selector" aria-label="Ingredientes inclusos"><p>Toque no ingrediente para removê-lo da montagem. Toque novamente para restaurar.</p><CompactStrip className="sc-exploded-stack" label="Ingredientes inclusos"><div className="sc-exploded-bread"><FoodLayerImage code={breadChoice==='frances'?'ing-pao-frances':'ing-pao'} name={breadName(breadChoice)}/><span>Pão</span></div>{includedLayers.map(layer=><button type="button" key={layer.code} className={'sc-exploded-layer'+(removed[layer.code]?' is-removed':'')} aria-pressed={!removed[layer.code]} aria-label={(removed[layer.code]?'Restaurar ':'Remover ')+layer.name} onClick={()=>setRemoved(prev=>({...prev,[layer.code]:!prev[layer.code]}))}><IngredientImage code={layer.code} name={layer.name} premium/><span>{layer.name}{removed[layer.code]?' · Removido':''}{Number(added[layer.code])>0?' +'+added[layer.code]+' extra(s)':''}</span>{!removed[layer.code]&&<small>✓</small>}</button>)}{activeLayers.filter(layer=>!includedLayers.some(x=>x.code===layer.code)).map(layer=><div key={layer.code} className="sc-exploded-layer sc-exploded-added"><IngredientImage code={layer.code} name={layer.name} premium/><span>{layer.name} +{layer.qty}</span></div>)}<div className="sc-exploded-bread"><FoodLayerImage code={breadChoice==='frances'?'bread-french-base':'bread-base'} name="Base do pão"/><span>Pão</span></div></CompactStrip></section>:undefined
   const total = currentUnitTotal * (soda && setBeverageFlavors ? drinkUnitCount(beverageFlavors) : qty)
   const quantityControl = (
           <div className="sc-qty-ctrl">
@@ -446,12 +462,12 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
         {otherExtras.length > 0 && <fieldset className="sc-field ingredient-extras">
           <legend className="sc-label">Adicione ao seu lanche</legend>
-          <div className={interactive ? "sc-interactive-extras" : "space-y-1"}>
+          <CompactStrip className={interactive ? "sc-interactive-extras" : "space-y-1"} label="Adicionais">
             {otherExtras.map(ingredient => {
               const key = ingredient.code || ingredient.id
               const count = added[key] || 0
               return <div key={key} className="flex items-center gap-3 border-b border-[var(--line)] py-2 last:border-0">
-                <IngredientImage premium={sheet} code={key} name={ingredient.name} />
+                <IngredientImage premium={sheet || interactive} code={key} name={ingredient.name} />
                 <div className="min-w-0 flex-1"><span className="block text-sm">{ingredient.name}</span><span className="text-xs text-zinc-400">+ {fmtBRL(extraUnitPrice(key, resolveStockItem, menu))}</span></div>
                 <div className="flex shrink-0 items-center gap-2">
                   <button type="button" className="sc-round-btn" disabled={count <= 0} aria-label={'Reduzir adicional de '+ingredient.name} onClick={() => setAdded(previous => ({...previous,[key]:Math.max(0,(previous[key] || 0)-1)}))}><Minus size={13}/></button>
@@ -460,7 +476,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
                 </div>
               </div>
             })}
-          </div>
+          </CompactStrip>
         </fieldset>}
 
         {setNotes && <div className="sc-field product-notes">
