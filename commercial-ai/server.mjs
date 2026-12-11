@@ -21,11 +21,32 @@ function hydrate(t,p){db.db.exec('BEGIN IMMEDIATE');try{
  for(const [table,key,val] of [['demo_tokens','token',t],['sessions','tenant','demo-'+t],['orders','tenant','demo-'+t],['lab_quotes','token',t]])db.db.prepare('delete from '+table+' where '+key+'=?').run(val);
  for(const [table,rows,cols] of [['demo_tokens',p.tokens,['token','created']],['sessions',p.sessions,['tenant','customer','data']],['orders',p.orders,['tenant','id','customer','data']],['lab_quotes',p.quotes,['token','customer','id','code','qty','total','status']],['lab_quote_items',p.items,['id','items']]])for(const row of rows)db.db.prepare('insert into '+table+' ('+cols.join(',')+') values ('+cols.map(()=>'?').join(',')+')').run(...cols.map(c=>row[c]));
  db.db.exec('COMMIT')}catch(e){db.db.exec('ROLLBACK');throw e}}
+const centralUrl='https://awgqpfdfsyslpqpfzoul.supabase.co';
+const centralKey=process.env.CENTRAL_AUTH_PUBLISHABLE_KEY;
+const centralEmail=String(process.env.CENTRAL_OWNER_EMAIL||'').toLowerCase();
+const centralTenant='8c0d61b8-7cf9-44e0-9e17-96832f3848b6';
+async function centralAuthorized(token){
+ if(!centralKey||!centralEmail||!token)return false;
+ try{
+ const headers={apikey:centralKey,Authorization:'Bearer '+token};
+ const r=await fetch(centralUrl+'/auth/v1/user',{headers,signal:AbortSignal.timeout(8000)});
+ if(!r.ok)return false;
+ const user=await r.json();
+ if(!user.id||user.email?.toLowerCase()!==centralEmail||!user.email_confirmed_at)return false;
+ const q=new URLSearchParams({select:'role',tenant_id:'eq.'+centralTenant,user_id:'eq.'+user.id,active:'eq.true',role:'eq.owner',limit:'1'});
+ const m=await fetch(centralUrl+'/rest/v1/tenant_memberships?'+q,{headers,signal:AbortSignal.timeout(8000)});
+ if(!m.ok)return false;
+ const roles=await m.json();return Array.isArray(roles)&&roles.some(x=>x.role==='owner');
+ }catch{return false}
+}
 async function staffAuthorized(req){
  const token=String(req.headers['x-staff-token']||'');
  if(token.length<20||token.length>4096)return false;
+ if(await centralAuthorized(token))return true;
+ try{
  const r=await fetch(process.env.LAB_SUPABASE_URL+'/auth/v1/user',{headers:{apikey:process.env.LAB_SUPABASE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
  if(!r.ok)return false;const u=await r.json();return !!u.id&&u.app_metadata?.loyola_lab_staff===true;
+ }catch{return false}
 }
 let serial=Promise.resolve();
 async function handle(req,res){
@@ -47,8 +68,10 @@ async function handle(req,res){
  const data=JSON.parse(body);
  if(u.pathname==='/staff-login'&&durable){
  if(typeof data.email!=='string'||typeof data.password!=='string'||data.email.length>254||data.password.length>256)return json(400,{error:'invalid credentials'});
- const r=await fetch(process.env.LAB_SUPABASE_URL+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:process.env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:data.email,password:data.password}),signal:AbortSignal.timeout(8000)});
- if(!r.ok)return json(403,{error:'invalid credentials'});const u=await r.json();if(u.user?.app_metadata?.loyola_lab_staff!==true)return json(403,{error:'staff required'});return json(200,{accessToken:u.access_token});
+ const central=!!centralEmail&&data.email.trim().toLowerCase()===centralEmail;
+ if(central&&!centralKey)return json(503,{error:'central authentication unavailable'});
+ const r=await fetch((central?centralUrl:process.env.LAB_SUPABASE_URL)+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:central?centralKey:process.env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:data.email.trim(),password:data.password}),signal:AbortSignal.timeout(8000)});
+ if(!r.ok)return json(403,{error:'invalid credentials'});const u=await r.json();if(central?!await centralAuthorized(u.access_token):u.user?.app_metadata?.loyola_lab_staff!==true)return json(403,{error:'staff required'});return json(200,{accessToken:u.access_token});
  }
  if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});
  if(u.pathname.startsWith('/lab-')){const st=db.get('demo-'+token,data.customer);if(st.paused||st.mode!=='assistido'||st.status==='humano')return json(409,{error:'assisted mode required'});}
