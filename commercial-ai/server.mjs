@@ -25,6 +25,7 @@ const centralUrl='https://awgqpfdfsyslpqpfzoul.supabase.co';
 const centralKey=process.env.CENTRAL_AUTH_PUBLISHABLE_KEY;
 const centralEmail=String(process.env.CENTRAL_OWNER_EMAIL||'').toLowerCase();
 const centralTenant='8c0d61b8-7cf9-44e0-9e17-96832f3848b6';
+const centralSessions=new Map();
 async function centralAuthorized(token){
  if(!centralKey||!centralEmail||!token)return false;
  try{
@@ -42,7 +43,7 @@ async function centralAuthorized(token){
 async function staffAuthorized(req){
  const token=String(req.headers['x-staff-token']||'');
  if(token.length<20||token.length>4096)return false;
- if(await centralAuthorized(token))return true;
+ if(token.startsWith('loyid_')){const s=centralSessions.get(token);if(!s||s.expires<=Date.now()){centralSessions.delete(token);return false;}return centralAuthorized(s.access)}
  try{
  const r=await fetch(process.env.LAB_SUPABASE_URL+'/auth/v1/user',{headers:{apikey:process.env.LAB_SUPABASE_KEY,Authorization:'Bearer '+token},signal:AbortSignal.timeout(8000)});
  if(!r.ok)return false;const u=await r.json();return !!u.id&&u.app_metadata?.loyola_lab_staff===true;
@@ -71,7 +72,7 @@ async function handle(req,res){
  const central=!!centralEmail&&data.email.trim().toLowerCase()===centralEmail;
  if(central&&!centralKey)return json(503,{error:'central authentication unavailable'});
  const r=await fetch((central?centralUrl:process.env.LAB_SUPABASE_URL)+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:central?centralKey:process.env.LAB_SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email:data.email.trim(),password:data.password}),signal:AbortSignal.timeout(8000)});
- if(!r.ok)return json(403,{error:'invalid credentials'});const u=await r.json();if(central?!await centralAuthorized(u.access_token):u.user?.app_metadata?.loyola_lab_staff!==true)return json(403,{error:'staff required'});return json(200,{accessToken:u.access_token});
+ if(!r.ok)return json(403,{error:'invalid credentials'});const u=await r.json();if(central?!await centralAuthorized(u.access_token):u.user?.app_metadata?.loyola_lab_staff!==true)return json(403,{error:'staff required'});if(central){for(const [k,s] of centralSessions)if(s.expires<=Date.now())centralSessions.delete(k);if(centralSessions.size>=100)return json(429,{error:'session capacity'});const ticket='loyid_'+randomUUID();centralSessions.set(ticket,{access:u.access_token,expires:Date.now()+Math.min(3600,Number(u.expires_in)||3600)*1000});return json(200,{accessToken:ticket});}return json(200,{accessToken:u.access_token});
  }
  if(!['a','b'].includes(data.customer))return json(400,{error:'customer'});
  if(u.pathname.startsWith('/lab-')){const st=db.get('demo-'+token,data.customer);if(st.paused||st.mode!=='assistido'||st.status==='humano')return json(409,{error:'assisted mode required'});}
