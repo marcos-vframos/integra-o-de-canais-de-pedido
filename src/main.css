@@ -1723,3 +1723,18 @@ div:has(> a[href*='goskip.dev']) {
 .sc-counter-customizer-dialog .sc-interactive-extras>div>div:nth-child(2)>span{overflow-wrap:normal;word-break:normal;hyphens:none}
 .sc-counter-customizer-dialog .customize-bread{margin-top:5px}
 @media(max-width:639px){.sc-counter-customizer-dialog .sc-compact-header-actions{gap:4px}.sc-counter-customizer-dialog .sc-compact-header-quantity{gap:2px}.sc-counter-customizer-dialog .sc-compact-header-quantity>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sc-counter-customizer-dialog .sc-compact-product-thumbnail{width:36px;height:36px}.sc-counter-customizer-dialog .sc-modal-title{font-size:14px}.sc-counter-customizer-dialog .sc-interactive-extras{grid-auto-columns:minmax(94px,1fr)}}
+
+/* Desktop counter dialog: reproduce the compact 67% reference at normal browser zoom.
+   Keep the effective height budget, so both extra rows fit on shorter screens.
+   Touch/mobile keeps the existing full-size controls. */
+@media (min-width: 640px) and (hover: hover) and (pointer: fine) {
+  .sc-counter-customizer-dialog {
+    zoom: .67;
+    width: 720px;
+    max-width: calc((100vw - 32px) / .67);
+    max-height: min(calc(84dvh / .67), 680px);
+  }
+  .sc-counter-customizer-dialog .sc-inline-customize.sc-interactive-customize .sc-modal {
+    max-height: min(calc(84dvh / .67), 680px);
+  }
+}
