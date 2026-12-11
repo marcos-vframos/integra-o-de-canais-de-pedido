@@ -1760,3 +1760,12 @@ div:has(> a[href*='goskip.dev']) {
  .sc-counter-customizer-dialog .sc-compact-split .customize-price-breakdown>div>span:last-child{white-space:nowrap;flex-shrink:0}
  .sc-counter-customizer-dialog .sc-compact-split textarea{max-height:120px}
 }
+
+/* Storefront sandwiches use the counter's compact workspace without inheriting its red theme. */
+.sc-storefront-customizer{--surface:var(--landing-bg,#101c14);--line:#35443a;--text:var(--landing-silver,#f5f5f5);--silver:var(--landing-silver,#eee);--muted:#b3bdb5;--red:var(--landing-vinho,#8f0f1b);background:var(--surface);color:var(--text)}
+.sc-storefront-customizer .sc-modal,.sc-storefront-customizer .sc-interactive-footer{background:var(--surface)}
+.sc-storefront-customizer .sc-btn-primary{background:var(--red);color:white}
+.sc-storefront-customizer .sc-modal-price{color:var(--silver)}
+.sc-storefront-customizer .sc-exploded-added{color:var(--silver)}
+.sc-storefront-customizer .customize-price-breakdown,.sc-storefront-customizer .customize-bread{background:rgba(0,0,0,.12)}
+@media(max-width:639px),(pointer:coarse){.sc-storefront-customizer .sc-interactive-extras{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-columns:auto;overflow:visible}.sc-storefront-customizer .sc-interactive-extras .sc-round-btn{width:40px;height:44px;min-width:40px}.sc-storefront-customizer .sc-compact-header-quantity .sc-round-btn{height:40px;width:36px;min-width:36px}.sc-storefront-customizer .sc-modal-header{gap:4px}.sc-storefront-customizer .sc-compact-product-heading{gap:5px}.sc-storefront-customizer .sc-compact-header-actions{gap:3px}.sc-storefront-customizer .sc-form-actions button{min-height:44px}.sc-storefront-customizer textarea{font-size:16px}}
