@@ -173,7 +173,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         ) : (
           <div className="sc-product-accordion" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%, 135px),1fr))",gap:6,alignItems:"start"}}>
             {visibleMenu.map((item) => (
-              <div key={item.id} className="sc-product-entry" style={{minWidth:0,gridColumn:expandedProductId===item.id?"1 / -1":undefined}}>
+              <div key={item.id} className="sc-product-entry" style={{minWidth:0}}>
               <button
                 type="button"
                 className="sc-product-summary" style={{display:"grid",gridTemplateColumns:"1fr auto",gap:4,padding:8,minHeight:48,alignItems:"center",textAlign:"left",width:"100%"}}
