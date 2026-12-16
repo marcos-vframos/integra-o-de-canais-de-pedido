@@ -1,6 +1,8 @@
 import {GENERATED_CATALOG} from './generatedCatalogImages.ts'
 
 const replacements:Record<string,string>={
+ "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/c0f10de8-8880-5587-8264-142cb5ef2458/img_20261006_wa0079_0l1g5fx73u.jpg": '/images/historia/premiacao.jpg',
+ "https://awgqpfdfsyslpqpfzoul.supabase.co/storage/v1/object/public/loyolas-public-media/8c0d61b8-7cf9-44e0-9e17-96832f3848b6/landing/a01ef024-1fdb-46e5-9629-4e23ba6ca9aa/Screenshot_20261007-092543.png": '/images/historia/placa.png',
  'https://img.usecurling.com/p/800/850?q=juicy+cheeseburger+bacon':'/images/catalog/c-xtudo-montagem-v3.webp',
  'https://img.usecurling.com/p/800/850?q=gourmet+burger+bacon':'/images/catalog/c-xcontrafiletudo-montagem-v3.webp',
  'https://img.usecurling.com/p/800/850?q=hot+dog+gourmet':'/images/catalog/h-xhotdogtudo-montagem-v3.webp',
