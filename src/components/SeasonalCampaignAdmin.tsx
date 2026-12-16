@@ -313,7 +313,10 @@ export default function SeasonalCampaignAdmin() {
       </div>}
       {success && <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300"><CheckCircle2 size={17}/>{success}</div>}
       {draft.id && <p className="text-xs text-amber-300">Editando: <strong>{draft.title}</strong> — as alterações são específicas desta campanha.</p>}
-      <div className="grid gap-3 md:grid-cols-2">
+      <div className="grid items-start gap-4 md:grid-cols-2 min-[1440px]:grid-cols-3">
+      <section className="min-w-0 space-y-3 rounded-xl border border-white/10 p-3" aria-label="Dados e mídia">
+        <h3 className="text-sm font-bold text-white">Dados e mídia</h3>
+      <div className="grid gap-3">
         <label className="text-xs text-zinc-300">Título da campanha<input value={draft.title} onChange={e=>update('title',e.target.value)} placeholder="Ex.: Halloween do Loyola's" className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
         <label className="text-xs text-zinc-300">Selo<input value={draft.badge} onChange={e=>update('badge',e.target.value)} placeholder="Halloween 2026" className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
         <label className="text-xs text-zinc-300">Início da validade (Brasília)<input type="datetime-local" value={draft.startDate} onChange={e=>update('startDate',e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
@@ -321,17 +324,18 @@ export default function SeasonalCampaignAdmin() {
         <label className="text-xs text-zinc-300">Texto do botão<input value={draft.ctaText} onChange={e=>update('ctaText',e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
         <label className="text-xs text-zinc-300">Destino do botão (URL ou #fazer-pedido)<input value={draft.ctaUrl} onChange={e=>update('ctaUrl',e.target.value)} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
         <label className="text-xs text-zinc-300 md:col-span-2">Endereço de imagem/vídeo (opcional)<input value={draft.imageUrl} onChange={e=>update('imageUrl',e.target.value)} placeholder="https://..." className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
-        <div className="md:col-span-2 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-800 px-4 py-2 text-xs font-bold text-white"><Upload size={14}/> Carregar imagem, vídeo ou PDF
             <input type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,application/pdf" className="hidden" onChange={e=>{const file=e.target.files?.[0]||null;if(file&&file.size>15*1024*1024){setError('O arquivo ultrapassa 15 MB. Use uma URL externa para arquivos maiores.');return}setMediaFile(file);setError('');}}/>
           </label>
           <span className="text-[11px] text-zinc-400">{filename || 'Nenhum arquivo selecionado'}</span>
           {mediaFile && <button type="button" onClick={()=>setMediaFile(null)} className="text-xs text-zinc-400 underline">Cancelar seleção</button>}
         </div>
-        {preview && <div className="md:col-span-2 max-h-48 overflow-hidden rounded-lg border border-zinc-700 bg-black">{isVideo ? <video key={preview} src={preview} autoPlay loop muted playsInline controls preload="auto" className="max-h-48 w-full object-contain"/> : !preview.toLowerCase().endsWith('.pdf') ? <img src={preview} alt="Prévia da campanha" className="max-h-48 w-full object-contain"/> : <span className="p-4 text-xs text-zinc-300">PDF selecionado para a campanha</span>}</div>}
-        <label className="md:col-span-2 text-xs text-zinc-300">Descrição<textarea value={draft.description} onChange={e=>update('description',e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
+        {preview && <div className="max-h-48 overflow-hidden rounded-lg border border-zinc-700 bg-black">{isVideo ? <video key={preview} src={preview} autoPlay loop muted playsInline controls preload="auto" className="max-h-48 w-full object-contain"/> : !preview.toLowerCase().endsWith('.pdf') ? <img src={preview} alt="Prévia da campanha" className="max-h-48 w-full object-contain"/> : <span className="p-4 text-xs text-zinc-300">PDF selecionado para a campanha</span>}</div>}
+        <label className="text-xs text-zinc-300">Descrição<textarea value={draft.description} onChange={e=>update('description',e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
       </div>
-      <div className="space-y-3 rounded-xl border border-amber-500/20 bg-zinc-950/70 p-4">
+      </section>
+      <section aria-label="Exibição e oferta" className="min-w-0 space-y-3 rounded-xl border border-amber-500/20 bg-zinc-950/70 p-3">
         <CampaignScheduleFields value={draft.schedule} onChange={value => update('schedule', value)} />
         <h3 className="text-sm font-bold text-white">Oferta vinculada ao carrinho</h3>
         <p className="text-xs text-zinc-400">Configure o produto anunciado e os ingredientes oferecidos sem custo. O checkout confirma preço e cortesia diretamente no banco.</p>
@@ -368,8 +372,8 @@ export default function SeasonalCampaignAdmin() {
           </div>
           <p className="text-xs text-amber-200">A cortesia integra a descrição e a baixa de estoque, mas não o valor cobrado. Outros adicionais escolhidos fora da oferta seguem o preço normal.</p>
         </>}
-      </div>
-      <div className="space-y-3 border-t border-white/10 pt-4">
+      </section>
+      <section aria-label="Paleta da campanha" className="min-w-0 space-y-3 rounded-xl border border-white/10 p-3 md:col-span-2 min-[1440px]:col-span-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Palette size={16}/> Paleta desta campanha</h3>
           <button type="button" onClick={()=>setShowAdobe(v=>!v)} className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">{showAdobe ? 'Recolher seletor Adobe' : 'Editar com seletor estilo Adobe (HSV/HEX/RGB)'}</button>
@@ -380,10 +384,10 @@ export default function SeasonalCampaignAdmin() {
             {palettes.map(p=><option key={p.group+':'+p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 min-[1440px]:grid-cols-2">
           {fields.map(f=><label key={f.key} className="min-w-0 space-y-1 text-[11px] text-zinc-300"><span className="block font-semibold">{f.label}</span><span className="block min-h-7 text-[10px] text-zinc-500">{f.role}</span><div className="flex items-center gap-1"><input type="color" value={draft.palette[f.key]} onChange={e=>changePalette(f.key,e.target.value)} className="h-9 w-10 cursor-pointer rounded border border-white/20 bg-transparent"/><span className="truncate font-mono text-[10px]">{draft.palette[f.key]}</span></div></label>)}
         </div>
-        {showAdobe && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{fields.map(f=><AdobeColorPicker key={f.key} label={f.label+' — '+f.role} color={draft.palette[f.key]} onChange={value=>changePalette(f.key,value)}/>)}</div>}
+        {showAdobe && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1440px]:grid-cols-1">{fields.map(f=><AdobeColorPicker key={f.key} label={f.label+' — '+f.role} color={draft.palette[f.key]} onChange={value=>changePalette(f.key,value)}/>)}</div>}
         <div className="rounded-xl border border-white/10 bg-zinc-900/60 p-3 space-y-3">
           <label className="block text-xs text-zinc-300">Salvar paleta com o nome<input value={paletteName} onChange={e=>setPaletteName(e.target.value)} placeholder="Ex.: Halloween Loyola's 2026" className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
           <div className="flex flex-wrap gap-2">
@@ -392,9 +396,12 @@ export default function SeasonalCampaignAdmin() {
           </div>
           <p className="text-[11px] text-zinc-500">Paleta da interface cria um cartão de tema; a ativação é feita pelo botão do cartão. Paleta de promoção entra no catálogo de campanhas.</p>
         </div>
+      </section>
       </div>
+      <div className="flex flex-wrap items-center gap-3">
       <label className="flex items-center gap-2 text-xs text-zinc-200"><input type="checkbox" checked={draft.active} onChange={e=>update('active',e.target.checked)}/>Campanha ativa</label>
       <button type="button" disabled={saving || !!togglingId || !draft.title.trim()} onClick={() => { if (!pb.authStore.hasSession) { navigate('/login?returnTo=/adm-landing'); return } void save() }} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-40"><Save size={16}/>{saving?'Salvando...':!pb.authStore.hasSession?'Ativar edição para publicar':draft.id?'Atualizar campanha':'Criar campanha'}</button>
+      </div>
       <div className="border-t border-white/10 pt-4">
         <h3 className="text-xs font-bold uppercase text-zinc-300">Campanhas cadastradas {loading ? '— carregando' : '('+items.length+')'}</h3>
         {items.length > 0 && <div className="mt-3 grid gap-3 md:grid-cols-2">{items.map(row => {
