@@ -1,12 +1,41 @@
 import {businessDay,groupOrdersByDay} from '@/lib/orderHistory'
-import {useEffect,useState} from 'react'
-import {CheckCircle2,Trash2,Bike,ChevronDown,Printer,X,Minus,Plus,Pencil} from 'lucide-react'
+import {useEffect,useId,useState} from 'react'
+import {CheckCircle2,Trash2,Bike,ChevronDown,Printer,X,Minus,Plus,Pencil,BarChart3} from 'lucide-react'
 import type {OrderRecord} from '@/types/loyolas'
 import {fmtBRL,padTicket,PAYMENTS} from '@/lib/seeds'
 import {customerOrderStatus} from '@/lib/customerPortal'
 import pb from '@/lib/pocketbase/client'
+function WeeklyOrderChart({id,today,counts}:{id:string;today:string;counts:Map<string,number>}){
+ const [selectedDay,setSelectedDay]=useState('')
+ const days=Array.from({length:8},(_,index)=>{
+  const date=new Date(today+'T12:00:00Z')
+  date.setUTCDate(date.getUTCDate()+index-7)
+  const day=date.toISOString().slice(0,10)
+  return {day,label:day.slice(5).split('-').reverse().join('/'),count:counts.get(day)||0}
+ })
+ const week=days.slice(1)
+ const max=Math.max(1,...week.map(day=>day.count))
+ const selectedIndex=days.findIndex(day=>day.day===selectedDay)
+ const active=selectedIndex>0?selectedIndex:days.length-1
+ const current=days[active]
+ const change=current.count-days[active-1].count
+ return <section id={id} aria-label="Variação semanal de pedidos" className="mb-3 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3">
+  <h4 className="text-sm font-semibold">Pedidos nos últimos 7 dias</h4>
+  <p className="mt-1 text-xs text-[var(--muted)]">Horário de Brasília · Hoje em andamento</p>
+  <div className="mt-3 grid grid-cols-7 gap-1">
+   {week.map(({day,label,count})=><button key={day} type="button" aria-label={label+', '+count+' pedidos'} aria-pressed={current.day===day} onClick={()=>setSelectedDay(day)} className="flex min-w-0 flex-col items-center gap-1 rounded-md py-1 text-[11px] hover:bg-white/10 focus-visible:outline focus-visible:outline-sky-400">
+    <span className="font-semibold">{count}</span>
+    <span aria-hidden="true" className="flex h-16 w-full items-end justify-center"><span className={'w-3/5 max-w-8 rounded-t '+(current.day===day?'bg-sky-400':'bg-sky-600')} style={{height:Math.max(3,count/max*100)+'%'}}/></span>
+    <span>{label}</span>
+   </button>)}
+  </div>
+  <p className="mt-2 text-xs" aria-live="polite"><strong>{current.label} · {current.count} {current.count===1?'pedido':'pedidos'}</strong><span className="text-[var(--muted)]"> · {change===0?'Sem variação':(change>0?'+':'')+change} em relação ao dia anterior</span></p>
+ </section>
+}
 export function OrderSequence({orders,onUpdated,onPrint,onDispatch,onDelete}:{orders:OrderRecord[];onUpdated:(order:OrderRecord)=>void;onPrint:(order:OrderRecord)=>void;onDispatch?:(order:OrderRecord)=>void;onDelete?:(orderId:string)=>Promise<void>}){
  const [editing,setEditing]=useState<OrderRecord|null>(null),[saved,setSaved]=useState<OrderRecord|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [showChart,setShowChart]=useState(false)
+ const chartId=useId()
  const [today,setToday]=useState(()=>businessDay(new Date()))
  useEffect(()=>{
   const refreshDay=()=>setToday(businessDay(new Date()))
@@ -41,7 +70,9 @@ export function OrderSequence({orders,onUpdated,onPrint,onDispatch,onDelete}:{or
   onUpdated(order);setEditing(null);setSaved(order)
  }catch(e:any){setError(e.message||'Não foi possível salvar.')}finally{setBusy(false)}}
  return <section className="sc-card min-w-0" aria-label="Sequência de pedidos">
-  <div className="flex items-center justify-between gap-2"><h3 className="sc-title text-base">Sequência de pedidos</h3><span className="text-xs text-[var(--muted)]">{orders.length}</span></div>
+  <div className="flex items-center justify-between gap-2"><h3 className="sc-title text-base">Sequência de pedidos</h3><div className="flex shrink-0 items-center gap-2"><span className="text-xs text-[var(--muted)]">{orders.length}</span><button type="button" className="sc-icon-btn" aria-label="Gráfico semanal de pedidos" title="Gráfico semanal de pedidos" aria-expanded={showChart} aria-controls={showChart?chartId:undefined} onClick={()=>setShowChart(open=>!open)}><ChartNoAxesColumnIncreasing size={16} aria-hidden="true"/></button></div></div>
+  {showChart&&<WeeklyOrderChart id={chartId} today={today} counts={new Map(groups.map(group=>[group.day,group.orders.length]))}/>}
+ 
   <p className="text-xs text-[var(--muted)] mb-3">Os pedidos de hoje ficam visíveis. Abra as datas anteriores para consultar o histórico.</p>
   {actionError&&<p role="alert" className="text-xs text-red-400">{actionError}</p>}
   {!orders.length&&<p className="sc-empty">A sequência aparecerá após o primeiro pedido.</p>}
