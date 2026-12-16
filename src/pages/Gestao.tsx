@@ -42,7 +42,6 @@ import { TabPedidosOnline } from '@/components/TabPedidosOnline'
 import { CustomizeModal } from '@/components/CustomizeModal'
 import { ReceiptModal } from '@/components/ReceiptModal'
 import { ClosureModal } from '@/components/ClosureModal'
-import { usePilotRuntime } from '@/context/PilotRuntimeContext'
 import { ConnectionStatusBadge } from '@/components/ConnectionStatusBadge'
 import { StoreCloseChoiceModal } from '@/components/StoreCloseChoiceModal'
 import { OfflineQueueModal } from '@/components/OfflineQueueModal'
@@ -55,8 +54,6 @@ import { processOfflineQueue, isCurrentlySyncing } from '@/lib/offlineSync'
 const ProfitCalculator=lazy(()=>import('@/components/ProfitCalculator'))
 
 export default function Gestao() {
-  const { status: pilotStatus, loading: pilotLoading, error: pilotError, expired: pilotExpired } = usePilotRuntime()
-  const onlineOrdersStatus = pilotLoading ? 'verificando' : pilotError || !pilotStatus ? 'indisponível' : pilotExpired ? 'piloto encerrado' : !pilotStatus.acceptsOrders ? 'indisponível' : 'habilitados no servidor'
   const [searchParams, setSearchParams] = useSearchParams()
   const currentTab = searchParams.get('tab') || 'pedido'
   const { toast } = useToast()
@@ -1312,7 +1309,6 @@ export default function Gestao() {
                 <button type="button" ref={calculatorButtonRef} className="sc-icon-btn" title="Calculadora de preço e lucro" aria-label="Abrir calculadora de preço e lucro" aria-haspopup="dialog" aria-expanded={calculatorOpen} onClick={()=>{setCalculatorVisited(true);setCalculatorOpen(true)}}><Calculator size={15}/></button>
               </div>
               <div className="sc-header-statuses">
-                <span className="sc-status" role="status">Pedidos online: {onlineOrdersStatus}</span>
                 <ConnectionStatusBadge
                 isOnline={isOnline}
                 isSyncing={isSyncing}
