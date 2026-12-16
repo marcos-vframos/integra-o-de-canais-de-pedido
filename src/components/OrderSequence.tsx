@@ -1,4 +1,4 @@
-import {groupOrdersByDay} from '@/lib/orderHistory'
+import {businessDay,groupOrdersByDay} from '@/lib/orderHistory'
 import {useEffect,useState} from 'react'
 import {CheckCircle2,Trash2,Bike,ChevronDown,Printer,X,Minus,Plus,Pencil} from 'lucide-react'
 import type {OrderRecord} from '@/types/loyolas'
@@ -7,6 +7,13 @@ import {customerOrderStatus} from '@/lib/customerPortal'
 import pb from '@/lib/pocketbase/client'
 export function OrderSequence({orders,onUpdated,onPrint,onDispatch,onDelete}:{orders:OrderRecord[];onUpdated:(order:OrderRecord)=>void;onPrint:(order:OrderRecord)=>void;onDispatch?:(order:OrderRecord)=>void;onDelete?:(orderId:string)=>Promise<void>}){
  const [editing,setEditing]=useState<OrderRecord|null>(null),[saved,setSaved]=useState<OrderRecord|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [today,setToday]=useState(()=>businessDay(new Date()))
+ useEffect(()=>{
+  const refreshDay=()=>setToday(businessDay(new Date()))
+  const timer=window.setInterval(refreshDay,15000)
+  window.addEventListener('focus',refreshDay)
+  return ()=>{window.clearInterval(timer);window.removeEventListener('focus',refreshDay)}
+ },[])
  const groups=groupOrdersByDay(orders).map(group=>({...group,orders:group.orders.sort((a,b)=>{
   const terminal=(o:OrderRecord)=>['concluído','concluido','finalizado','entregue','recusado','cancelado'].includes(o.status||'')?1:0
   return terminal(a)-terminal(b)||a.ticketNumber-b.ticketNumber
@@ -35,21 +42,33 @@ export function OrderSequence({orders,onUpdated,onPrint,onDispatch,onDelete}:{or
  }catch(e:any){setError(e.message||'Não foi possível salvar.')}finally{setBusy(false)}}
  return <section className="sc-card min-w-0" aria-label="Sequência de pedidos">
   <div className="flex items-center justify-between gap-2"><h3 className="sc-title text-base">Sequência de pedidos</h3><span className="text-xs text-[var(--muted)]">{orders.length}</span></div>
-  <p className="text-xs text-[var(--muted)] mb-3">Abra uma data para conferir os pedidos. Dentro de cada dia, os pedidos em andamento aparecem primeiro, por ordem da comanda.</p>
+  <p className="text-xs text-[var(--muted)] mb-3">Os pedidos de hoje ficam visíveis. Abra as datas anteriores para consultar o histórico.</p>
   {actionError&&<p role="alert" className="text-xs text-red-400">{actionError}</p>}
   {!orders.length&&<p className="sc-empty">A sequência aparecerá após o primeiro pedido.</p>}
-  <div className="space-y-2">{groups.map(group=><details key={group.day} className="group rounded-xl border border-[var(--line)] bg-[var(--surface-2)]">
-   <summary className="flex cursor-pointer flex-wrap items-center gap-2 p-3 text-xs font-semibold"><ChevronDown size={14}/><span>{group.day==='sem-data'?'Data não registrada':group.day.split('-').reverse().join('/')}</span><span className="ml-auto text-[var(--muted)]">{group.orders.length} pedido(s)</span></summary>
-   <div className="space-y-2 max-h-[55dvh] overflow-y-auto px-2 pb-2">{group.orders.map((o,index)=><div key={o.id} className="flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--red)]"><button type="button" className="min-w-0 flex-1 text-left p-3" onClick={()=>openEditor(o)}>
+  <div className="space-y-2">
+   {orders.length>0 && !groups.some(group=>group.day===today) && <p className="text-xs text-[var(--muted)]">Nenhum pedido hoje.</p>}
+   {groups.map(group=>{
+    const isToday=group.day===today
+    const date=group.day==='sem-data'?'Data não registrada':group.day.split('-').reverse().join('/')
+    const content=<div className={`space-y-1.5 px-2 pb-2 ${isToday?'':'max-h-[55dvh] overflow-y-auto'}`}>{group.orders.map((o,index)=><div key={o.id} className="flex items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--red)]"><button type="button" className="min-w-0 flex-1 text-left px-2 py-2" onClick={()=>openEditor(o)}>
    <div className="flex items-center gap-2 text-xs"><span className="rounded bg-[var(--surface)] px-2 py-1">{index+1}º</span><b>#{padTicket(o.ticketNumber)}</b><span title={customerOrderStatus(o)} className={'ml-auto h-2.5 w-2.5 rounded-full '+(completed(o)?'bg-emerald-400':locked(o)?'bg-red-400':o.motoboyId?'bg-purple-400':o.status==='em_preparo'?'bg-sky-400':'bg-amber-400')}><span className="sr-only">{customerOrderStatus(o)}</span></span></div>
-   <p className="text-xs mt-1 truncate">{o.customerName||'Balcão'} · {o.items.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="text-xs text-[var(--muted)] mt-1">{o.origin==='online'?'Online':'Balcão'} · {fmtBRL(o.total)}</p>
+   <p className="text-xs mt-1 break-words">{o.customerName||'Balcão'} · {o.items.map(i=>`${i.qty}× ${i.name}`).join(', ')}</p><p className="text-xs text-[var(--muted)] mt-1">{o.origin==='online'?'Online':'Balcão'} · {fmtBRL(o.total)}</p>
   </button><div className="flex max-w-[72px] shrink-0 flex-wrap justify-end gap-1 pr-2">
    <button type="button" aria-label={(completed(o)?'Pedido concluído ':'Confirmar pedido ')+padTicket(o.ticketNumber)} title={completed(o)?'Pedido concluído':'Confirmar conclusão do pedido'} className={'sc-icon-btn '+(completed(o)?'text-emerald-400':'text-zinc-400 hover:text-emerald-400')} disabled={!!actionId||completed(o)||locked(o)} onClick={()=>void confirmOrder(o)}><CheckCircle2 size={16}/></button>
    <button type="button" aria-label={'Editar pedido '+padTicket(o.ticketNumber)} title="Editar pedido" className="sc-icon-btn text-zinc-300" disabled={!!actionId} onClick={()=>openEditor(o)}><Pencil size={16}/></button>
    {onDelete&&<button type="button" aria-label={'Excluir pedido '+padTicket(o.ticketNumber)} title="Excluir/cancelar pedido" className="sc-icon-btn text-red-400" disabled={!!actionId||locked(o)} onClick={()=>void removeOrder(o)}><Trash2 size={16}/></button>}
    {o.deliveryType==='entrega'&&onDispatch&&<button type="button" aria-label={'Opções de despacho da comanda '+padTicket(o.ticketNumber)} title="Opções de despacho" className="sc-icon-btn text-purple-300" disabled={!!actionId||locked(o)} onClick={()=>onDispatch(o)}><Bike size={18}/></button>}
   </div></div>)}</div>
-  </details>)}</div>
+    const frame="rounded-xl border border-[var(--line)] bg-[var(--surface-2)]"
+    const header="flex flex-wrap items-center gap-2 px-3 py-2 text-xs font-semibold"
+    const count=<span className="ml-auto text-[var(--muted)]">{group.orders.length} pedido(s)</span>
+    return isToday ? <section key={group.day} className={frame} aria-label="Pedidos de hoje">
+     <h4 className={header}>Hoje · {date}{count}</h4>{content}
+    </section> : <details key={group.day} className={frame}>
+     <summary className={header+' cursor-pointer'}><ChevronDown size={14} aria-hidden="true"/><span>{date}</span>{count}</summary>{content}
+    </details>
+   })}
+  </div>
   {(editing||saved)&&<div className="sc-modal-backdrop" role="presentation"><section role="dialog" aria-modal="true" aria-label={editing?'Editar pedido':'Comanda atualizada'} className="sc-modal w-full" style={{maxWidth:620,maxHeight:'90dvh',overflowY:'auto'}}>
   <div className="sc-modal-header"><h3 className="sc-modal-title">{editing?`Pedido #${padTicket(editing.ticketNumber)}`:'Pedido atualizado'}</h3><button type="button" aria-label="Fechar edição" className="sc-icon-btn" disabled={busy} onClick={()=>{setEditing(null);setSaved(null)}}><X size={16}/></button></div>
   {saved?<div className="space-y-4"><p className="text-sm">Alteração salva. Recomendamos imprimir uma nova comanda para a equipe trabalhar com o pedido atualizado.</p><button className="sc-btn-primary w-full" onClick={()=>onPrint(saved)}><Printer size={15}/> Imprimir nova comanda</button><button className="sc-btn-ghost w-full" onClick={()=>setSaved(null)}>Agora não</button></div>:editing&&<div className="space-y-3">
