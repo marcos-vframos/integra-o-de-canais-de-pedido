@@ -70,7 +70,7 @@ export function OrderSequence({orders,onUpdated,onPrint,onDispatch,onDelete}:{or
   onUpdated(order);setEditing(null);setSaved(order)
  }catch(e:any){setError(e.message||'Não foi possível salvar.')}finally{setBusy(false)}}
  return <section className="sc-card min-w-0" aria-label="Sequência de pedidos">
-  <div className="flex items-center justify-between gap-2"><h3 className="sc-title text-base">Sequência de pedidos</h3><div className="flex shrink-0 items-center gap-2"><span className="text-xs text-[var(--muted)]">{orders.length}</span><button type="button" className="sc-icon-btn" aria-label="Gráfico semanal de pedidos" title="Gráfico semanal de pedidos" aria-expanded={showChart} aria-controls={showChart?chartId:undefined} onClick={()=>setShowChart(open=>!open)}><ChartNoAxesColumnIncreasing size={16} aria-hidden="true"/></button></div></div>
+  <div className="flex items-center justify-between gap-2"><h3 className="sc-title text-base">Sequência de pedidos</h3><div className="flex shrink-0 items-center gap-2"><span className="text-xs text-[var(--muted)]">{orders.length}</span><button type="button" className="sc-icon-btn" aria-label="Gráfico semanal de pedidos" title="Gráfico semanal de pedidos" aria-expanded={showChart} aria-controls={showChart?chartId:undefined} onClick={()=>setShowChart(open=>!open)}><BarChart3 size={16} aria-hidden="true"/></button></div></div>
   {showChart&&<WeeklyOrderChart id={chartId} today={today} counts={new Map(groups.map(group=>[group.day,group.orders.length]))}/>}
  
   <p className="text-xs text-[var(--muted)] mb-3">Os pedidos de hoje ficam visíveis. Abra as datas anteriores para consultar o histórico.</p>
