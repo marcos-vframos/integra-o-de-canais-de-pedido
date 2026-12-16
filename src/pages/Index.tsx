@@ -1,3 +1,5 @@
+import {usePilotRuntime} from '@/context/PilotRuntimeContext'
+import {backendConfigured} from '@/lib/pocketbase/client'
 import {lazy,Suspense} from 'react'
 import { useState, useEffect } from 'react'
 import Header from '@/components/Header'
@@ -15,6 +17,8 @@ import Footer from '@/components/Footer'
 import SeasonalCampaignOverlay from '@/components/SeasonalCampaignOverlay'
 
 export default function Index() {
+  const {status, loading, error, expired} = usePilotRuntime()
+  const canOrder = !backendConfigured || (!loading && !error && !expired && !!status?.acceptsOrders)
   const [activeSection, setActiveSection] = useState('inicio')
 
   useEffect(() => {
@@ -40,16 +44,19 @@ export default function Index() {
       {/* 2. Hero 100vh com textos alternados e crossfade de imagens */}
       <main className="w-full">
         <Hero />
-        <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6"><StorePromotionCarousel /></div>
+        {canOrder && <div className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6"><StorePromotionCarousel /></div>}
         {/* 3. Faixa Marquee contínua fixada entre o topo ou na transição da história */}
         <Marquee />
         {/* 4. História e Tradição (100vh) */}
 
         {/* 5. Cardápio em Destaque conectado ao menu do PocketBase em tempo real (100vh) */}
-        <FeaturedMenu />
+        {canOrder ? <FeaturedMenu /> : <section id="cardapio" className="mx-auto max-w-7xl px-6 py-12 text-center" aria-live="polite">
+          <h2 className="text-xl font-semibold">{loading ? 'Verificando pedidos online…' : 'Pedidos online indisponíveis'}</h2>
+          {!loading && <p className="mt-2">Consulte os horários e o contato de atendimento nesta página.</p>}
+        </section>}
         <Story />
         {/* O motor da loja vive na propria landing: sem segundo catalogo nem outra rota. */}
-        <Suspense fallback={<p role="status">Carregando loja…</p>}><LojaPublica embedded /></Suspense>
+        {canOrder && <Suspense fallback={<p role="status">Carregando loja…</p>}><LojaPublica embedded /></Suspense>}
         {/* 6. Avaliações dos Clientes & Prova Social (100vh) */}
         <Reviews />
         {/* 7. Seção Instagram Oficial (@loyolass_lanches) (100vh) */}
