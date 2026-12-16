@@ -21,7 +21,7 @@ export default function ManagementTabs({tabs,currentTab,onSelect}:{tabs:Manageme
   return()=>{window.removeEventListener('loyola:open-management',show);document.removeEventListener('touchstart',start);document.removeEventListener('touchmove',move);document.removeEventListener('touchend',end);document.removeEventListener('touchcancel',cancel)}
  },[open])
  const buttons=(mobile=false)=>tabs.map(tab=>{const Icon=tab.icon;return <button key={tab.id} type="button" aria-current={currentTab===tab.id?'page':undefined} className={`sc-tab relative ${currentTab===tab.id?'active':''}`} onClick={()=>{onSelect(tab.id);setOpen(false)}}><Icon size={mobile?20:14} aria-hidden="true"/>{tab.label}{typeof tab.badge==='number'&&tab.badge>0&&<span className="ml-auto rounded-full bg-[var(--red)] px-1.5 text-xs font-bold text-white">{tab.badge}</span>}</button>})
- const aiLink=(mobile=false)=><a className="sc-tab" href="https://loyolas-ai-comercial-homologacao.up.railway.app/" target="_blank" rel="noopener noreferrer" onClick={()=>setOpen(false)}><Bot size={mobile?20:14} aria-hidden="true"/>Loyola’s AI <span className="text-xs opacity-70">Homologação ↗</span></a>
+ const aiLink=(mobile=false)=>import.meta.env.VITE_SHOW_AI_HOMOLOGACAO === 'true' && <a className="sc-tab" href="https://loyolas-ai-comercial-homologacao.up.railway.app/" target="_blank" rel="noopener noreferrer" onClick={()=>setOpen(false)}><Bot size={mobile?20:14} aria-hidden="true"/>Loyola’s AI <span className="text-xs opacity-70">Homologação ↗</span></a>
  return <><div className="hidden sm:block"><nav aria-label="Áreas do Gestor" className="sc-tabs">{buttons()}{aiLink()}</nav></div>
  <div className="sc-management-location">{selected?.label||'Gestor'}</div>
  <Dialog.Root open={open} onOpenChange={setOpen}>
