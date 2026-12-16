@@ -313,7 +313,7 @@ export default function SeasonalCampaignAdmin() {
       </div>}
       {success && <div role="status" className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-300"><CheckCircle2 size={17}/>{success}</div>}
       {draft.id && <p className="text-xs text-amber-300">Editando: <strong>{draft.title}</strong> — as alterações são específicas desta campanha.</p>}
-      <div className="grid items-start gap-4 md:grid-cols-2 min-[1440px]:grid-cols-3">
+      <div className="grid items-start gap-4 md:grid-cols-2 md:grid-rows-[min-content_1fr] min-[1440px]:grid-cols-3 min-[1440px]:grid-rows-1">
       <section className="min-w-0 space-y-3 rounded-xl border border-white/10 p-3" aria-label="Dados e mídia">
         <h3 className="text-sm font-bold text-white">Dados e mídia</h3>
       <div className="grid gap-3">
@@ -335,7 +335,7 @@ export default function SeasonalCampaignAdmin() {
         <label className="text-xs text-zinc-300">Descrição<textarea value={draft.description} onChange={e=>update('description',e.target.value)} rows={3} className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
       </div>
       </section>
-      <section aria-label="Exibição e oferta" className="min-w-0 space-y-3 rounded-xl border border-amber-500/20 bg-zinc-950/70 p-3">
+      <section aria-label="Exibição e oferta" className="md:col-start-2 md:row-span-2 md:row-start-1 min-[1440px]:row-span-1 min-w-0 space-y-3 rounded-xl border border-amber-500/20 bg-zinc-950/70 p-3">
         <CampaignScheduleFields value={draft.schedule} onChange={value => update('schedule', value)} />
         <h3 className="text-sm font-bold text-white">Oferta vinculada ao carrinho</h3>
         <p className="text-xs text-zinc-400">Configure o produto anunciado e os ingredientes oferecidos sem custo. O checkout confirma preço e cortesia diretamente no banco.</p>
@@ -373,7 +373,7 @@ export default function SeasonalCampaignAdmin() {
           <p className="text-xs text-amber-200">A cortesia integra a descrição e a baixa de estoque, mas não o valor cobrado. Outros adicionais escolhidos fora da oferta seguem o preço normal.</p>
         </>}
       </section>
-      <section aria-label="Paleta da campanha" className="min-w-0 space-y-3 rounded-xl border border-white/10 p-3 md:col-span-2 min-[1440px]:col-span-1">
+      <section aria-label="Paleta da campanha" className="min-w-0 space-y-3 rounded-xl border border-white/10 p-3 md:col-start-1 md:row-start-2 min-[1440px]:col-start-3 min-[1440px]:row-start-1">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-sm font-bold text-white"><Palette size={16}/> Paleta desta campanha</h3>
           <button type="button" onClick={()=>setShowAdobe(v=>!v)} className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-white">{showAdobe ? 'Recolher seletor Adobe' : 'Editar com seletor estilo Adobe (HSV/HEX/RGB)'}</button>
@@ -384,10 +384,10 @@ export default function SeasonalCampaignAdmin() {
             {palettes.map(p=><option key={p.group+':'+p.id} value={p.id}>{p.name}</option>)}
           </select>
         </label>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 min-[1440px]:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 min-[1440px]:grid-cols-2">
           {fields.map(f=><label key={f.key} className="min-w-0 space-y-1 text-[11px] text-zinc-300"><span className="block font-semibold">{f.label}</span><span className="block min-h-7 text-[10px] text-zinc-500">{f.role}</span><div className="flex items-center gap-1"><input type="color" value={draft.palette[f.key]} onChange={e=>changePalette(f.key,e.target.value)} className="h-9 w-10 cursor-pointer rounded border border-white/20 bg-transparent"/><span className="truncate font-mono text-[10px]">{draft.palette[f.key]}</span></div></label>)}
         </div>
-        {showAdobe && <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 min-[1440px]:grid-cols-1">{fields.map(f=><AdobeColorPicker key={f.key} label={f.label+' — '+f.role} color={draft.palette[f.key]} onChange={value=>changePalette(f.key,value)}/>)}</div>}
+        {showAdobe && <div className="grid gap-4 sm:grid-cols-2 min-[1440px]:grid-cols-1">{fields.map(f=><AdobeColorPicker key={f.key} label={f.label+' — '+f.role} color={draft.palette[f.key]} onChange={value=>changePalette(f.key,value)}/>)}</div>}
         <div className="rounded-xl border border-white/10 bg-zinc-900/60 p-3 space-y-3">
           <label className="block text-xs text-zinc-300">Salvar paleta com o nome<input value={paletteName} onChange={e=>setPaletteName(e.target.value)} placeholder="Ex.: Halloween Loyola's 2026" className="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-950 p-2.5 text-xs text-white"/></label>
           <div className="flex flex-wrap gap-2">
