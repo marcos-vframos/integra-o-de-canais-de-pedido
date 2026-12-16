@@ -195,8 +195,8 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
 
       {/* Coluna Direita: Comanda */}
       <div className="space-y-4 min-w-0"><button type="button" className="sc-counter-review sm:hidden fixed bottom-3 left-3 right-3 z-40 min-h-12 rounded-xl bg-blue-700 text-white font-bold shadow-xl" onClick={()=>setComandaOpen(true)}>Revisar pedido · {cart.reduce((n,line)=>n+line.qty,0)} itens · {fmtBRL(finalTotal)}</button><div data-checkout-shell className={comandaOpen?'sc-card max-sm:fixed max-sm:inset-0 max-sm:z-[100] max-sm:overflow-y-auto max-sm:rounded-none max-sm:pb-6':'sc-card'}>
-        <div className="flex justify-between items-center gap-2"><h2 className="sc-title">Comanda</h2><button type="button" className="sc-icon-btn opacity-60 hover:opacity-100" aria-label={comandaOpen?'Recolher comanda':'Abrir comanda'} onClick={()=>setComandaOpen(v=>!v)}>{comandaOpen?<X size={14}/>:<Plus size={14}/>}</button></div><div hidden={!comandaOpen}>
-        <CheckoutSteps paymentLabel="Pagamento e desconto" step={checkoutStep} onBack={()=>{setStepError('');setCheckoutStep(v=>Math.max(0,v-1))}}/>
+        <div className="flex justify-between items-center gap-2"><h2 className="sc-title flex flex-wrap items-baseline gap-x-2">Comanda{!isOffline && <span className="sc-ticket-badge" aria-label={`Próxima comanda ${padTicket(ticketCounter)}`}>{padTicket(ticketCounter)}</span>}</h2><button type="button" className="sc-icon-btn opacity-60 hover:opacity-100" aria-label={comandaOpen?'Recolher comanda':'Abrir comanda'} onClick={()=>setComandaOpen(v=>!v)}>{comandaOpen?<X size={14}/>:<Plus size={14}/>}</button></div><div hidden={!comandaOpen}>
+        <CheckoutSteps compact paymentLabel="Pagamento e desconto" step={checkoutStep} onBack={()=>{setStepError('');setCheckoutStep(v=>Math.max(0,v-1))}}/>
         {stepError&&<p role="alert" className="my-2 text-sm text-amber-300">{stepError}</p>}
         <div hidden={checkoutStep!==0}>
         {isOffline ? (
@@ -215,16 +215,9 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
               . A comanda definitiva será gerada ao sincronizar com a internet.
             </div>
           </div>
-        ) : (
-          <p className="sc-note">
-            Próxima comanda: <span className="sc-ticket-badge">{padTicket(ticketCounter)}</span>
-          </p>
-        )}
+        ) : null}
 
-        {cart.length === 0 ? (
-          <p className="sc-empty">Toque em um item do cardápio para adicionar ao pedido.</p>
-        ) : (
-          cart.map((l) => {
+        {cart.map((l) => {
             const item = menuById(l.itemId)
             if (!item) return null
 
@@ -313,8 +306,7 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
                 </div>
               </div>
             )
-          })
-        )}
+          })}
 
         </div>
         <div hidden={checkoutStep!==2}>
@@ -428,10 +420,12 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
             <p className="text-[11px] text-[var(--muted)]">A taxa é calculada pelo endereço. Os dados acompanham a comanda e o despacho ao motoboy.</p>
           </div>}
         </section>
+        {checkoutStep!==0 && (
         <div className="sc-cart-total">
           <span className="sc-cart-total-label">Total</span>
           <span className="sc-cart-total-val sc-tabular">{fmtBRL(finalTotal)}</span>
         </div>
+        )}
 
         <div hidden={checkoutStep!==2}><div className="sc-pay-row">
           {PAYMENTS.map((p) => (
@@ -449,7 +443,8 @@ export const TabPedido: React.FC<TabPedidoProps> = ({
         </div>
         <section hidden={checkoutStep!==3} aria-label="Revisão final da comanda" className="my-3 space-y-2 rounded-xl border border-white/15 p-3 text-sm"><h3 className="font-bold">Confira antes de finalizar</h3>{cart.map(line=><OrderLineSummary key={line.cartLineId} line={line} name={menuById(line.itemId)?.name||'Item'} ingredientName={id=>resolveStockItem(id)?.name||id.replace(/^ing-/,'').replace(/-/g,' ')}/>)}<p>{delivery.deliveryType==='entrega'?`${delivery.customerName} · ${delivery.customerPhone}`:'Retirada no balcão'}</p>{delivery.deliveryType==='entrega'&&<p>{delivery.customerAddress}, Nº {delivery.customerHouseNumber} · {delivery.customerReference}</p>}<p>Pagamento: {payment}{payment==='Dinheiro'&&delivery.changeFor?` · Receber ${fmtBRL(Number(delivery.changeFor))} · Devolver ${fmtBRL(Math.max(0,Number(delivery.changeFor)-finalTotal))}`:''}</p><p>Subtotal {fmtBRL(subtotal)} · Desconto {fmtBRL(effectiveDiscount)} · Entrega {fmtBRL(orderDeliveryFee)}</p></section>
         {checkoutStep===1&&delivery.deliveryType==='entrega'&&delivery.deliveryAddressStatus!=='ready'&&<p role="status" className="mb-2 text-sm text-amber-300">{delivery.deliveryAddressStatus==='error'?'Endereço ou taxa pendente. Confira a mensagem no endereço e selecione a sugestão correta.':'Aguardando endereço, número e cálculo da taxa de entrega.'}</p>}
-        <div className="sticky bottom-0 bg-[var(--surface)] py-2">
+        <div className={`sticky bottom-0 bg-[var(--surface)] py-2 ${checkoutStep===0 ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-3' : ''}`}>
+        {checkoutStep===0 && <div className="min-w-0"><span className="sc-cart-total-label block">Total</span><span className="sc-cart-total-val sc-tabular block break-words">{fmtBRL(finalTotal)}</span></div>}
         {checkoutStep<3?<CheckoutNext disabled={!cart.length||isSubmitting} onClick={()=>{setStepError('');if(checkoutStep===2&&payment==='Dinheiro'&&delivery.changeFor&&(!Number.isFinite(Number(delivery.changeFor))||Number(delivery.changeFor)<finalTotal)){setStepError('Confira o valor recebido para calcular o troco.');return}if(checkoutStep===1&&delivery.deliveryType==='entrega'&&(delivery.customerName.trim().length<2||delivery.customerPhone.replace(/\D/g,'').length<10||!delivery.customerHouseNumber?.trim()||delivery.deliveryAddressStatus!=='ready')){setStepError('Complete nome, telefone, endereço e número; aguarde a taxa.');return}setCheckoutStep(v=>v+1)}}/>:<button type="button" className="sc-btn-primary" disabled={cart.length === 0||isSubmitting} onClick={onFinalizeOrder}>
           {isSubmitting?'Registrando pedido…':isOffline ? 'Finalizar pedido (salvar na fila offline)' : 'Confirmar e finalizar pedido'}
         </button>}
